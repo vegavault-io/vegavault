@@ -1,16 +1,15 @@
 # VegaVault
 
-**A public atlas of declassified and authoritative UAP records on an interactive 3D globe.**
+**A public atlas of declassified UAP records on an interactive 3D globe.**
 Live: [vegavault.io](https://vegavault.io)
 
 VegaVault normalizes government and institutional records of reported unidentified anomalous phenomena
 (US Department of War PURSUE releases, USAF Project Blue Book unknowns, France's GEIPAN case files, and
-others) into one schema and maps each record with a card that cites its source. These are records of
-reports, not evidence of anything anomalous; Blue Book "UNKNOWN" means unexplained after investigation.
+others) into one schema and maps each record with a card that cites its source.
 
 | | |
 |---|---|
-| **Records** | Live counts on the Catalog card (`vw_region_dashboard` is the authority; do not hardcode totals) |
+| **Records** | Live counts on the Catalog card (from `vw_region_dashboard`; do not hardcode totals) |
 | **Regions** | World → 195 countries → US states and French départements |
 | **Stack** | Vanilla JS, CesiumJS globe, TiddlyWiki cards in an iframe, Supabase (Postgres + Edge Functions), Netlify static hosting |
 | **Build** | No bundler for the app. One build step for the wiki cards. |

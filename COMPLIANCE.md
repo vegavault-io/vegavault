@@ -1,6 +1,6 @@
 # Compliance
 
-The single authority for content rights, licensing, attribution, funding, and repository policy.
+Policy for content rights, licensing, attribution, funding, and the repositories.
 Other documents cite this file; they do not restate it. Decision history: [docs/DECISIONS.md](docs/DECISIONS.md)
 (D-018 scope, D-030 content posture, D-032 translations, D-034 Chile, D-043 thumbnails, D-070 public repo).
 Not legal advice; run data questions past an IP attorney and funding past a CPA. Terms checked July 2026;

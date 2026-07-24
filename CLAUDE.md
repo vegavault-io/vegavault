@@ -5,8 +5,8 @@ Read this before touching anything. Full docs: [README.md](README.md) → [docs/
 ## What this is
 
 A public atlas of declassified UAP records on a Cesium globe, with TiddlyWiki cards in an iframe.
-Live at vegavault.io. Record counts come from the Catalog card; never hardcode totals. These are records
-of reports, and every card cites its source.
+Live at vegavault.io. Record counts come from the Catalog card; never hardcode totals. Every card cites
+its source.
 
 ## Orientation (in this order)
 

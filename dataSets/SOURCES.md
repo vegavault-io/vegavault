@@ -32,7 +32,7 @@ A source must pass all six to be ingested as a **record source** (pins + cards).
 | **vfp2/pursue-ufo-files** | Dave Morin (community) | `git clone --depth 1`; `data/records.json` | MIT | 161 (release 1; link enrichment only; weak 25/222 title join) | `INGESTED` (secondary) |
 |; direct war.gov ZIPs | US DoW | Document ZIPs behind Akamai bot wall (headless browser needed); video ZIPs direct on CloudFront; robots.txt permits | Public domain | ~14 GB media, releases 01–03 | **Media never ingested**; link-out (war.gov canonical, DVIDS for video) |
 
-## Tier 1; US government (authoritative spine)
+## Tier 1; US government
 
 | Source | Connection (✓ = exercised live 2026-07-12) | Terms (verified) | Records (as-of) | Verdict |
 |---|---|---|---|---|
@@ -129,7 +129,7 @@ Catalog card; never hardcoded here):
    rights-reserved records held locally get a committed degraded teaser of 50 KB or less under
    `git/thumbnails/teasers/`; neither path re-hosts a source asset.
 2. **Attribution**; per-document agency credit (zexiro `ATTRIBUTION.md` model); provenance caption on every card (`source-url`, `license`, `source-as-of`); GEIPAN cards additionally carry the mandatory CNES notice.
-3. **No silent merges**; authority ranking (government office > national archive > aggregator); merges recorded in `dataSets/uap/crosswalk/same-as.json`; manual confirm for marquee cases.
+3. **No silent merges**; precedence: government office > national archive > aggregator; merges recorded in `dataSets/uap/crosswalk/same-as.json`; manual confirm for marquee cases.
 4. **Geocoding honesty**; overrides + `geo-precision`; offworld/unlocated = card-only; region-centroid pins say so on the card.
 5. **Counts discipline**; dashboards group by source; no cross-source grand totals without a crosswalk.
 6. **Scale ceilings** (fcATLAS production evidence); ≤~1k features per Ion asset; ≤~13k baked tiddlers per wiki (beyond: JSON-only records + curated cards); ≤~3 MB per externalized JSON blob.
