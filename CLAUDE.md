@@ -1,83 +1,75 @@
-# VegaVault — project instructions
+# VegaVault, project instructions
 
 Read this before touching anything. Full docs: [README.md](README.md) → [docs/](docs/).
 
 ## What this is
 
-A public atlas of declassified UAP records (live counts on the Catalog card — never hardcode totals; three
-public sources today: war.gov/PURSUE, Blue Book unknowns, GEIPAN + 145 institutions) on a Cesium globe,
-with TiddlyWiki cards in an iframe. Live at vegavault.io. These are records *of reports*, and
-every card cites where it came from.
+A public atlas of declassified UAP records on a Cesium globe, with TiddlyWiki cards in an iframe.
+Live at vegavault.io. Record counts come from the Catalog card; never hardcode totals. These are records
+of reports, and every card cites its source.
 
 ## Orientation (in this order)
 
-1. **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** — the two-frame model, `gislink`, how a click becomes a card.
-2. **[docs/DECISIONS.md](docs/DECISIONS.md)** — **read before "fixing" anything that looks wrong.** Several
+1. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): the two-frame model, `gislink`, how a click becomes a card.
+2. [docs/DECISIONS.md](docs/DECISIONS.md): read before fixing anything that looks wrong. Several
    odd-looking things are deliberate and were already re-litigated at real cost.
-3. **[docs/RUNBOOK.md](docs/RUNBOOK.md)** — build, deploy, secrets, and what to do when it breaks.
-4. **[docs/DATA.md](docs/DATA.md)** — sources, the inclusion gate, schemas, how to add/enrich a source.
+3. [docs/RUNBOOK.md](docs/RUNBOOK.md): build, deploy, secrets, recovery.
+4. [docs/DATA.md](docs/DATA.md): sources, schemas, adding or enriching a source.
+5. [COMPLIANCE.md](COMPLIANCE.md): content rights, notices, attribution, repository policy.
 
-## The invariants — do not break these
+## Invariants
 
-1. **Never invent a coordinate.** No location → no pin → the card *says why* (in the Location row, not a
-   caveat paragraph — D-023). Offworld reads "Earth orbit" / "Lunar"; a combatant command reads
-   "U.S. Central Command (AOR)". A dot on a map is a factual claim. This extends to enrichment: never let
-   Google Places put a wrong address/phone on a card — the gate stays strict (D-024).
-2. **Every record cites its source, and the link resolves.** On record cards that citation is the injected
-   **source tag pill** (its tooltip carries the provenance prose, and GEIPAN's CNES notice); the pill points
-   at the source's canonical landing page, not the individual asset (war-gov → the DoW PURSUE page; D-025).
-3. **`gislink` ids are append-only.** Builds print `newMints` — it must be `0` unless you are genuinely adding
-   records. A nonzero value you did not intend means a source id shifted and you just renumbered existing
-   records, breaking every deep link to them.
-4. **Every record shows its source's actual text — attributed, deep-linked, under notice-and-takedown.** These
-   are public records: US-federal / PD-by-age / OGL sources carry full text as of right; rights-reserved sources
-   (GEIPAN/CNES, Italy AM, modern foreign) are reproduced as the source's *attributed* content under
-   non-commercial fair-use, with the source's copyright **acknowledged** (GEIPAN keeps the CNES notice verbatim)
-   and a rights/takedown contact (**team@vegavault.io**) — NOT relabelled public-domain (D-030, supersedes D-009).
-   Source text lives in Supabase and is served **per-record on demand**; the bulk archive + secrets stay out of
-   the public repo. Reproducing rights-reserved text is a documented risk-tolerance call — see COMPLIANCE.md §0.5.
-   Non-English sources (GEIPAN FR, Italy IT, Chile ES) show a VegaVault **English translation by default** — a
-   clearly-marked derivative, `body_long_en` — with the original attributed source text one toggle away (D-032).
-5. **Records share ONE card layout; institutions are the deliberate exception.** All record sources
-   (WGV/BB/GEI/CAN/ITA/UK/CL) use the same fields in the same order — a new record source must not add a layout.
-   Institution cards are **business listings** (website/address/phone — D-024); that divergence is intended,
-   not a licence to fork the record template.
-6. **Files and DB must agree.** The globe reads static JSON; the cards and chat read Supabase. Change a record
-   in a build script → **push it to Supabase**, or the card will contradict its own pin. (The `institutions`
-   table + its `seed_institutions` RPC DDL live on the DB, recorded — not defined — in `supabase/migrations/`.)
+1. **Coordinates come from the source or a gazetteer, never guessed.** Unlocated records are card-only;
+   the Location row carries a categorical label ("Earth orbit", "Lunar", "U.S. Central Command (AOR)")
+   via the alias table (D-023). Enrichment follows the same rule: the Google Places gate stays strict
+   (D-024).
+2. **Every record cites its source, and the link resolves.** The citation is the source tag pill; its
+   tooltip carries the provenance notices, and it points at the source's canonical landing page (D-025).
+3. **`gislink` ids are append-only.** Builds print `newMints`; it must be 0 unless records were added.
+   An unintended nonzero means a source id shifted and existing deep links broke.
+4. **Content rights follow [COMPLIANCE.md](COMPLIANCE.md).** Rights buckets, required notices, the
+   takedown contact, and the repository exclusion list live there; do not restate them in other docs.
+   Non-English sources default to a labeled English translation with the original one toggle away (D-032).
+5. **One card layout for all record sources.** Same fields, same order; a new source must not add a
+   layout. Institution cards are business listings (D-024), the sole intended divergence.
+6. **Files and DB must agree.** The globe reads static JSON; cards and chat read Supabase. Change a
+   record in a build script, then push it to Supabase. (The `institutions` table and its
+   `seed_institutions` RPC DDL live on the DB, recorded in `supabase/migrations/`.)
 
 ## Gotchas that have already bitten
 
-- **Rebuild the wiki from PowerShell.** `wiki-folder/build-local.ps1`. Invoking it from bash can fail
-  *silently* and leave you testing a stale wiki — always confirm your change is in `git/vegavaultwiki.html`.
-- **Deploy with `node scripts/deploy.mjs`.** Netlify's build workspace persists between deploys, so a deleted
-  file keeps being served unless the manifest prunes it (D-013). Deploying any other way fails the build.
-  The signed URL sometimes has a double slash (`//proxy/`) → 404; fix to a single slash. Pushing to GitLab does
-  **not** deploy; push *and* deploy.
-- **New Supabase table:** RLS alone is not enough — default grants make it anon-writable. You must
+- **Rebuild the wiki from PowerShell** (`wiki-folder/build-local.ps1`). Invoking it from bash can fail
+  silently; confirm your change landed in `git/vegavaultwiki.html`.
+- **Branch: `preprod` by default; `main` is the release branch.** A push to `main` deploys to production
+  (vegavault.io) via CI in about 11 seconds with no gate. Promotion is the owner's call:
+  `git checkout main && git merge --no-ff preprod && git push origin main`. Before any `main` push,
+  re-run `node scripts/deploy.mjs` (no args) and commit `git/netlify-manifest.txt` if it changed.
+  Preprod builds at https://preprod--vegavault.netlify.app on every `preprod` push; check it before
+  requesting promotion. Preprod shares production's Netlify site, env vars, functions, Supabase, and
+  Blobs; this is accepted (owner decision). Do not propose a second Netlify site.
+- **Deploy with `node scripts/deploy.mjs`.** Netlify's build workspace persists between deploys; a
+  deleted file keeps being served unless the manifest prunes it (D-013). If the signed URL contains
+  `//proxy/`, fix to a single slash. Pushing to GitLab does not deploy; push and deploy.
+- **New Supabase table:** RLS alone is not enough; default grants make it anon-writable. Run
   `REVOKE INSERT/UPDATE/DELETE FROM anon, authenticated`.
-- **war.gov images are unreachable** (Akamai blocks hotlinks, proxies, and bursts). Settled — see D-006. Don't
-  try again without a self-hosting plan.
-- **When the chat is dumb, suspect the tool schema, not the model.** A tool that cannot express the question
-  guarantees a bad answer (D-011).
+- **war.gov images are unreachable** (Akamai blocks hotlinks, proxies, and bursts). Settled, D-006.
+- **When the chat is dumb, suspect the tool schema, not the model** (D-011).
 
 ## Working style
 
-- **Verify by running.** There is no test suite; drive the real app headlessly (Playwright + `msedge`), collect
-  `pageerror`s, assert on the DOM a user would see. Do not report success from having written plausible code.
-- **Report honestly.** If something is broken or blocked, say so and say what would unblock it.
+- **Verify by running.** No test suite; drive the app headlessly (Playwright + `msedge`), collect
+  `pageerror`s, assert on the DOM. Do not report success from plausible code.
+- **Report accurately.** If something is broken or blocked, say so and what would unblock it.
 - **Comment the why, never the what.**
-- **Never include Claude/Anthropic attribution in commit messages.**
-- **Never commit media** (the raw archives are GBs).
+- **No Claude/Anthropic attribution in commit messages.**
+- **Never commit media** (raw archives are GBs).
 
 ## Leave the trail (required)
 
-Before you end a session in which you changed anything:
+Before ending a session that changed anything:
 
-1. Add an entry to **[docs/CHANGELOG.md](docs/CHANGELOG.md)** — what changed, and anything the next session
-   must know. Move anything you finished out of `## Open`; add anything you discovered into it.
-2. Add an ADR to **[docs/DECISIONS.md](docs/DECISIONS.md)** if you made a judgement call someone might later
-   undo.
+1. Add an entry to [docs/CHANGELOG.md](docs/CHANGELOG.md): what changed, what the next session must
+   know. Move finished items out of `## Open`; add discovered items into it.
+2. Add an ADR to [docs/DECISIONS.md](docs/DECISIONS.md) for any judgement call someone might later undo.
 
-The next session — human or model — starts from what you wrote down. This is not bookkeeping; it is the
-handoff.
+The next session starts from what you wrote down.

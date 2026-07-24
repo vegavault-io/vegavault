@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// SessionStart hook — orients every session (human-driven or agent) before it
+// SessionStart hook: orients every session (human-driven or agent) before it
 // touches anything: the invariants, the open work, and where the docs are.
 // stdout from this hook is injected into the session's context.
 import { readFileSync, existsSync } from 'node:fs';
@@ -23,18 +23,20 @@ const open = openItems();
 
 console.log(`
 ════ VegaVault ════════════════════════════════════════════════════════════════
-Public atlas of declassified UAP records (22,266 + 145 institutions) on a Cesium
-globe, cards in a TiddlyWiki iframe. Every record cites its source.
+Public atlas of declassified UAP records on a Cesium globe, cards in a
+TiddlyWiki iframe. Every record cites its source. Live counts come from the
+Catalog card; never hardcode totals.
 
-INVARIANTS — do not break (details: docs/DECISIONS.md):
-  1. Never invent a coordinate. No location -> no pin -> the card says why.
+INVARIANTS (details: docs/DECISIONS.md):
+  1. Coordinates come from the source or a gazetteer, never guessed.
+     Unlocated records are card-only.
   2. Every record cites its source, and the link resolves.
   3. gislink ids are append-only. Builds print newMints; it must be 0.
-  4. GEIPAN is indexed, never republished (facts + gloss + link + CNES notice).
+  4. Source rights and required notices follow COMPLIANCE.md.
   5. Cards are identical across sources. Same fields, same order.
-  6. Files and DB must agree — change a build script -> push to Supabase.
+  6. Files and DB must agree: change a build script -> push to Supabase.
 
-BEFORE "FIXING" SOMETHING THAT LOOKS WRONG: read docs/DECISIONS.md. Several
+BEFORE FIXING SOMETHING THAT LOOKS WRONG: read docs/DECISIONS.md. Several
 odd-looking things are deliberate (D-003 alias order, D-006 war.gov thumbnails)
 and were already re-litigated at real cost.
 
@@ -43,7 +45,7 @@ GOTCHAS: rebuild the wiki from PowerShell (bash fails SILENTLY); deploy ONLY via
 being served unless the manifest prunes it); a new Supabase table needs explicit
 REVOKE (RLS alone is not enough).
 
-VERIFY BY RUNNING. No test suite — drive the app headlessly, collect pageerrors.
+VERIFY BY RUNNING. No test suite; drive the app headlessly, collect pageerrors.
 
 WHEN YOU CHANGE ANYTHING: add an entry to docs/CHANGELOG.md before you finish.
 The next session starts from what you wrote down.
