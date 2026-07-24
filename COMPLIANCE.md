@@ -98,7 +98,7 @@ every card, via the source pill tooltip unless noted (D-022):
   snapshot of `main` with no commit history, refreshed manually at each promotion (D-070).
 - Excluded from the public tree: the GEIPAN export spreadsheet, `dataSets/sources/italy-am/text/`,
   `scripts/cache/google-places/`, `scripts/cache/wikipedia-summaries/`, `dataSets/sources/hatch/`,
-  `PERMISSION_EMAILS.md`. Never push the private history or these paths to GitHub.
+  `docs/PERMISSION_EMAILS.md`. Never push the private history or these paths to GitHub.
 - Code licence: MIT ([LICENSE](LICENSE), with a scope note excluding data). Data carries per-source terms (§4).
 - Rights-reserved card-body packs are DB-only and gitignored; public-domain packs are committed.
 - New Supabase tables need explicit REVOKE for anon and authenticated; RLS alone leaves default grants.
@@ -116,7 +116,7 @@ every card, via the source pill tooltip unless noted (D-022):
 
 Open Collective under the Open Source Collective fiscal host: public ledger, roughly 10% fee, hosting and
 API bills reimbursed as expenses. GitHub Sponsors can route into it. Teluric may invoice the Collective
-for real costs (invoices are income; 1099 over $600). Setup steps: [OPENCOLLECTIVE_ONBOARDING.md](OPENCOLLECTIVE_ONBOARDING.md).
+for real costs (invoices are income; 1099 over $600). Setup steps: [docs/OPENCOLLECTIVE_ONBOARDING.md](docs/OPENCOLLECTIVE_ONBOARDING.md).
 
 Met prerequisites: OSI licence (MIT), restricted data excluded from the public repo. Open prerequisite:
 OSC prefers an org-owned repo with 2 or more admins; `vegavault-io` is a user account (§9).

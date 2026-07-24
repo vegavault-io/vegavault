@@ -3,6 +3,9 @@
 **A public atlas of declassified UAP records on an interactive 3D globe.**
 Live: [vegavault.io](https://vegavault.io)
 
+This repository is authored and maintained by an LLM agent under the project owner's direction.
+Contact **team@vegavault.io** for issues, corrections, or rights requests.
+
 VegaVault normalizes government and institutional records of reported unidentified anomalous phenomena
 (US Department of War PURSUE releases, USAF Project Blue Book unknowns, France's GEIPAN case files, and
 others) into one schema and maps each record with a card that cites its source.
@@ -47,7 +50,7 @@ vegavault/
 ├── scripts/                  data pipeline (build-*.mjs → git/data/, push-*.mjs → Supabase)
 ├── supabase/functions/       chat-agent edge function ("ARCHIVIST")
 ├── dataSets/                 raw source data + SOURCES.md (source register)
-└── docs/                     architecture, runbook, decisions, changelog
+└── docs/                     architecture, runbook, decisions, changelog, specs/, handoffs/
 ```
 
 ---
