@@ -1,7 +1,7 @@
 # VegaVault
 
 **A public atlas of declassified and authoritative UAP records on an interactive 3D globe.**
-Live: [vegavault.netlify.app](https://vegavault.netlify.app) · brand domain: vegavault.io (DNS pending)
+Live: [vegavault.io](https://vegavault.io)
 
 VegaVault takes government and institutional records of *reported* unidentified anomalous phenomena — the
 US Department of War's PURSUE releases, the USAF's Project Blue Book unknowns, and France's GEIPAN/CNES
@@ -10,7 +10,7 @@ cites where it came from.
 
 > **What this is not.** These are records *of reports*, not evidence of anything anomalous. Blue Book
 > "UNKNOWN" means *unexplained after investigation*, not extraterrestrial. Every card links to its primary
-> source so a reader can check us. That posture — provenance over spectacle — is the product.
+> source so a reader can check us.
 
 | | |
 |---|---|

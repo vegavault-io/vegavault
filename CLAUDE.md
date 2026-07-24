@@ -6,8 +6,8 @@ Read this before touching anything. Full docs: [README.md](README.md) → [docs/
 
 A public atlas of declassified UAP records (live counts on the Catalog card — never hardcode totals; three
 public sources today: war.gov/PURSUE, Blue Book unknowns, GEIPAN + 145 institutions) on a Cesium globe,
-with TiddlyWiki cards in an iframe. Live at vegavault.netlify.app. **The product is provenance, not
-spectacle:** these are records *of reports*, and every card cites where it came from.
+with TiddlyWiki cards in an iframe. Live at vegavault.io. These are records *of reports*, and
+every card cites where it came from.
 
 ## Orientation (in this order)
 

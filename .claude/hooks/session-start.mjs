@@ -24,7 +24,7 @@ const open = openItems();
 console.log(`
 ════ VegaVault ════════════════════════════════════════════════════════════════
 Public atlas of declassified UAP records (22,266 + 145 institutions) on a Cesium
-globe, cards in a TiddlyWiki iframe. The product is PROVENANCE, not spectacle.
+globe, cards in a TiddlyWiki iframe. Every record cites its source.
 
 INVARIANTS — do not break (details: docs/DECISIONS.md):
   1. Never invent a coordinate. No location -> no pin -> the card says why.

@@ -1,6 +1,6 @@
 # Contributing to VegaVault
 
-Thanks for your interest. VegaVault is a **free, non-commercial, open-source** atlas of declassified UAP records — the product is *provenance, not spectacle*. Every record cites where it came from.
+Thanks for your interest. VegaVault is a **free, non-commercial, open-source** atlas of declassified UAP records. Every record cites where it came from.
 
 ## Ground rules (from `CLAUDE.md`)
 
