@@ -1,0 +1,15 @@
+created: 20260103210000000
+modified: 20260103210000000
+tags: $:/tags/ViewTemplate
+title: $:/core/ui/ViewTemplate/body
+type: text/vnd.tiddlywiki
+
+\define folded-state()
+$:/state/folded/$(currentTiddler)$
+\end
+
+<$reveal tag="div" class="tc-tiddler-body" type="nomatch" stateTitle=<<folded-state>> text="show" retain="yes" animate="yes">
+<$transclude field="text" mode="block">
+<$transclude tiddler="$:/language/MissingTiddler/Hint"/>
+</$transclude>
+</$reveal>

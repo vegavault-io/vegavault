@@ -1,0 +1,178 @@
+title: $:/custom/us-title-center-sync
+tags: $:/tags/RawMarkup
+type: text/vnd.tiddlywiki
+
+<script>
+(function() {
+    'use strict';
+
+    // Center the Catalogue card's title text on the true horizontal middle
+    // of its title bar. The card's control cluster (Edit/Close) is absolute-
+    // positioned out of the flex row (see injectStyleBlock), and the title text
+    // is flex-centered inside the fold-area. A right-side `padding-right`
+    // (--us-pill-reserve) balances the fixed left inset (fold chevron + logo
+    // slot) so the centered text lands dead-center.
+    //
+    // Rather than guess that reserve from control-button widths (which drift with
+    // font, zoom, and which sibling card happens to be open), we measure the
+    // title's actual offset from the bar's center and self-correct: shifting
+    // padding-right by D moves the centered title by -D/2, so adding 2*offset to
+    // the reserve cancels the offset in a single pass. This is width-, zoom-, and
+    // context-independent -- identical in the standalone wiki and inside the
+    // Cesium parent frame (the old controls-width heuristic left the title ~12px
+    // left of center, which only showed in the narrow parent-frame pane).
+    //
+    // The consuming CSS rule lives in this RawMarkup tiddler (not the main
+    // stylesheet) because TiddlyWiki's wikitext typography rule rewrites every
+    // leading "--" to an en-dash (U+2013), which silently corrupts custom-
+    // property names like --us-pill-reserve.  RawMarkup content is injected
+    // verbatim, so the hyphens survive.
+
+    var FRAME_SELECTOR = '.tc-tiddler-frame[data-tiddler-title="Catalogue"]';
+    var TITLEBAR_SELECTOR = '.custom-title-bar .tc-titlebar';
+    var TEXT_SELECTOR = '.home-text';
+    // Static pre-JS default, close to the measured converged value so there is no
+    // visible jump before syncOnce() first runs. 74px lands the US title at the
+    // same ~12px-left offset as a normal sibling card (see TARGET below).
+    var FALLBACK_RESERVE_PX = 74;
+    // Every NORMAL card centers its title inside its fold-area, which is narrowed
+    // on the right by the in-flow Save/Share/Edit/Close control cluster -- so its
+    // title sits ~12px LEFT of the bar's true center. The US card's controls are
+    // absolute-positioned (out of flow), so we must reserve the same right-side
+    // space to make "UNITED STATES" line up in the story-river column instead of
+    // sitting ~12px to the RIGHT of every other title. We MEASURE a sibling's
+    // actual title offset (font/zoom/width-independent) and match it; this
+    // constant is only the fallback for when the US card is the lone card open.
+    var FALLBACK_TARGET_OFFSET_PX = -12;
+    // A sibling card whose title bar is mid-render could report a wild offset;
+    // clamp the target to a sane band so it can never inflate the reserve and
+    // collapse the fold-area (documented failure mode).
+    var TARGET_MIN_PX = -30;
+    var TARGET_MAX_PX = 2;
+
+    // Inject the consuming CSS rule with the literal double-hyphen custom
+    // property, bypassing the wikitext en-dash rewrite that would mangle the main
+    // stylesheet's version.
+    function injectStyleBlock() {
+        if (document.getElementById('us-title-center-sync-css')) return;
+        var style = document.createElement('style');
+        style.id = 'us-title-center-sync-css';
+        style.textContent =
+            'html body.tc-body .tc-story-river ' +
+            'div.tc-tiddler-frame[data-tiddler-title="Catalogue"] ' +
+            '{ --us-pill-reserve: ' + FALLBACK_RESERVE_PX + 'px; }\n' +
+            'html body.tc-body .tc-story-river ' +
+            'div.tc-tiddler-frame[data-tiddler-title="Catalogue"] ' +
+            '.custom-title-bar .tc-titlebar ' +
+            '{ position: relative !important; padding-right: var(--us-pill-reserve) !important; }\n' +
+            // Pin the US card's control cluster (Edit / Close) flush to the
+            // FAR-RIGHT edge of the title bar -- outside the centering reserve --
+            // so it never offsets the title.
+            'html body.tc-body .tc-story-river ' +
+            'div.tc-tiddler-frame[data-tiddler-title="Catalogue"] ' +
+            '.custom-title-bar .tc-titlebar .tc-tiddler-controls ' +
+            '{ position: absolute !important; right: 6px !important; top: 50% !important; ' +
+            'transform: translateY(-50%) !important; margin: 0 !important; }';
+        document.head.appendChild(style);
+    }
+
+    var resizeObserver = null;
+    var observedNodes = new WeakSet();
+
+    // (textCenter - barCenter) for a laid-out custom title bar, or null. All
+    // cards share the same full-width bar (same left/right x), so matching this
+    // offset == matching the absolute title-text x position == aligned column.
+    function frameTitleOffset(frame) {
+        var tb = frame.querySelector(TITLEBAR_SELECTOR);
+        var text = frame.querySelector(TEXT_SELECTOR);
+        if (!tb || !text) return null;
+        var tbRect = tb.getBoundingClientRect();
+        if (tbRect.width < 40) return null;
+        var textRect = text.getBoundingClientRect();
+        if (textRect.width <= 0) return null;
+        return ((textRect.left + textRect.right) / 2) -
+               ((tbRect.left + tbRect.right) / 2);
+    }
+
+    // Offset of the first eligible NORMAL sibling card's title -- the position the
+    // US title must match. Excludes the US card itself and the Search Results card
+    // (it omits Save/Share, so its control cluster -- and thus offset -- differs).
+    // A folded sibling is a fine reference: its controls keep their layout box.
+    function referenceOffset() {
+        var frames = document.querySelectorAll(
+            '.tc-tiddler-frame[data-tiddler-title]:not([data-tiddler-title="Catalogue"])');
+        for (var i = 0; i < frames.length; i++) {
+            if (frames[i].getAttribute('data-tiddler-title') === '$:/custom/SearchResults') continue;
+            var off = frameTitleOffset(frames[i]);
+            if (off != null) return off;
+        }
+        return null;
+    }
+
+    function syncOnce(frame) {
+        if (!frame || !frame.isConnected) return;
+        var tb = frame.querySelector(TITLEBAR_SELECTOR);
+        var text = frame.querySelector(TEXT_SELECTOR);
+        if (!tb || !text) return;
+        var tbRect = tb.getBoundingClientRect();
+        if (tbRect.width < 40) return;            // not laid out yet
+        var textRect = text.getBoundingClientRect();
+        if (textRect.width <= 0) return;          // title text not rendered yet
+        var cur = parseFloat(getComputedStyle(tb).paddingRight) || 0;
+        var offset = ((textRect.left + textRect.right) / 2) -
+                     ((tbRect.left + tbRect.right) / 2);
+        // Match a sibling card's title offset (NOT the bar's true center) so every
+        // card title lines up in the story-river column. Fall back to the stable
+        // -12px constant when the US card is the lone card open, and clamp a wild
+        // reference so it can never inflate the reserve and collapse the fold-area.
+        var refOff = referenceOffset();
+        var target = (refOff != null && refOff >= TARGET_MIN_PX && refOff <= TARGET_MAX_PX)
+            ? refOff : FALLBACK_TARGET_OFFSET_PX;
+        // padding-right delta D shifts the centered title by -D/2; add
+        // 2*(offset - target) to drive the title onto the target. Linear, so it
+        // converges in one pass; the >=1px dead-band stops re-writes once matched
+        // (prevents observer churn).
+        var next = Math.round(cur + 2 * (offset - target));
+        if (next < 0) next = 0;
+        if (Math.abs(next - cur) >= 1) {
+            frame.style.setProperty('--us-pill-reserve', next + 'px');
+        }
+        // Re-center on later layout changes (split-pane drag, zoom, font swap).
+        // Padding-right changes do NOT alter the title bar's border-box or the
+        // text's size, so observing these never self-triggers a loop.
+        if (resizeObserver) {
+            if (!observedNodes.has(tb)) { resizeObserver.observe(tb); observedNodes.add(tb); }
+            if (!observedNodes.has(text)) { resizeObserver.observe(text); observedNodes.add(text); }
+        }
+    }
+
+    function syncAll() {
+        document.querySelectorAll(FRAME_SELECTOR).forEach(syncOnce);
+    }
+
+    if (typeof ResizeObserver === 'function') {
+        resizeObserver = new ResizeObserver(function() { syncAll(); });
+    }
+
+    var bodyObserver = new MutationObserver(function() { syncAll(); });
+
+    function start() {
+        injectStyleBlock();
+        var river = document.querySelector('.tc-story-river') || document.body;
+        bodyObserver.observe(river, { childList: true, subtree: true });
+        syncAll();
+        requestAnimationFrame(syncAll);
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(syncAll).catch(function(){});
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', start, { once: true });
+    } else {
+        start();
+    }
+
+    window.usTitleCenterSync = { syncAll: syncAll };
+})();
+</script>

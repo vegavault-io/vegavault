@@ -1,0 +1,5 @@
+title: $:/templates/state-info
+type: text/vnd.tiddlywiki
+tags: $:/tags/Template
+
+{{||$:/templates/state-dashboard}}

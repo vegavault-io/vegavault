@@ -1,0 +1,76 @@
+title: $:/custom/credits/Licenses
+created: 20260119000000000
+modified: 20260119000000000
+type: text/vnd.tiddlywiki
+
+\whitespace trim
+
+<div class="tc-license-card">
+
+|!Component |!License |!Link |
+|AFCARS/NDACAN |Data Use Agreement |[[NDACAN|https://www.ndacan.acf.hhs.gov/]] |
+|CesiumJS |Apache 2.0 |[[GitHub|https://github.com/CesiumGS/cesium/blob/main/LICENSE.md]] |
+|Cesium Ion |Commercial TOS |[[Terms|https://cesium.com/legal/terms-of-service/]] |
+|TiddlyWiki |BSD 3-Clause |[[License|https://tiddlywiki.com/static/License.html]] |
+|Supabase |Apache 2.0 |[[GitHub|https://github.com/supabase/supabase/blob/master/LICENSE]] |
+|Split.js |MIT |[[GitHub|https://github.com/nathancahill/split/blob/master/LICENSE]] |
+|Stadia Maps |Commercial |[[Terms|https://stadiamaps.com/terms-of-service/]] |
+|OpenStreetMap |ODbL |[[Copyright|https://www.openstreetmap.org/copyright]] |
+|Google Fonts |SIL OFL |[[FAQ|https://developers.google.com/fonts/faq]] |
+
+<div class="tc-license-note">
+AFCARS data requires [[NDACAN Data Use Agreement|https://www.ndacan.acf.hhs.gov/datasets/request-dataset.cfm]]. Cesium Ion requires logo attribution.
+</div>
+
+</div>
+
+<style>
+.tc-license-card {
+  font-size: 11px;
+}
+
+.tc-license-card table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tc-license-card th {
+  text-align: left;
+  padding: 4px 8px;
+  background: #C4946A;
+  color: #2A1A0A;
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+.tc-license-card td {
+  padding: 4px 8px;
+  border-bottom: 1px solid #C4946A;
+}
+
+.tc-license-card a {
+  color: #001E50 !important;
+}
+
+.tc-license-note {
+  margin-top: 8px;
+  padding: 6px 8px;
+  background: rgba(60, 59, 110, 0.25);
+  border-left: 2px solid #002868;
+  font-size: 10px;
+  color: #5A5A6A;
+}
+
+.tc-dark-mode .tc-license-card th {
+  background: rgba(212, 132, 90, 0.2);
+  color: #C0C0C0;
+}
+
+.tc-dark-mode .tc-license-card td {
+  border-bottom-color: rgba(212, 132, 90, 0.2);
+}
+
+.tc-dark-mode .tc-license-note {
+  background: rgba(60, 59, 110, 0.05);
+}
+</style>

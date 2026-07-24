@@ -1,0 +1,21 @@
+title: $:/templates/state-dashboard
+type: text/vnd.tiddlywiki
+
+<$list filter="[<currentTiddler>has[state-fips]]">
+<div class="tc-dashboard-container">
+<$let state-fips={{!!state-fips}} ename={{!!title}}>
+<div
+    class="tc-preset-mount tc-superset-dashboard"
+    data-dashboard-type="state"
+    data-state-fips=<<state-fips>>
+    data-entity-name=<<ename>>
+    style="min-height:160px;"
+></div>
+</$let>
+</div>
+</$list>
+<$list filter="[<currentTiddler>!has[state-fips]]">
+<div class="tc-dashboard-placeholder">
+Dashboard unavailable - no state FIPS code.
+</div>
+</$list>

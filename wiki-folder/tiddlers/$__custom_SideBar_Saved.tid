@@ -1,0 +1,55 @@
+caption: <span class="tc-tab-star">★</span> Saved
+created: 20260102230000000
+modified: 20260612000000000
+title: $:/custom/SideBar/Saved
+type: text/vnd.tiddlywiki
+
+\whitespace trim
+
+<div class="tc-saved-container">
+
+<$list filter="[[$:/temp/auth/logged-in]get[text]else[no]match[yes]]" variable="ignore">
+<!-- Logged In State -->
+
+<$list filter="[[$:/temp/saved/list]get[list]enlist-input[]count[]compare:number:gt[0]]" variable="count" emptyMessage="""
+<div class="tc-saved-empty">
+<div class="tc-saved-empty-icon">{{$:/core/images/star-filled}}</div>
+<div class="tc-saved-empty-text">No saved cards yet.</div>
+<div class="tc-saved-empty-hint">Click the star icon on any card to save it here.</div>
+</div>
+""">
+
+<div class="tc-saved-list">
+<$list filter="[[$:/temp/saved/list]get[list]enlist-input[]]" variable="savedTitle">
+<div class="tc-saved-item">
+<$button class="tc-saved-item-link tc-btn-invisible">
+<$action-navigate $to=<<savedTitle>>/>
+<$text text=<<savedTitle>>/>
+</$button>
+<$button class="tc-saved-item-remove tc-btn-invisible" tooltip="Remove from saved">
+<$action-sendmessage $message="tm-supabase-toggle-save" title=<<savedTitle>>/>
+{{$:/core/images/close-button}}
+</$button>
+</div>
+</$list>
+</div>
+
+</$list>
+
+</$list>
+
+<$list filter="[[$:/temp/auth/logged-in]get[text]else[no]!match[yes]]" variable="ignore">
+<!-- Logged Out State -->
+<div class="tc-saved-logged-out">
+<div class="tc-saved-logged-out-icon">{{$:/core/images/locked-padlock}}</div>
+<div class="tc-saved-logged-out-text">Sign in to save cards</div>
+<div class="tc-saved-logged-out-hint">Your saved cards will sync across devices.</div>
+<$button class="tc-sidebar-btn tc-sidebar-btn-red">
+<$action-setfield $tiddler="$:/state/tab/sidebar--595412856" text="$:/custom/SideBar/Account"/>
+<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+Go to Account
+</$button>
+</div>
+</$list>
+
+</div>

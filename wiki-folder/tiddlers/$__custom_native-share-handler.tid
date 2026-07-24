@@ -1,0 +1,94 @@
+created: 20260612120000000
+modified: 20260612120000000
+tags: $:/tags/RawMarkup
+title: $:/custom/native-share-handler
+type: text/vnd.tiddlywiki
+
+<script>
+(function() {
+    'use strict';
+
+    // Web Share API bridge for the "More" pill in the share popups.
+    // Wikitext can't call navigator.share, so the pills carry
+    // data-share-* attributes and this delegated listener invokes the
+    // native share sheet. Runs everywhere (iframe or standalone dev wiki).
+
+    function init() {
+        if (navigator.share) {
+            document.body.classList.add('vv-native-share');
+        }
+
+        document.addEventListener('click', function(ev) {
+            var el = ev.target.closest ? ev.target.closest('.tc-share-native') : null;
+            if (!el || !navigator.share) return;
+            ev.preventDefault();
+            ev.stopPropagation();
+
+            // Must be called synchronously inside the click handler
+            // (transient user activation requirement, esp. iOS Safari).
+            navigator.share({
+                title: el.getAttribute('data-share-title') || 'Vega Vault',
+                text: el.getAttribute('data-share-text') || '',
+                url: el.getAttribute('data-share-url') || 'https://vegavault.netlify.app/'
+            }).catch(function(err) {
+                if (err && err.name !== 'AbortError') {
+                    console.warn('[native-share]', err);
+                }
+            });
+
+            // Close whichever share popup is open.
+            if (window.$tw && $tw.wiki) {
+                $tw.wiki.filterTiddlers('[prefix[$:/state/share-popup/]] [[$:/state/topbar-share-popup]]')
+                    .forEach(function(t) { $tw.wiki.deleteTiddler(t); });
+            }
+        }, true);
+
+        // "Text" tile handling. The sms: URI is unreliable for prefilling a body across
+        // platforms, in two different ways (both verified on real devices):
+        //  • iOS drops the body unless the separator is "&body=" (not "?body=" / "?&body=").
+        //  • Android SMS apps can't read a URI "?body=" param at all — Pulse SMS treats the
+        //    whole query as the recipient, or opens a recipient-less draft thread with no
+        //    editable "To" field. The Web Share API instead hands the text to the chosen SMS
+        //    app WITH an editable recipient, so on Android route Text through navigator.share.
+        // Capture phase so we act before the browser performs the default sms: handoff; the
+        // share popups render lazily ($reveal), so a one-time DOM pass can't catch the tiles.
+        document.addEventListener('click', function(ev) {
+            var a = ev.target.closest ? ev.target.closest('a.tc-share-tile[href^="sms:"]') : null;
+            if (!a) return;
+            var ua = navigator.userAgent || '';
+            var isIOS = /iP(hone|od|ad)/.test(ua) ||
+                        (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+            var isAndroid = /Android/.test(ua);
+
+            // Android: the sms: scheme can't carry the body to a picker-with-recipient, so
+            // use the system share sheet (same mechanism as the "More" tile). Must run
+            // synchronously here to keep the click's transient user activation.
+            if (isAndroid && navigator.share) {
+                ev.preventDefault();
+                ev.stopPropagation();
+                var body = '';
+                try { body = decodeURIComponent(a.getAttribute('href').replace(/^sms:[?&]*body=/i, '')); } catch (e) {}
+                navigator.share({ text: body }).catch(function(err) {
+                    if (err && err.name !== 'AbortError') console.warn('[share-text]', err);
+                });
+                if (window.$tw && $tw.wiki) {
+                    $tw.wiki.filterTiddlers('[prefix[$:/state/share-popup/]] [[$:/state/topbar-share-popup]]')
+                        .forEach(function(t) { $tw.wiki.deleteTiddler(t); });
+                }
+                return;
+            }
+
+            // iOS needs "&body="; everything else keeps the valid "?body=".
+            var sep = isIOS ? '&' : '?';
+            a.setAttribute('href',
+                a.getAttribute('href').replace(/^sms:[?&]*body=/i, 'sms:' + sep + 'body='));
+        }, true);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+})();
+</script>

@@ -1,0 +1,5 @@
+title: $:/templates/court-info
+type: text/vnd.tiddlywiki
+tags: $:/tags/Template
+
+<!-- Flag now shown in title bar via custom-title ViewTemplate -->

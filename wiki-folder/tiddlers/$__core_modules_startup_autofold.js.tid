@@ -1,0 +1,81 @@
+created: 20260107130000000
+modified: 20260107130000000
+module-type: startup
+tags:
+title: $:/core/modules/startup/autofold.js
+type: application/javascript
+
+/*\
+title: $:/core/modules/startup/autofold.js
+type: application/javascript
+module-type: startup
+
+Auto-fold module: Only the active tiddler is expanded, others are folded.
+When opening a tiddler, it's always expanded. Other tiddlers in story fold.
+
+\*/
+(function(){
+
+/*jslint node: true, browser: true */
+/*global $tw: false */
+"use strict";
+
+exports.name = "autofold";
+exports.platforms = ["browser"];
+exports.after = ["story"];
+exports.synchronous = true;
+
+exports.startup = function() {
+    // Track the currently active (expanded) tiddler
+    var activeTiddler = null;
+
+    // Listen for navigation events
+    $tw.hooks.addHook("th-navigating", function(event) {
+        var targetTiddler = event.navigateTo;
+        if (!targetTiddler) return event;
+
+        // Get current story list
+        var storyList = $tw.wiki.getTiddlerList("$:/StoryList") || [];
+
+        // Fold all other tiddlers in the story
+        storyList.forEach(function(title) {
+            if (title !== targetTiddler) {
+                // Set folded state to "show" (which means folded/hidden)
+                $tw.wiki.setText("$:/state/folded/" + title, "text", null, "show");
+            }
+        });
+
+        // Unfold the target tiddler (delete the folded state)
+        $tw.wiki.deleteTiddler("$:/state/folded/" + targetTiddler);
+
+        // Update active tiddler
+        activeTiddler = targetTiddler;
+
+        return event;
+    });
+
+    // Also handle when story list changes (tiddler opened via other means)
+    $tw.wiki.addEventListener("change", function(changes) {
+        if (changes["$:/StoryList"]) {
+            var storyList = $tw.wiki.getTiddlerList("$:/StoryList") || [];
+            if (storyList.length > 0) {
+                // The first tiddler in story is the most recently opened
+                var firstTiddler = storyList[0];
+
+                // If it's different from active, update folding
+                if (firstTiddler !== activeTiddler) {
+                    // Fold the previous active tiddler
+                    if (activeTiddler && storyList.indexOf(activeTiddler) !== -1) {
+                        $tw.wiki.setText("$:/state/folded/" + activeTiddler, "text", null, "show");
+                    }
+
+                    // Unfold the new first tiddler
+                    $tw.wiki.deleteTiddler("$:/state/folded/" + firstTiddler);
+                    activeTiddler = firstTiddler;
+                }
+            }
+        }
+    });
+};
+
+})();

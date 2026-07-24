@@ -1,0 +1,74 @@
+created: 20260103210000000
+modified: 20260103210000000
+tags: $:/tags/RawMarkup
+title: $:/custom/sidebar-scroll
+type: text/vnd.tiddlywiki
+
+<script>
+(function() {
+    'use strict';
+
+    // Watch for sidebar state changes
+    var lastSidebarState = null;
+
+    function checkSidebarState() {
+        var sidebarTiddler = $tw.wiki.getTiddler('$:/state/sidebar');
+        var currentState = sidebarTiddler ? sidebarTiddler.fields.text : 'yes';
+
+        if (lastSidebarState !== null && lastSidebarState !== currentState) {
+            if (currentState === 'yes') {
+                // Sidebar just opened - scroll story river
+                scrollToSidebarBottom();
+            }
+        }
+        lastSidebarState = currentState;
+    }
+
+    function scrollToSidebarBottom() {
+        // Wait for sidebar to render
+        setTimeout(function() {
+            var sidebar = document.querySelector('.tc-sidebar-scrollable');
+            var storyRiver = document.querySelector('.tc-story-river');
+
+            if (sidebar && storyRiver) {
+                var sidebarRect = sidebar.getBoundingClientRect();
+                var sidebarBottom = sidebarRect.bottom;
+
+                // Find the first tiddler
+                var firstTiddler = storyRiver.querySelector('.tc-tiddler-frame');
+                if (firstTiddler) {
+                    var tiddlerRect = firstTiddler.getBoundingClientRect();
+                    var scrollAmount = tiddlerRect.top - sidebarBottom;
+
+                    // Scroll the story river container or body
+                    var scrollContainer = storyRiver.parentElement;
+                    if (scrollContainer && scrollContainer.scrollTo) {
+                        scrollContainer.scrollTo({
+                            top: scrollContainer.scrollTop + scrollAmount,
+                            behavior: 'smooth'
+                        });
+                    } else {
+                        window.scrollTo({
+                            top: window.scrollY + scrollAmount,
+                            behavior: 'smooth'
+                        });
+                    }
+                }
+            }
+        }, 100);
+    }
+
+    // Set up change listener
+    if (typeof $tw !== 'undefined' && $tw.wiki) {
+        $tw.wiki.addEventListener('change', function(changes) {
+            if (changes['$:/state/sidebar']) {
+                checkSidebarState();
+            }
+        });
+
+        // Initialize state
+        var sidebarTiddler = $tw.wiki.getTiddler('$:/state/sidebar');
+        lastSidebarState = sidebarTiddler ? sidebarTiddler.fields.text : 'yes';
+    }
+})();
+</script>

@@ -1,0 +1,52 @@
+title: $:/custom/us-card-sidebar-collapse
+tags: $:/tags/RawMarkup
+type: text/vnd.tiddlywiki
+
+<script>
+(function() {
+    'use strict';
+
+    // When the user interacts with the Catalogue card (the pinned national
+    // dashboard at the top of the story river), auto-collapse the open sidebar
+    // panel so the dashboard takes focus.  Specifically:
+    //   - any pointer down inside the US card's frame triggers a collapse
+    //   - clicks on the title bar's expand/collapse toggle are excluded so the
+    //     user can still fold the card without an unrelated side effect
+    //   - if the sidebar is already closed, nothing happens
+
+    function collapseSidebar() {
+        try {
+            var current = $tw.wiki.getTiddlerText('$:/state/sidebar', 'yes');
+            if (current === 'yes') {
+                $tw.wiki.setText('$:/state/sidebar', 'text', null, 'no');
+            }
+        } catch (e) { /* wiki not ready yet */ }
+    }
+
+    document.addEventListener('pointerdown', function(e) {
+        var frame = e.target.closest('.tc-tiddler-frame');
+        if (!frame) return;
+        // Match the Catalogue card.  Stored as data-tags by the wiki and
+        // matched by the title attribute on the inner title bar.
+        var titleEl = frame.querySelector('.tc-title');
+        var isUS = false;
+        if (titleEl && /\bunited states\b/i.test(titleEl.textContent || '')) {
+            isUS = true;
+        }
+        // Fallback: check the frame's data-tags attribute for "Catalogue".
+        if (!isUS) {
+            var dt = frame.getAttribute('data-tags') || '';
+            if (/\bUnited\s+States\b/.test(dt)) isUS = true;
+        }
+        if (!isUS) return;
+        // Don't collapse if the user is clicking the fold/expand area at the
+        // top of the card — they probably just want to fold the dashboard.
+        if (e.target.closest('.tc-titlebar-fold-area')) return;
+        // Don't collapse on clicks inside the tc-tiddler-controls row either.
+        if (e.target.closest('.tc-tiddler-controls')) return;
+        collapseSidebar();
+    }, true);
+
+    console.log('[US Card Sidebar Collapse] Handler initialized');
+})();
+</script>

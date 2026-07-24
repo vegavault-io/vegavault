@@ -1,0 +1,67 @@
+# Hook scratch state (per-session markers)
+.claude/.state/
+
+# NEVER commit media. The raw archives are gigabytes (zexiro ~5.6 GB, war.gov ~14 GB).
+# Builders read them locally and emit small JSON/GeoJSON into git/data/, which IS committed.
+dataSets/sources/**/*.pdf
+dataSets/sources/**/*.jpg
+dataSets/sources/**/*.jpeg
+dataSets/sources/**/*.png
+dataSets/sources/**/*.mp4
+dataSets/sources/**/*.mov
+dataSets/sources/**/*.zip
+
+# Build intermediates
+wiki-folder/output/
+wiki-folder/backup/
+node_modules/
+
+# Local env
+.env
+.env.*
+
+# Canada LAC mirror — raw HTML/images of the frozen (decommissioning) database.
+# NOT regenerable once the host dies, so the fetch MANIFEST is committed as a
+# preservation index; the bulky raw bytes stay local. Parsed compact items.json
+# is committed.
+dataSets/sources/canada-lac/raw/
+dataSets/sources/canada-lac/ia-backup/
+
+# UK TNA Discovery raw API pages — regenerable from the live API; compact
+# records.json is committed.
+dataSets/sources/uk-tna/raw/
+
+# NARA Blue Book raw pulls — the ~90 MB catalog export (and, later, scans/OCR
+# dumps) are regenerable from NARA's public S3; only the compact catalog/ and
+# crosswalk artifacts are committed.
+dataSets/sources/nara-bluebook/raw/
+dataSets/sources/nara-bluebook/scans/
+dataSets/sources/nara-bluebook/ocr/
+dataSets/sources/nara-bluebook/manifests/
+
+# Chile SEFAA mirror — raw post JSON + case PDFs from sefaa.dgac.gob.cl; the
+# fetch MANIFEST is committed as the preservation index (like Canada LAC).
+# cases.json holds rights-reserved Spanish narratives → gitignored (regenerable
+# from the raw PDFs via the extraction workflow); the crosswalk + git/data blob
+# (facts + English gloss, no narrative) are committed.
+dataSets/sources/chile-sefaa/raw/
+dataSets/sources/chile-sefaa/cases.json
+
+# Rights-reserved card-body packs are DB-only (D-030): actual GEIPAN/CNES,
+# Italy AM, and post-1975 Canada source text must never be committed to the
+# (public, open-sourcing) repo. PD packs (bluebook-bodies.json, canada ≤1975)
+# stay committed — public domain, and they preserve expensive transcription work.
+dataSets/uap/card-bodies/geipan-bodies.json
+dataSets/uap/card-bodies/italy-bodies.json
+dataSets/uap/card-bodies/canada-bodies-reserved.json
+dataSets/uap/card-bodies/translations.json
+dataSets/uap/card-bodies/chile-bodies.json
+
+# Vendored upstream clones — these are OTHER PEOPLE'S repos that we mirror locally
+# as build inputs. Cloning them is a RUNBOOK step, not something we vendor into ours.
+# (Adding them here would commit a broken gitlink.)
+dataSets/sources/pursue-ufo-files/
+dataSets/sources/uap-disclosure-archive/
+
+# Verification harness run reports (timestamped, regenerated per run)
+scripts/output/

@@ -1,0 +1,334 @@
+created: 20260713000000000
+modified: 20260716000000000
+tags: $:/tags/RawMarkup
+title: $:/custom/vega-dashboard
+type: text/vnd.tiddlywiki
+
+<script>
+(function () {
+    'use strict';
+
+    // ------------------------------------------------------------------------
+    // Vega Vault - region stats dashboard (native renderer).
+    // Watches the story river for <div class="vv-region-dash" data-geo="…">
+    // mounts (emitted by materialized region cards + the baked Catalogue card),
+    // fetches vw_region_dashboard from Supabase and renders:
+    //   · the live record count into the card's TITLE BAR ("Catalog | 5,167
+    //     records found") - the KPI tiles retired 2026-07-16;
+    //   · Catalog card: [Governments] [Decade] tabs. Government rows click
+    //     through to their country card; decade rows expand an accordion
+    //     drill-down of per-government counts (green bars) for that decade.
+    //   · Region cards: a plain "Records by decade" section (no tab chrome).
+    // ------------------------------------------------------------------------
+
+    var SUPABASE_URL = 'https://sdrueohedxvmagtrfmfd.supabase.co';
+    var ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNkcnVlb2hlZHh2bWFndHJmbWZkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM5MTU1NzYsImV4cCI6MjA5OTQ5MTU3Nn0.9p-uF8NSf7RVDE28dtb8zzNaF97sbRpR0drSYlW3U5A';
+
+    // Display names follow "Country | Agency" (D-022). war-gov and blue-book
+    // share one label — they present as ONE US Department of War source; the
+    // dashboard merges their counts display-side (mergedByCountry below).
+    var SOURCE_LABELS = {
+        'war-gov': 'United States | Department of War',
+        'blue-book': 'United States | Department of War',
+        'geipan': 'France | Centre National d\'Études Spatiales',
+        'canada-lac': 'Canada | Library and Archives Canada',
+        'italy-am': 'Italy | Aeronautica Militare',
+        'uk-tna': 'United Kingdom | Ministry of Defence',
+        'chile-sefaa': 'Chile | SEFAA / DGAC',
+    };
+    // Source → ISO of its country card; label maps are DERIVED so a label
+    // rewording can never silently break the click-through.
+    var SOURCE_ISO = { 'war-gov': 'US', 'blue-book': 'US', 'geipan': 'FR', 'canada-lac': 'CA', 'italy-am': 'IT', 'uk-tna': 'GB', 'chile-sefaa': 'CL' };
+    // DERIVED from SOURCE_ISO, never hand-kept: the two lists had already drifted
+    // (GOV_GEOS carried CL, SOURCE_AGENCY did not), so identical-looking rows
+    // behaved differently. Deriving makes that class of bug impossible.
+    var GOV_GEOS = Object.keys(SOURCE_ISO).map(function (k) { return SOURCE_ISO[k]; })
+        .filter(function (v, i, a) { return a.indexOf(v) === i; });
+    var ISO_LABEL = {}, LABEL_ISO = {};
+    Object.keys(SOURCE_LABELS).forEach(function (k) {
+        ISO_LABEL[SOURCE_ISO[k]] = SOURCE_LABELS[k];
+        LABEL_ISO[SOURCE_LABELS[k]] = SOURCE_ISO[k];
+    });
+
+    // Same announce pattern as region-pills: the parent owns fly + card.
+    function announce(gislink) {
+        try { if (window.top !== window) window.top.location.hash = 'flyto-record:' + encodeURIComponent(gislink); }
+        catch (e) { console.warn('[VegaVault] announce failed:', e); }
+    }
+
+    // Government row click (2026-07-16): the source AGENCY's institution card
+    // opens on top and the associated COUNTRY card joins the river collapsed
+    // (parent-message-handler exposes vvOpenRegionCollapsed). Canada has no
+    // LAC institution record yet, so it falls back to the country card.
+    // GB is INST-0030 (MoD "UFO desk", London, defunct 2009) — the uk-tna
+    // archive holder. INST-0053 is JAPAN's Ministry of Defense UAP protocol
+    // (Tokyo); pointing the UK row at it cited the wrong country's agency.
+    var SOURCE_AGENCY = { US: 'INST-0013', FR: 'INST-0028', IT: 'INST-0033', GB: 'INST-0030', CL: 'INST-0043', CA: null };
+    function openGovernment(iso) {
+        if (!iso) return;
+        var agency = SOURCE_AGENCY[iso];
+        if (agency && window.vvOpenRegionCollapsed) window.vvOpenRegionCollapsed('GEO-' + iso);
+        // D2: announce a COMPOUND token so the globe paints + flies the country
+        // while the agency card opens on top. Announcing a bare INST id (what
+        // this did before) hit the parent's record branch and returned before
+        // any region was painted -- 4 of 5 rows never moved the globe.
+        // The token rides inside the existing flyto-record: verb on purpose; a
+        // new verb would miss the popstate guard and hijack the navigation.
+        announce(agency ? ('GOV:' + iso + ':' + agency) : ('GEO-' + iso));
+    }
+
+    // by_source keys → display entries, US collections summed under one key.
+    function mergedByCountry(bySource) {
+        var out = {};
+        Object.entries(bySource || {}).forEach(function (pair) {
+            var label = SOURCE_LABELS[pair[0]] || pair[0];
+            out[label] = (out[label] || 0) + pair[1];
+        });
+        return out;
+    }
+
+    var cache = {};
+    function getDash(geo) {
+        if (!cache[geo]) {
+            cache[geo] = fetch(SUPABASE_URL + '/rest/v1/vw_region_dashboard?geo_code=eq.' + encodeURIComponent(geo) + '&limit=1', {
+                headers: { apikey: ANON_KEY, Authorization: 'Bearer ' + ANON_KEY }
+            }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+              .then(function (rows) { return rows && rows.length ? rows[0] : null; })
+              .catch(function (e) { delete cache[geo]; throw e; });
+        }
+        return cache[geo];
+    }
+    // shared with region-pills
+    window.vvDash = { get: getDash, sourceLabels: SOURCE_LABELS };
+
+    function el(tag, css, text) {
+        var e = document.createElement(tag);
+        if (css) e.style.cssText = css;
+        if (text != null) e.textContent = text;
+        return e;
+    }
+
+    // Bar palette: amber = base, CRT green = the decade drill-down (the app's
+    // selection hue - domain colors are reserved for map pins, D-022).
+    var AMBER = { fill: 'rgba(255, 176, 0, 0.87)', trackBg: 'rgba(255,176,0,0.06)', countColor: '#B9852A', hoverBg: 'rgba(255,176,0,0.08)' };
+    var GREEN = { fill: '#78C39A', trackBg: 'rgba(120,195,154,0.07)', countColor: '#78C39A', hoverBg: 'rgba(120,195,154,0.10)' };
+
+    function makeBarRow(label, value, max, opts) {
+        opts = opts || {};
+        var pal = opts.green ? GREEN : AMBER;
+        var labelWidth = opts.labelWidth || 210;
+        var row = el('div', 'display:flex;align-items:center;gap:8px;border-radius:3px;');
+        // 210px fits the "Country | Agency" names (longest: United States |
+        // Department of War); short decade labels right-align into it.
+        var labelEl = el('div', 'width:' + labelWidth + 'px;flex:0 0 ' + labelWidth + 'px;font:11.5px "Chakra Petch",system-ui,sans-serif;color:#C3C7CD;text-align:' + (opts.labelAlign || 'right') + ';', label);
+        if (opts.flagIso) {
+            // the reporting country's flag rides AFTER the field text
+            var flag = document.createElement('img');
+            flag.src = 'flags/flag-' + opts.flagIso + '.svg';
+            flag.alt = '';
+            flag.style.cssText = 'width:15px;height:10px;margin-left:6px;vertical-align:-1px;object-fit:cover;border-radius:1px;display:inline-block;';
+            labelEl.appendChild(flag);
+        }
+        row.appendChild(labelEl);
+        var track = el('div', 'flex:1;background:' + pal.trackBg + ';border-radius:3px;height:16px;position:relative;');
+        var fill = el('div', 'position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:' + pal.fill + ';opacity:0.82;width:' + Math.max(2, Math.round(value / max * 100)) + '%;');
+        track.appendChild(fill);
+        row.appendChild(track);
+        row.appendChild(el('div', 'width:64px;flex:0 0 64px;font:600 12px "IBM Plex Mono",monospace;color:' + pal.countColor + ';letter-spacing:.05em;', Number(value).toLocaleString()));
+        row._labelEl = labelEl;
+        if (opts.onClick) {
+            row.style.cursor = 'pointer';
+            row.addEventListener('mouseenter', function () { row.style.background = pal.hoverBg; });
+            row.addEventListener('mouseleave', function () { row.style.background = 'transparent'; });
+            row.addEventListener('click', opts.onClick);
+        }
+        return row;
+    }
+
+    function barGroup(entries, opts) {
+        opts = opts || {};
+        var wrap = el('div', 'display:flex;flex-direction:column;gap:6px;margin-top:8px;');
+        var max = entries.length ? entries[0][1] : 1;
+        entries.forEach(function (pair) {
+            wrap.appendChild(makeBarRow(pair[0], pair[1], max, Object.assign({}, opts, {
+                onClick: opts.rowClick ? function () { opts.rowClick(pair[0], pair[1]); } : null,
+            })));
+        });
+        if (!entries.length) wrap.appendChild(el('div', 'font:11px "IBM Plex Mono",monospace;color:#94989F;letter-spacing:.05em;', 'No data.'));
+        return wrap;
+    }
+
+    function sortedEntries(obj, cap) {
+        var e = Object.entries(obj || {}).sort(function (a, b) { return b[1] - a[1]; });
+        return cap ? e.slice(0, cap) : e;
+    }
+
+    // Governments (Catalog card): one row per country|agency, flag after the
+    // label, click → the agency's institution card (+ collapsed country card).
+    function govGroup(row) {
+        var wrap = el('div', 'display:flex;flex-direction:column;gap:6px;margin-top:8px;');
+        var entries = sortedEntries(mergedByCountry(row.by_source));
+        var max = entries.length ? entries[0][1] : 1;
+        entries.forEach(function (pair) {
+            wrap.appendChild(makeBarRow(pair[0], pair[1], max, {
+                flagIso: LABEL_ISO[pair[0]] || null,
+                onClick: function () { openGovernment(LABEL_ISO[pair[0]]); },
+            }));
+        });
+        if (!entries.length) wrap.appendChild(el('div', 'font:11px "IBM Plex Mono",monospace;color:#94989F;letter-spacing:.05em;', 'No data.'));
+        return wrap;
+    }
+
+    // The decade drill: per-government counts for one decade, in green.
+    // Data needs NO schema change - every country has its own dashboard row,
+    // already cached/shared via window.vvDash. Drill sums can undershoot the
+    // decade bar: records without a country attribution are world-only (D-002
+    // spirit - never invent attribution).
+    function fillDrill(decade, drill) {
+        drill.innerHTML = '';
+        drill.appendChild(el('div', 'font:10.5px "IBM Plex Mono",monospace;color:#94989F;letter-spacing:.05em;', 'Loading breakdown…'));
+        Promise.all(GOV_GEOS.map(function (g) { return getDash(g).catch(function () { return null; }); })).then(function (rows) {
+            var items = rows.map(function (cr, i) {
+                return [GOV_GEOS[i], (cr && cr.by_decade && cr.by_decade[decade]) || 0];
+            }).filter(function (p) { return p[1] > 0; })
+              .sort(function (a, b) { return b[1] - a[1]; });
+            drill.innerHTML = '';
+            if (!items.length) {
+                drill.appendChild(el('div', 'font:10.5px "IBM Plex Mono",monospace;color:#94989F;letter-spacing:.05em;', 'No country-attributed records this decade.'));
+                return;
+            }
+            var dmax = items[0][1];
+            items.forEach(function (p) {
+                drill.appendChild(makeBarRow(ISO_LABEL[p[0]], p[1], dmax, {
+                    green: true, labelWidth: 186, flagIso: p[0],
+                    onClick: function () { openGovernment(p[0]); },
+                }));
+            });
+        }).catch(function () { drill.textContent = 'Breakdown unavailable.'; });
+    }
+
+    function decadeGroup(row, drillable) {
+        var wrap = el('div', 'display:flex;flex-direction:column;gap:6px;margin-top:8px;');
+        // Chronological (by year), left-justified in a narrow label column —
+        // the 210px agency column left the short decade labels floating in
+        // dead space (Troy 2026-07-16).
+        var entries = Object.entries(row.by_decade || {}).sort(function (a, b) { return a[0].localeCompare(b[0]); });
+        var max = entries.reduce(function (m, p) { return Math.max(m, p[1]); }, 1);
+        var decadeOpts = { labelWidth: drillable ? 74 : 60, labelAlign: 'left' };
+        if (!entries.length) {
+            wrap.appendChild(el('div', 'font:11px "IBM Plex Mono",monospace;color:#94989F;letter-spacing:.05em;', 'No data.'));
+            return wrap;
+        }
+        var open = null;   // accordion: at most one decade expanded
+        entries.forEach(function (pair) {
+            if (!drillable) { wrap.appendChild(makeBarRow(pair[0], pair[1], max, decadeOpts)); return; }
+            var r = makeBarRow('▸ ' + pair[0], pair[1], max, { labelWidth: decadeOpts.labelWidth, labelAlign: 'left', onClick: function () {
+                var opening = !open || open.drill !== drill;
+                if (open) { open.drill.style.display = 'none'; open.row._labelEl.textContent = '▸ ' + open.decade; open = null; }
+                if (opening) {
+                    drill.style.display = 'flex';
+                    r._labelEl.textContent = '▾ ' + pair[0];
+                    fillDrill(pair[0], drill);
+                    open = { drill: drill, row: r, decade: pair[0] };
+                }
+            } });
+            var drill = el('div', 'display:none;flex-direction:column;gap:5px;margin:2px 0 8px 24px;');
+            wrap.appendChild(r);
+            wrap.appendChild(drill);
+        });
+        return wrap;
+    }
+
+    // Live record count in the card's title bar ("Catalog | 5,167 records
+    // found"). DOM-injected because wikitext can't carry an async fetch and
+    // build-local.ps1 rewrites the title template. TiddlyWiki refreshes drop
+    // foreign nodes - scan() re-injects (guarded, idempotent), same
+    // survive-the-river pattern as region-pills.
+    var resolvedRows = {};
+    function injectTitleCount(mount, row) {
+        if (!row) return;
+        var frame = mount.closest('.tc-tiddler-frame');
+        if (!frame) return;
+        // The count lives INSIDE .home-text so the title-centering machinery
+        // (us-title-center-sync + the fold-area flex) centers title+count as
+        // ONE unit at the shared -12px column offset (2026-07-16).
+        var h2 = frame.querySelector('.custom-title-bar h2.tc-title.home-title .home-text')
+              || frame.querySelector('.custom-title-bar h2.tc-title.home-title');
+        if (!h2 || h2.querySelector('.vv-title-count')) return;
+        var n = Number(row.total || 0);
+        var s = el('span', 'font:500 11px "IBM Plex Mono",monospace;color:#94989F;letter-spacing:.08em;margin-left:10px;white-space:nowrap;');
+        s.className = 'vv-title-count';
+        // Only the Catalog spells it out; region cards carry the bare count.
+        s.textContent = row.geo_code === 'WORLD'
+            ? '| ' + n.toLocaleString() + ' record' + (n === 1 ? '' : 's') + ' found'
+            : '| ' + n.toLocaleString();
+        h2.appendChild(s);
+    }
+
+    function render(mount, row) {
+        mount.innerHTML = '';
+        if (!row) { mount.textContent = 'No stats available.'; return; }
+        var isWorld = row.geo_code === 'WORLD';
+
+        if (!isWorld) {
+            // Region cards: one section, no tab chrome for a single tab.
+            var header = el('div', 'font:600 10.5px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#94989F;border-bottom:1px solid #3B3E43;padding-bottom:6px;margin-top:6px;', 'Records by decade');
+            mount.appendChild(header);
+            mount.appendChild(decadeGroup(row, false));
+            return;
+        }
+
+        var tabsWrap = el('div', 'margin-top:6px;');
+        var tabRow = el('div', 'display:flex;gap:6px;border-bottom:1px solid #3B3E43;padding-bottom:6px;');
+        var content = el('div', '');
+        // Decade leads (chronological); Governments second (Troy 2026-07-16).
+        var TABS = [
+            ['Decade', function () { return decadeGroup(row, true); }],
+            ['Governments', function () { return govGroup(row); }],
+        ];
+        TABS.forEach(function (t, i) {
+            var b = el('button', 'border:1px solid #3B3E43;border-radius:2px;background:' + (i === 0 ? 'rgba(255,176,0,0.12)' : 'transparent') + ';cursor:pointer;padding:3px 11px;color:#C3C7CD;font:600 10.5px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;', t[0]);
+            b.addEventListener('click', function () {
+                tabRow.querySelectorAll('button').forEach(function (x) { x.style.background = 'transparent'; });
+                b.style.background = 'rgba(255,176,0,0.12)';
+                content.innerHTML = '';
+                content.appendChild(t[1]());
+            });
+            tabRow.appendChild(b);
+        });
+        tabsWrap.appendChild(tabRow);
+        content.appendChild(TABS[0][1]());
+        tabsWrap.appendChild(content);
+        mount.appendChild(tabsWrap);
+    }
+
+    function scan() {
+        document.querySelectorAll('.vv-region-dash:not([data-vv-init])').forEach(function (mount) {
+            mount.setAttribute('data-vv-init', 'true');
+            mount.style.minHeight = '120px';
+            mount.textContent = 'Loading stats…';
+            var geo = mount.getAttribute('data-geo');
+            getDash(geo).then(function (row) {
+                resolvedRows[geo] = row;
+                render(mount, row);
+                injectTitleCount(mount, row);
+            }).catch(function (e) { mount.textContent = 'Stats unavailable.'; console.warn('[VegaVault] dashboard failed:', geo, e); });
+        });
+        // Title-bar counts get dropped whenever TW re-renders a title widget -
+        // re-inject for every already-initialized mount (no-op when present).
+        document.querySelectorAll('.vv-region-dash[data-vv-init]').forEach(function (mount) {
+            var geo = mount.getAttribute('data-geo');
+            if (resolvedRows[geo]) injectTitleCount(mount, resolvedRows[geo]);
+        });
+    }
+
+    function init() {
+        var river = document.querySelector('.tc-story-river') || document.body;
+        new MutationObserver(scan).observe(river, { childList: true, subtree: true });
+        scan();
+        console.log('[VegaVault] region dashboard armed');
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else setTimeout(init, 200);
+})();
+</script>

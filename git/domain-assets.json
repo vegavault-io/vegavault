@@ -1,0 +1,11 @@
+{
+  "metadata": {
+    "description": "Vessel domain layer Cesium Ion Asset ID mapping",
+    "note": "Worldwide content globe. Content-ID gislinks (BOT-####, CAM-######, LM-####). No US/FIPS boundary layers.",
+    "version": "1.0-vessel",
+    "lastUpdated": "2026-07-12",
+    "_nomenclature": "Wiki Tag = Button Label; keys camelCase"
+  },
+  "domains": {},
+  "nationalMarkers": {}
+}

@@ -1,0 +1,59 @@
+title: $:/custom/credits/Disclaimers
+created: 20260119000000000
+modified: 20260119000000000
+type: text/vnd.tiddlywiki
+
+\whitespace trim
+
+<div class="tc-disclaimer-card">
+
+<div class="tc-disclaimer-item">
+<strong>Census Bureau</strong><br/>
+Uses Census Bureau Data API. Not endorsed or certified by Census Bureau.
+</div>
+
+<div class="tc-disclaimer-item">
+<strong>FCC</strong><br/>
+Uses FCC Data API. Not endorsed or certified by FCC.
+</div>
+
+<div class="tc-disclaimer-item">
+<strong>OpenStreetMap</strong><br/>
+Map data © [[OpenStreetMap|https://www.openstreetmap.org/copyright]] contributors, [[ODbL|https://opendatacommons.org/licenses/odbl/]].
+</div>
+
+</div>
+
+<style>
+.tc-disclaimer-card {
+  font-size: 11px;
+}
+
+.tc-disclaimer-item {
+  padding: 6px 8px;
+  margin-bottom: 6px;
+  background: #D4A484;
+  border-left: 2px solid #B8866A;
+  color: #3A2A1A;
+  line-height: 1.4;
+}
+
+.tc-disclaimer-item strong {
+  color: #6A3A2A;
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+.tc-disclaimer-item a {
+  color: #3A7A7A !important;
+}
+
+.tc-dark-mode .tc-disclaimer-item {
+  background: rgba(212, 132, 90, 0.1);
+  color: #B0B0B0;
+}
+
+.tc-dark-mode .tc-disclaimer-item strong {
+  color: #C0A090;
+}
+</style>

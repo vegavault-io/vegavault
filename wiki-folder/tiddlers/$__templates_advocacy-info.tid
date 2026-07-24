@@ -1,0 +1,34 @@
+title: $:/templates/advocacy-info
+type: text/vnd.tiddlywiki
+
+<div style="padding:4px 0 2px;">
+
+<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;">
+<$list filter="[<currentTiddler>has[org-category]]" variable="x"><span style="font-size:11px;font-weight:600;color:#001E50;background:rgba(0,40,104,0.12);border-radius:10px;padding:2px 9px;"><$text text={{!!org-category}}/></span></$list>
+<$list filter="[<currentTiddler>get[org-state]!match[National]]" variable="x"><span style="font-size:12px;color:#4A4D55;"><$list filter="[<currentTiddler>has[org-city]]" variable="y"><$text text={{!!org-city}}/>, </$list><$text text={{!!org-state}}/></span></$list>
+<$list filter="[<currentTiddler>get[org-state]match[National]]" variable="x"><span style="font-size:12px;color:#4A4D55;">National organization</span></$list>
+</div>
+
+<$list filter="[<currentTiddler>has[org-notes]]" variable="x">
+<p style="margin:0 0 10px;color:#2A2D33;line-height:1.45;"><$text text={{!!org-notes}}/></p>
+</$list>
+
+<$list filter="[<currentTiddler>has[org-affiliate]]" variable="x">
+<p style="margin:0 0 8px;font-size:12px;color:#6A6D75;">Part of: <$text text={{!!org-affiliate}}/></p>
+</$list>
+
+<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:6px 0;">
+<$list filter="[<currentTiddler>has[org-url]]" variable="x"><a href={{!!org-url}} target="_blank" rel="noopener noreferrer" style="font-weight:600;color:#CE1126;text-decoration:none;">Visit website →</a></$list>
+<$list filter="[<currentTiddler>has[org-phone]]" variable="x"><span style="font-size:13px;color:#2A2D33;"><$text text={{!!org-phone}}/></span></$list>
+<$list filter="[<currentTiddler>has[org-email]]" variable="x"><a href={{{ [[mailto:]addsuffix{!!org-email}] }}} style="font-size:13px;color:#001E50;text-decoration:none;"><$text text={{!!org-email}}/></a></$list>
+</div>
+
+<$list filter="[<currentTiddler>has[org-counties]]" variable="x">
+<p style="margin:6px 0 0;font-size:11px;color:#6A6D75;">Serves: <$text text={{!!org-counties}}/></p>
+</$list>
+
+<$list filter="[<currentTiddler>has[org-source-label]]" variable="x">
+<p style="margin:8px 0 0;font-size:11px;color:#9DA0A8;">Source: <$list filter="[<currentTiddler>has[org-source-url]]" variable="y" emptyMessage="<$text text={{!!org-source-label}}/>"><a href={{!!org-source-url}} target="_blank" rel="noopener noreferrer" style="color:#9DA0A8;"><$text text={{!!org-source-label}}/></a></$list></p>
+</$list>
+
+</div>

@@ -1,0 +1,68 @@
+created: 20260604000000000
+modified: 20260604000000000
+tags: $:/tags/RawMarkup
+title: $:/custom/resizeobserver-error-guard
+type: text/vnd.tiddlywiki
+
+<script>
+(function() {
+    'use strict';
+
+    // "ResizeObserver loop completed with undelivered notifications" (and the older
+    // "ResizeObserver loop limit exceeded") is a BENIGN browser warning. It fires when
+    // a ResizeObserver callback mutates layout fast enough that the browser defers a
+    // notification to the next frame -- common when the Preset dashboard's ECharts and
+    // our topbar/title-sync observers all settle on a small (mobile) viewport.
+    //
+    // TiddlyWiki's boot kernel installs window.onerror -> $tw.utils.error, which treats
+    // EVERY uncaught error as fatal and shows the red "Internal JavaScript Error" modal.
+    // This guard swallows ONLY the benign ResizeObserver-loop messages so they never
+    // reach that handler. Genuine errors still surface normally.
+
+    // Match ANY "ResizeObserver loop ..." message. Browsers word this benign warning
+    // differently -- Chrome/Chromium: "...loop limit exceeded" (older) or "...loop
+    // completed with undelivered notifications" (newer); other engines vary the tail
+    // and punctuation. No real, actionable error contains "ResizeObserver loop", so a
+    // broad match is safe and robust across browsers/devices.
+    var BENIGN = /ResizeObserver loop/i;
+
+    function wrapOnError() {
+        var prev = window.onerror;
+        // Don't double-wrap if we've already installed the guard.
+        if (typeof prev === 'function' && prev.__vvROGuard) { return; }
+        var guarded = function(message) {
+            if (typeof message === 'string' && BENIGN.test(message)) {
+                return true; // swallow -> no TiddlyWiki error modal
+            }
+            if (typeof prev === 'function') {
+                return prev.apply(this, arguments);
+            }
+            return false;
+        };
+        guarded.__vvROGuard = true;
+        window.onerror = guarded;
+    }
+
+    // Also stop the matching 'error' event (capture phase) so it doesn't spam the
+    // console or reach any other listeners. This does NOT replace the onerror wrap --
+    // window.onerror fires independently of addEventListener handlers.
+    window.addEventListener('error', function(e) {
+        if (e && typeof e.message === 'string' && BENIGN.test(e.message)) {
+            e.stopImmediatePropagation();
+            e.preventDefault();
+        }
+    }, true);
+
+    // TiddlyWiki's boot prologue sets window.onerror during body parse, AFTER this
+    // RawMarkup script runs in <head>. Re-apply the wrap once boot has finished so we
+    // wrap (rather than get overwritten by) the TiddlyWiki handler.
+    if (document.readyState === 'complete') {
+        wrapOnError();
+    } else {
+        window.addEventListener('load', wrapOnError);
+    }
+    // Belt-and-suspenders in case boot installs its handler late.
+    setTimeout(wrapOnError, 0);
+    setTimeout(wrapOnError, 1500);
+})();
+</script>

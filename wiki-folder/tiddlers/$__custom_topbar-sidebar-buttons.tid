@@ -1,0 +1,136 @@
+created: 20260116120000000
+modified: 20260117150000000
+list-before:
+tags: $:/tags/TopLeftBar
+title: $:/custom/topbar-sidebar-buttons
+type: text/vnd.tiddlywiki
+
+\whitespace trim
+
+\procedure toggle-tab(tabTitle)
+<$list filter="[[$:/state/sidebar]get[text]match[yes]]" variable="ignore">
+<!-- Sidebar is open -->
+<$list filter="[[$:/state/tab/sidebar--595412856]get[text]match<tabTitle>]" variable="ignore2">
+<!-- Same tab - close sidebar -->
+<$action-setfield $tiddler="$:/state/sidebar" text="no"/>
+</$list>
+<$list filter="[[$:/state/tab/sidebar--595412856]get[text]!match<tabTitle>]" variable="ignore2">
+<!-- Different tab - switch to it -->
+<$action-setfield $tiddler="$:/state/tab/sidebar--595412856" text=<<tabTitle>>/>
+</$list>
+</$list>
+<$list filter="[[$:/state/sidebar]get[text]else[no]!match[yes]]" variable="ignore">
+<!-- Sidebar is closed - open it and show tab -->
+<$action-setfield $tiddler="$:/state/sidebar" text="yes"/>
+<$action-setfield $tiddler="$:/state/tab/sidebar--595412856" text=<<tabTitle>>/>
+</$list>
+\end
+
+\procedure toggle-sidebar()
+<$list filter="[[$:/state/sidebar]get[text]match[yes]]" variable="ignore">
+<$action-setfield $tiddler="$:/state/sidebar" text="no"/>
+</$list>
+<$list filter="[[$:/state/sidebar]get[text]else[no]!match[yes]]" variable="ignore">
+<$action-setfield $tiddler="$:/state/sidebar" text="yes"/>
+</$list>
+\end
+
+\procedure toggle-search()
+<$action-setfield $tiddler="$:/state/topbar-search-visible" text={{{ [[$:/state/topbar-search-visible]get[text]match[yes]then[no]else[yes]] }}}/>
+<$action-setfield $tiddler="$:/state/topbar-location-visible" text="no"/>
+\end
+
+<div class="tc-topbar-tab-buttons">
+
+<!-- Search (Lucide search icon).  Lives here, immediately left of the
+     Fullscreen toggle, so it sits with the right-edge cluster.  Toggles
+     $:/state/topbar-search-visible; the popup/backdrop reveal that reacts to
+     that state lives in $:/custom/topbar-controls (position:fixed, so its DOM
+     home is irrelevant). -->
+<$list filter="[[$:/state/topbar-search-visible]get[text]else[no]match[yes]]" variable="ignore">
+<$button class="tc-btn-invisible tc-topbar-btn tc-topbar-search-btn tc-search-active" tooltip="Search City/State, ZIP, or Keywords" actions=<<toggle-search>>>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-search"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+</$button>
+</$list>
+<$list filter="[[$:/state/topbar-search-visible]get[text]else[no]!match[yes]]" variable="ignore">
+<$button class="tc-btn-invisible tc-topbar-btn tc-topbar-search-btn" tooltip="Search City/State, ZIP, or Keywords" actions=<<toggle-search>>>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-search"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+</$button>
+</$list>
+
+<!-- Fullscreen toggle - postMessage to parent shell (whole page via the
+     parent-action-bridge -> toggle-fullscreen).  Sits left of Dark in the
+     right-edge cluster.  Hidden on mobile PWA (body.vv-mobile-pwa) since
+     the app is already fullscreen there; kept on desktop PWA and in-browser. -->
+<$button class="tc-btn-invisible tc-topbar-tab-btn tc-tab-fullscreen" tooltip="Toggle fullscreen">
+<!-- Dynamic icon: maximize (enter) when not fullscreen; minimize, red-accented
+     (exit) when currently fullscreen — so the button shows it will REVERSE.
+     Driven by $:/state/fullscreen (set by $:/custom/app-menu-handler). -->
+<$list filter="[[$:/state/fullscreen]get[text]match[yes]]" variable="ignore" emptyMessage="""<span class="tc-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3 M21 8V5a2 2 0 0 0-2-2h-3 M3 16v3a2 2 0 0 0 2 2h3 M16 21h3a2 2 0 0 0 2-2v-3"/></svg></span>""">
+<span class="tc-tab-icon tc-fullscreen-exit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3 M21 8h-3a2 2 0 0 1-2-2V3 M3 16h3a2 2 0 0 1 2 2v3 M16 21v-3a2 2 0 0 1 2-2h3"/></svg></span>
+</$list>
+</$button>
+
+<!-- Dark mode toggle removed: the app is single-theme dark (VV-ICD-001);
+     the legacy fcATLAS light/dark switch is retired. -->
+
+<!-- Full screen button removed: Cesium's built-in fullscreen button
+     (bottom-right of the Cesium pane, re-enabled in vegavault.js with
+     fullscreenElement = document.documentElement) is now the single
+     fullscreen affordance. -->
+
+<!-- Map toggle - postMessage to parent shell.  Globe icon with a diagonal
+     red crossout when the map is currently visible (button reads "click
+     here to hide the globe"); plain globe when hidden.  Placed last in
+     source so the row-reverse container renders it as the leftmost
+     button.  The globe stays visible while a Jobs / Free Stuff / News
+     board is the foreground content of the Cesium pane — only the red
+     crossout drops (the map isn't the foreground, so there's nothing to
+     "hide"); clicking it still returns the user to the map. -->
+<$button class="tc-btn-invisible tc-topbar-tab-btn tc-tab-map" tooltip="Show/hide map">
+<$action-sendmessage $message="tm-toggle-parent-map"/>
+<span class="tc-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="9" ry="4"/><path d="M12 3v18"/><$list filter="[[$:/state/map-visible]get[text]match[yes]]" variable="ignore"><$list filter="[[$:/state/board-open]get[text]else[no]!match[yes]]" variable="ignore2"><line x1="4" y1="20" x2="20" y2="4" stroke="rgba(206, 17, 38, 0.72)" stroke-width="2.4"/></$list></$list></svg></span>
+</$button>
+
+<!-- More - Grid icon (gray/admin) -->
+<$button class="tc-btn-invisible tc-topbar-tab-btn tc-tab-admin" tooltip="More">
+<$macrocall $name="toggle-tab" tabTitle="$:/core/ui/SideBar/More"/>
+<$list filter="[[$:/state/sidebar]get[text]match[yes]] [[$:/state/tab/sidebar--595412856]get[text]match[$:/core/ui/SideBar/More]] +[count[]match[2]]" variable="ignore">
+<span class="tc-tab-active"></span>
+</$list>
+<span class="tc-tab-chevron"><svg viewBox="0 0 24 6"><path d="M2 1l10 4 10-4" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></span>
+<span class="tc-tab-icon"><svg viewBox="0 0 24 24"><circle cx="5" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="19" cy="5" r="2" fill="currentColor"/><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/><circle cx="5" cy="19" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/><circle cx="19" cy="19" r="2" fill="currentColor"/></svg></span>
+<span class="tc-tab-label">More</span>
+</$button>
+
+<!-- Tools - Wrench icon (gray/admin) -->
+<$button class="tc-btn-invisible tc-topbar-tab-btn tc-tab-admin" tooltip="Tools">
+<$macrocall $name="toggle-tab" tabTitle="$:/core/ui/SideBar/Tools"/>
+<$list filter="[[$:/state/sidebar]get[text]match[yes]] [[$:/state/tab/sidebar--595412856]get[text]match[$:/core/ui/SideBar/Tools]] +[count[]match[2]]" variable="ignore">
+<span class="tc-tab-active"></span>
+</$list>
+<span class="tc-tab-chevron"><svg viewBox="0 0 24 6"><path d="M2 1l10 4 10-4" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></span>
+<span class="tc-tab-icon"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>
+<span class="tc-tab-label">Tools</span>
+</$button>
+
+<!-- Admin Panel - Shield icon (gray/admin) -->
+<$button class="tc-btn-invisible tc-topbar-tab-btn tc-tab-admin" tooltip="Admin Panel">
+<$macrocall $name="toggle-tab" tabTitle="$:/admin/panel"/>
+<$list filter="[[$:/state/sidebar]get[text]match[yes]] [[$:/state/tab/sidebar--595412856]get[text]match[$:/admin/panel]] +[count[]match[2]]" variable="ignore">
+<span class="tc-tab-active"></span>
+</$list>
+<span class="tc-tab-chevron"><svg viewBox="0 0 24 6"><path d="M2 1l10 4 10-4" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></span>
+<span class="tc-tab-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+<span class="tc-tab-label">Admin</span>
+</$button>
+
+</div>
+
+<!-- Vega Vault wordmark - opens the ARCHIVIST chat (parent-action-bridge posts
+     open-chat to the shell). Account lives on the LOG IN button, not the logo. -->
+<$button class="tc-btn-invisible tc-topbar-tab-btn tc-topbar-home-btn" tooltip="Ask ARCHIVIST">
+<$action-sendmessage $message="tm-open-chat"/>
+<span class="tc-tab-chevron tc-home-chevron"><svg viewBox="0 0 24 6"><path d="M2 1l10 4 10-4" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></span>
+<span class="tc-tab-label tc-home-logo"><span class="logo-vega">Vega</span><span class="logo-atlas">Vault</span></span>
+</$button>

@@ -1,0 +1,37 @@
+-- ============================================================================
+-- Italy + UK records seeded into uap_records (2026-07-15).
+-- RECORD ONLY: applied to the live project (sdrueohedxvmagtrfmfd) via the
+-- Supabase MCP as two migrations — `seed_window_italy_uk_grant` and
+-- `seed_window_italy_uk_revoke` — bracketing the push scripts. The live
+-- database is the authority; this file documents it.
+--
+-- Context: italy-am (459, D-017) and uk-tna (456, D-017) were built into
+-- git/data on 2026-07-15 but never seeded — cards/chat/dashboard came up
+-- empty for them while the globe pins (static geojson) worked. Closes the
+-- gap recorded in CHANGELOG Open on 2026-07-15.
+--
+-- Ritual (RUNBOOK §5, grant -> seed -> revoke):
+-- grant execute on function public.seed_uap_records(jsonb) to anon;
+-- grant execute on function public.update_record_geo(jsonb) to anon;
+-- grant execute on function public.seed_regions(jsonb) to anon;
+-- grant execute on function public.seed_institutions(jsonb) to anon;
+--   node scripts/push-uap-to-supabase.mjs      -- 2,810 rows upserted
+--                                              -- (uap-canada.json loud-skipped)
+--   node scripts/push-regions-to-supabase.mjs  -- geo 2,810; regions 168; inst 145
+-- revoke execute on function public.seed_uap_records(jsonb) from anon;
+-- revoke execute on function public.update_record_geo(jsonb) from anon;
+-- revoke execute on function public.seed_regions(jsonb) from anon;
+-- revoke execute on function public.seed_institutions(jsonb) from anon;
+--
+-- Notes:
+-- - seed_uap_records ON CONFLICT updates only its 32 listed columns —
+--   iso_country/region_code/release_date survive the re-upsert of existing
+--   rows (verified via pg_get_functiondef before running).
+-- - Italy/UK records are full-shape (per-record agency/source_url/license/
+--   source_as_of); the GEIPAN-style _meta reconstruction is not needed.
+--
+-- Verified after apply: uap_records 2,810 = war-gov 222 + blue-book 553 +
+-- geipan 1,120 + italy-am 459 + uk-tna 456; 0 italy/uk rows missing
+-- iso_country; grants verified 0; vw_region_dashboard WORLD 2,810,
+-- IT 459, GB 456, FR 1,120.
+-- ============================================================================

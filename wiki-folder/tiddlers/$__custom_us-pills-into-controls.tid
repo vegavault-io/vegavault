@@ -1,0 +1,20 @@
+title: $:/custom/us-pills-into-controls
+tags: $:/tags/RawMarkup
+type: text/vnd.tiddlywiki
+
+<!-- INTENTIONALLY DISABLED.
+
+The mover that previously relocated the 3 US-card location pills
+(Select US State, Use Location, City|State|Zip) into the title bar's
+.tc-tiddler-controls span moved them out of .tc-tags-wrapper.  When
+the user picked a state from the dropdown, the wiki re-rendered the
+US frame and the moved DOM nodes were repurposed for the state card —
+leaving the US card pill-less and the wiki unable to re-render Select
+US State because its DOM node already existed elsewhere.
+
+The pills now live in their natural .tc-tags-wrapper position; CSS
+($__custom_stylesheet_vegavault.tid) absolute-positions the three
+specific items into the title bar area while leaving the wrapper
+intact so the wiki's tag-pill render-cache stays consistent. -->
+
+<script>(function(){})();</script>

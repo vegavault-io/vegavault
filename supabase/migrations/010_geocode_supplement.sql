@@ -1,0 +1,47 @@
+-- ============================================================================
+-- Location-resolution wave: pinless-record geocoding + Blue Book iso fix
+-- (2026-07-16). RECORD ONLY: applied to the live project (sdrueohedxvmagtrfmfd)
+-- via the Supabase MCP as two migrations - `seed_window_geocode_grant` and
+-- `seed_window_geocode_revoke` - bracketing the push scripts. The live
+-- database is the authority; this file documents it.
+--
+-- Context: 1,102 non-offworld records had lat NULL. This wave resolves the
+-- ones whose location_name is geocodable (D-002-compliant - honest
+-- geo_precision, geo_source recorded; coordinates from Nominatim/OSM or the
+-- curated gazetteer supplement, never invented):
+--   canada-lac  ~447 pinless: 516 item pages carried the province INSIDE
+--               `place` ("Fort Smith, NWT") and were never geocoded; plus
+--               typo aliases (canada-place-aliases.json) and province-level
+--               region fallbacks.
+--   blue-book   98 pinless: 8 parsed ship/aircraft DMS positions
+--               (geo_source 'parsed-position'), ~75 curated
+--               gazetteer-supplement entries (AFBs, foreign bases, OCR typos,
+--               directional offsets at region precision), 3 hand region
+--               centroids (Operation Mainbrace etc.).
+--   italy-am    74 pinless: compound-place candidate queries (parenthetical/
+--               prefix stripping, segment splits) + provincia region fallback.
+--   uk-tna      452 stay card-only BY DESIGN (file-level records) - the card
+--               now says so ("Ministry file covering multiple reports…").
+--   war-gov     48 stay unpinned ("Not stated in release").
+--
+-- Ride-along fix: build-bluebook-data.mjs forced isoCountry:'US' on every
+-- record - 45 pinned foreign cases (Santiago, New Delhi, Kadena…) were
+-- mislabeled. Now PIP-first; pinless non-sea records keep the US default.
+-- US dashboard counts shift accordingly (expected, ADR'd).
+--
+-- Data corrections riding along: BB case #682 "Marrowhode Lake" →
+-- "Marrowbone Lake, Tennessee" (transcription error; now pinned).
+--
+-- Ritual (RUNBOOK §5, grant -> seed -> revoke):
+-- grant execute on function public.seed_uap_records(jsonb) to anon;
+-- grant execute on function public.update_record_geo(jsonb) to anon;
+-- grant execute on function public.seed_regions(jsonb) to anon;
+--   node scripts/push-uap-to-supabase.mjs
+--   node scripts/push-regions-to-supabase.mjs
+-- revoke execute on function public.seed_uap_records(jsonb) from anon;
+-- revoke execute on function public.update_record_geo(jsonb) from anon;
+-- revoke execute on function public.seed_regions(jsonb) from anon;
+--
+-- Verify after apply: counts per source UNCHANGED (5,167 total); mappable
+-- rises; anon grants on the three RPCs back to 0.
+-- ============================================================================

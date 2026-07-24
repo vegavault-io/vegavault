@@ -1,0 +1,133 @@
+title: $:/custom/favicon-decorator
+tags: $:/tags/RawMarkup
+type: text/vnd.tiddlywiki
+
+<script>
+(function() {
+    'use strict';
+
+    // Favicon decorator -------------------------------------------------------
+    // Adds a small site-favicon next to the WEBSITE link on every wiki entity
+    // card (courts, CASA, CAC, advocacy/research/tech orgs, state/county/private
+    // agencies, review boards, wraparounds, material-assistance, ...). It works
+    // on the rendered DOM, so it covers all three authoring styles at once —
+    // shared *-info templates, per-card-inlined links, and bulk-generated cards —
+    // without touching a single template or generator.
+    //
+    // No storage: the icon streams client-side from DuckDuckGo's favicon CDN
+    // (privacy-aligned, no key, no rate limit, costs us zero bandwidth). A
+    // favicon SERVICE also sidesteps the .gov bot-hostility wall that breaks any
+    // server-side preview. Unknown domains return a generic globe (HTTP 200), so
+    // a handful of cards show a globe rather than nothing — fine.
+    //
+    // Scope guard: only the entity's OWN website link is decorated (identified by
+    // a "Website" table row / "Website:" label / known link text). Finder & menu
+    // dropdowns, the agency dashboard contact row (decorated at its source), and
+    // "Source:"/citation links are explicitly excluded.
+
+    // Shared primitive (idempotent — preset-embed-loader defines its own copy too).
+    if (!window.fcFaviconImg) {
+        window.fcFaviconImg = function(url, doc) {
+            doc = doc || document;
+            var u;
+            try { u = new URL(url); } catch (e) { return null; } // absolute only — no base
+            if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
+            var host = u.hostname.replace(/^www\./i, '');
+            if (!host || host.indexOf('.') === -1) return null;
+            var img = doc.createElement('img');
+            img.className = 'fc-favicon';
+            img.src = 'https://icons.duckduckgo.com/ip3/' + host + '.ico';
+            img.width = 16; img.height = 16;
+            img.alt = ''; img.setAttribute('aria-hidden', 'true');
+            img.loading = 'lazy'; img.decoding = 'async';
+            img.referrerPolicy = 'no-referrer';
+            img.onerror = function() { img.style.display = 'none'; };
+            return img;
+        };
+    }
+
+    // Normalize label text: drop arrows, trailing colon/space, lowercase.
+    function norm(s) {
+        return (s || '').replace(/→/g, '').replace(/[:\s]+$/, '').trim().toLowerCase();
+    }
+
+    var WEBSITE_LABELS = { 'official website': 1, 'visit website': 1, 'website': 1, 'home page': 1, 'homepage': 1 };
+
+    // Is this anchor the card's own website link (vs a citation / source / nav)?
+    function isWebsiteLink(a) {
+        // (a) value cell of a "|!Website |<a>…</a>|" table row
+        var tr = a.closest('tr');
+        if (tr) {
+            var cell = tr.querySelector('th, td');
+            if (cell && norm(cell.textContent) === 'website') return true;
+        }
+        // (b) bold "Website:" element immediately before the anchor
+        var prev = a.previousElementSibling;
+        while (prev && prev.tagName === 'BR') prev = prev.previousElementSibling;
+        if (prev && (prev.tagName === 'STRONG' || prev.tagName === 'B') &&
+            /^website\b/.test(norm(prev.textContent))) return true;
+        // (b2) bare "Website:" text node before the anchor
+        var sib = a.previousSibling;
+        while (sib && sib.nodeType === 3 && !sib.textContent.trim()) sib = sib.previousSibling;
+        if (sib && sib.nodeType === 3 && /website:\s*$/i.test(sib.textContent)) return true;
+        // (c) known anchor labels
+        if (WEBSITE_LABELS[norm(a.textContent)]) return true;
+        return false;
+    }
+
+    function decorateFrame(frame) {
+        var body = frame.querySelector('.tc-tiddler-body');
+        if (!body) return;
+        var anchors = body.querySelectorAll('a[href^="http"]:not([data-fc-favicon])');
+        Array.prototype.forEach.call(anchors, function(a) {
+            // Skip dropdowns, the dashboard contact row (decorated at its source),
+            // and anything inside a menu/finder popup.
+            if (a.closest('.tc-drop-down, .fc-pill-dropdown, .fc-contact-row, .state-dropdown-custom, .county-dropdown-custom')) return;
+            if (!isWebsiteLink(a)) return;
+            a.setAttribute('data-fc-favicon', '1'); // mark before build so we never retry
+            var img = window.fcFaviconImg(a.getAttribute('href'));
+            if (!img) return;
+            img.classList.add('fc-favicon-inline');
+            a.insertBefore(img, a.firstChild);
+        });
+    }
+
+    function decorateAll() {
+        var frames = document.querySelectorAll('.tc-story-river .tc-tiddler-frame');
+        Array.prototype.forEach.call(frames, decorateFrame);
+    }
+
+    function init() {
+        setTimeout(decorateAll, 250);
+
+        if (!document.body) return;
+        var t = null;
+        var observer = new MutationObserver(function(mutations) {
+            // Only react when a card frame (or its body content) is actually
+            // added — ignore unrelated churn (dropdowns, chat widget, map).
+            var relevant = false;
+            for (var i = 0; i < mutations.length && !relevant; i++) {
+                var added = mutations[i].addedNodes;
+                for (var j = 0; j < added.length; j++) {
+                    var n = added[j];
+                    if (n.nodeType !== 1) continue;
+                    if ((n.matches && n.matches('.tc-tiddler-frame, .tc-tiddler-body')) ||
+                        (n.querySelector && n.querySelector('.tc-tiddler-body a[href^="http"]'))) {
+                        relevant = true; break;
+                    }
+                }
+            }
+            if (!relevant) return;
+            clearTimeout(t);
+            t = setTimeout(decorateAll, 120);
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+})();
+</script>

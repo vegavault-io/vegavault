@@ -1,0 +1,207 @@
+caption: Appearance
+created: 20260104000000000
+list-after: $:/custom/SideBar/Install
+modified: 20260104000000000
+tags: $:/tags/SideBar
+title: $:/custom/SideBar/Appearance
+type: text/vnd.tiddlywiki
+
+\whitespace trim
+
+<div class="tc-appearance-tab">
+
+<div class="tc-appearance-section">
+<div class="tc-appearance-label">Theme</div>
+<div class="tc-appearance-buttons">
+
+<%-- Light button --%>
+<$list filter="[[$:/state/dark-mode]get[text]else[light]match[light]]" variable="ignore">
+<$button class="tc-appearance-btn tc-appearance-btn-active" tooltip="Currently: Light mode">
+<$action-setfield $tiddler="$:/state/dark-mode" text="light"/>
+<span class="tc-appearance-icon">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+<circle cx="12" cy="12" r="5"/>
+<path d="M12 1v2"/>
+<path d="M12 21v2"/>
+<path d="M4.22 4.22l1.42 1.42"/>
+<path d="M18.36 18.36l1.42 1.42"/>
+<path d="M1 12h2"/>
+<path d="M21 12h2"/>
+<path d="M4.22 19.78l1.42-1.42"/>
+<path d="M18.36 5.64l1.42-1.42"/>
+</svg>
+</span>
+Light
+</$button>
+</$list>
+<$list filter="[[$:/state/dark-mode]get[text]else[light]!match[light]]" variable="ignore">
+<$button class="tc-appearance-btn" tooltip="Use light mode">
+<$action-setfield $tiddler="$:/state/dark-mode" text="light"/>
+<span class="tc-appearance-icon">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+<circle cx="12" cy="12" r="5"/>
+<path d="M12 1v2"/>
+<path d="M12 21v2"/>
+<path d="M4.22 4.22l1.42 1.42"/>
+<path d="M18.36 18.36l1.42 1.42"/>
+<path d="M1 12h2"/>
+<path d="M21 12h2"/>
+<path d="M4.22 19.78l1.42-1.42"/>
+<path d="M18.36 5.64l1.42-1.42"/>
+</svg>
+</span>
+Light
+</$button>
+</$list>
+
+<%-- Dark button --%>
+<$list filter="[[$:/state/dark-mode]get[text]match[dark]]" variable="ignore">
+<$button class="tc-appearance-btn tc-appearance-btn-active" tooltip="Currently: Dark mode">
+<$action-setfield $tiddler="$:/state/dark-mode" text="dark"/>
+<span class="tc-appearance-icon">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+</svg>
+</span>
+Dark
+</$button>
+</$list>
+<$list filter="[[$:/state/dark-mode]get[text]!match[dark]]" variable="ignore">
+<$button class="tc-appearance-btn" tooltip="Use dark mode">
+<$action-setfield $tiddler="$:/state/dark-mode" text="dark"/>
+<span class="tc-appearance-icon">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+</svg>
+</span>
+Dark
+</$button>
+</$list>
+
+</div>
+</div>
+
+<div class="tc-appearance-hint">
+<$list filter="[[$:/state/dark-mode]get[text]else[light]match[light]]" variable="ignore">
+Always use light theme
+</$list>
+<$list filter="[[$:/state/dark-mode]get[text]match[dark]]" variable="ignore">
+Always use dark theme
+</$list>
+</div>
+
+</div>
+
+<style>
+.tc-appearance-tab {
+    padding: 12px;
+}
+
+.tc-appearance-section {
+    margin-bottom: 16px;
+}
+
+.tc-appearance-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--cp-neutral, #8A8A9A);
+    margin-bottom: 8px;
+}
+
+.tc-appearance-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.tc-appearance-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 8px !important;
+    background: var(--cp-neutral-lightest, #F5F5F8) !important;
+    border: 2px solid var(--cp-neutral-lighter, #E0E0E8) !important;
+    border-radius: 8px !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    color: var(--cp-neutral-dark, #5A5A6A) !important;
+    cursor: pointer !important;
+    transition: all 0.15s ease !important;
+}
+
+.tc-appearance-btn:hover {
+    background: var(--cp-primary-lightest, #ECEFF1) !important;
+    border-color: var(--cp-primary-light, #6080B5) !important;
+    color: var(--cp-primary-darker, #001E50) !important;
+}
+
+.tc-appearance-btn-active {
+    background: var(--cp-primary, #002868) !important;
+    border-color: var(--cp-primary-dark, #1A4A8C) !important;
+    color: white !important;
+}
+
+.tc-appearance-btn-active:hover {
+    background: var(--cp-primary-dark, #1A4A8C) !important;
+    color: white !important;
+}
+
+.tc-appearance-icon {
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.tc-appearance-icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+.tc-appearance-hint {
+    font-size: 12px;
+    color: var(--cp-neutral, #8A8A9A);
+    text-align: center;
+    padding: 8px;
+    background: var(--cp-neutral-lightest, #F5F5F8);
+    border-radius: 4px;
+}
+
+/* Dark mode styles for appearance tab (tokens from the main stylesheet :root) */
+body.tc-dark-mode .tc-appearance-btn {
+    background: #262A33 !important;
+    border-color: #3A3F4A !important;
+    color: #B4B8C0 !important;
+}
+
+body.tc-dark-mode .tc-appearance-btn:hover {
+    background: #2E323C !important;
+    border-color: #4A505C !important;
+    color: #E4E6EA !important;
+}
+
+/* Active = brand navy fill (was near-white #ECEFF1 under white text — invisible;
+   border/hover were off-brand olive #5A6B4A / #8A9B6A) */
+body.tc-dark-mode .tc-appearance-btn-active {
+    background: #1A4A8C !important;
+    border-color: #002868 !important;
+    color: #E4E6EA !important;
+}
+
+body.tc-dark-mode .tc-appearance-btn-active:hover {
+    background: #002868 !important;
+}
+
+body.tc-dark-mode .tc-appearance-hint {
+    background: #1E2128;
+    color: #7C828C;
+}
+
+body.tc-dark-mode .tc-appearance-label {
+    color: #7C828C;
+}
+</style>

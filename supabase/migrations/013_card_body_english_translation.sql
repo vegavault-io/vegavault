@@ -1,0 +1,31 @@
+-- 013_card_body_english_translation.sql
+-- RECORD-ONLY (applied live via MCP apply_migration; the database is the authority).
+--
+-- English-translation support for non-English card bodies (D-032). D-030 put the
+-- source's ACTUAL text on every card, so GEIPAN reads French and Italy reads
+-- Italian (the attributed record). To serve an English-first audience without
+-- discarding the original, English is now the DEFAULT display with the original
+-- one toggle away.
+--
+--   body_long        the original attributed source text (unchanged, D-030)
+--   body_long_en     the VegaVault English translation; NULL when body_long is
+--                    already English
+--   body_long_lang   ISO code of body_long's language ('fr'|'it'|'en'/NULL)
+--
+-- Populated by scripts/push-card-bodies.mjs from the gitignored, DB-only
+-- translations.json (1,613 translations: GEIPAN 1,120 FR, Italy 459 IT, +
+-- ~34 French Canadian docs). The renderer shows body_long_en by default with a
+-- per-card language toggle + a topbar EN/FR/IT selector.
+--
+-- Applied DDL:
+--   1. alter table public.uap_records
+--        add column if not exists body_long_en text,
+--        add column if not exists body_long_lang text;
+--   2. create or replace view public.visible_uap_records
+--        with (security_invoker = true) as select … , body_long_en, body_long_lang
+--        from public.uap_records;                       -- re-created to expose the columns
+--   3. create or replace function public.update_card_bodies(recs jsonb) …        -- +body_long_en, body_long_lang in the jsonb_to_recordset signature + UPDATE
+--   4. revoke execute on function public.update_card_bodies(jsonb)
+--        from public, authenticated, anon;              -- D-031: CREATE OR REPLACE reset the ACL to the PUBLIC default; re-lock
+--
+-- Post-state: RPC ACL = {postgres, service_role}; anon/authenticated cannot execute.

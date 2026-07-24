@@ -1,0 +1,94 @@
+{
+  "metadata": {
+    "description": "Domain marker style configuration",
+    "version": "2.0",
+    "lastUpdated": "2026-01-26",
+    "_note": "Unified nomenclature: Wiki Tag = Button Label, keys use camelCase"
+  },
+  "domains": {
+    "judicial": {
+      "name": "Judicial",
+      "icon": "icons/judicial.svg",
+      "color": "#002868",
+      "size": 26,
+      "labelFields": ["name", "address"]
+    },
+    "casaGal": {
+      "name": "CASA|GAL",
+      "icon": "icons/casa.svg",
+      "color": "#C5A028",
+      "size": 26,
+      "labelFields": ["name", "address"]
+    },
+    "dcsRegions": {
+      "name": "DCS Regions",
+      "icon": "icons/dcs.svg",
+      "color": "#002868",
+      "size": 26,
+      "labelFields": ["name", "address"]
+    },
+    "stateAgencies": {
+      "name": "State Agencies",
+      "icon": "icons/state-agency.svg",
+      "color": "#001E50",
+      "size": 29,
+      "labelFields": ["name", "address"]
+    },
+    "caseReview": {
+      "name": "Case Review",
+      "icon": "icons/crp.svg",
+      "color": "#C5A028",
+      "size": 26,
+      "labelFields": ["name", "address"]
+    },
+    "childAdvocacy": {
+      "name": "Child Advocacy",
+      "icon": "icons/cac.svg",
+      "color": "#002868",
+      "size": 26,
+      "labelFields": ["name", "address"]
+    },
+    "privateAgencies": {
+      "name": "Private Agencies",
+      "icon": "icons/private-agencies.svg",
+      "color": "#CE1126",
+      "size": 26,
+      "labelFields": ["name", "address"]
+    },
+    "closets": {
+      "name": "Closets",
+      "icon": "icons/closet.svg",
+      "color": "#CE1126",
+      "size": 26,
+      "labelFields": ["name", "address"]
+    },
+    "wraparounds": {
+      "name": "Wraparounds",
+      "icon": "icons/wraparounds.svg",
+      "color": "#1A4A8C",
+      "size": 26,
+      "labelFields": ["name", "address"]
+    },
+    "appliedResearch": {
+      "name": "Applied Research",
+      "icon": "icons/applied-research.svg",
+      "color": "#6A6D75",
+      "size": 26,
+      "labelFields": ["name", "address"]
+    },
+    "appellateCourts": {
+      "name": "Appellate Courts",
+      "icon": "icons/court.svg",
+      "color": "#002868",
+      "size": 28,
+      "labelFields": ["name", "address"]
+    },
+    "courtImprovement": {
+      "name": "Court Improvement",
+      "icon": "icons/judicial.svg",
+      "color": "#00112E",
+      "size": 26,
+      "labelFields": ["name", "address"]
+    }
+  }
+}

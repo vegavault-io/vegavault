@@ -1,0 +1,48 @@
+{
+  "_meta": {
+    "purpose": "Non-geographic locationName tokens -> honest categorical labels (NORMALIZED_DASHBOARD_SPEC.md §4d step 5, §5.3). A combatant command or a time zone is not a place: the source data pins these to crude region centroids so they can be mapped, but the dashboard must never present the raw token as if it were a location. Entries WITHOUT lat/lng resolve to env:'non-geo' with coords dropped (never invent coordinates). Entries WITH lat/lng would resolve to env:'surface' at that geography.",
+    "builtFrom": "enumeration of every locationName across git/data/uap-*.json where the value is not a geographic place",
+    "sourceAsOf": "2026-07-13"
+  },
+  "aliases": {
+    "CENTCOM": {
+      "label": "U.S. Central Command (AOR)",
+      "note": "Area of responsibility: Middle East, Central and South Asia, Egypt",
+      "kind": "combatant-command"
+    },
+    "NORTHCOM": {
+      "label": "U.S. Northern Command (AOR)",
+      "note": "Area of responsibility: North America, incl. U.S. homeland airspace",
+      "kind": "combatant-command"
+    },
+    "EUCOM": {
+      "label": "U.S. European Command (AOR)",
+      "note": "Area of responsibility: Europe, Russia, Greenland, Israel",
+      "kind": "combatant-command"
+    },
+    "AFRICOM": {
+      "label": "U.S. Africa Command (AOR)",
+      "note": "Area of responsibility: Africa, less Egypt",
+      "kind": "combatant-command"
+    },
+    "INDOPACOM": {
+      "label": "U.S. Indo-Pacific Command (AOR)",
+      "note": "Area of responsibility: Indian and Pacific Ocean regions",
+      "kind": "combatant-command"
+    },
+    "Indo-PACOM": {
+      "label": "U.S. Indo-Pacific Command (AOR)",
+      "note": "Area of responsibility: Indian and Pacific Ocean regions",
+      "kind": "combatant-command"
+    },
+    "Pacific Time Zone": {
+      "label": "Pacific Time Zone (U.S.)",
+      "kind": "time-zone"
+    },
+    "Operation Mainbrace": {
+      "label": "Operation Mainbrace (NATO exercise)",
+      "note": "1952 NATO naval exercise, North Sea / North Atlantic",
+      "kind": "operation"
+    }
+  }
+}

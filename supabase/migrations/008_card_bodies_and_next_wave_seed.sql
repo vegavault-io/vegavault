@@ -1,0 +1,52 @@
+-- ============================================================================
+-- Full-text card bodies (Phase A) + next-wave seed window (2026-07-15).
+-- RECORD ONLY: applied to the live project (sdrueohedxvmagtrfmfd) via the
+-- Supabase MCP apply_migration as `card_bodies_and_next_wave_seed`. The live
+-- database is the authority; this file documents it.
+--
+-- Context: CARD_BODY_FULLTEXT_SPEC.md — every card gets a long-form body.
+-- Track 1 copies the source's actual text where public-domain (US-gov §105 /
+-- Crown-expired) or openly licensed (OGL v3.0); Track 2 (later phases) stores
+-- an original AI-assisted write-up for rights-reserved sources. Body text
+-- [SUPERSEDED 2026-07-17, D-030: Track 2 is retired — rights-reserved sources
+--  (GEIPAN, Italy AM, post-1975 Canada) now carry the source's ACTUAL text as
+--  'source-text-reserved' (attributed content, notice-and-takedown); the
+--  'vegavault-generated' value is retired ('vegavault-facts' marks the rare
+--  clearly-labeled facts-note fallback where extraction is impossible).]
+-- lives in the DB ONLY (cards fetch per-gislink; the git/data blobs stay
+-- pin/fact-tier — an ADR records this against the files↔DB invariant).
+--
+-- Applied DDL:
+-- 1. alter table public.uap_records
+--      add column if not exists body_long text,
+--      add column if not exists body_long_source text,  -- 'source-text-pd'|'source-text-ogl'|'vegavault-generated'
+--      add column if not exists body_long_as_of text;
+-- 2. create or replace view public.visible_uap_records
+--      with (security_invoker = true) as
+--      select * from public.uap_records;               -- re-created to pick up the new columns
+--    grant select on public.visible_uap_records to anon, authenticated;
+--    revoke insert, update, delete, truncate, references, trigger
+--      on public.visible_uap_records from public, anon, authenticated;
+-- 3. create or replace function public.update_card_bodies(recs jsonb)
+--      returns integer language plpgsql security definer set search_path to 'public'
+--      -- UPDATE ... SET body_long/body_long_source/body_long_as_of
+--      -- FROM jsonb_to_recordset(recs) r(gislink text, body_long text,
+--      --      body_long_source text, body_long_as_of text)
+--      -- WHERE uap_records.gislink = r.gislink; returns row_count.
+-- 4. Seed window (grant → seed → REVOKE, per the standing lifecycle):
+--    grant execute on function public.seed_uap_records(jsonb) to anon;
+--    grant execute on function public.update_record_geo(jsonb) to anon;
+--    grant execute on function public.seed_regions(jsonb) to anon;
+--    grant execute on function public.update_card_bodies(jsonb) to anon;
+--    -- after seeding (verified in the same session):
+--    revoke execute on function public.seed_uap_records(jsonb) from anon;
+--    revoke execute on function public.update_record_geo(jsonb) from anon;
+--    revoke execute on function public.seed_regions(jsonb) from anon;
+--    revoke execute on function public.update_card_bodies(jsonb) from anon;
+--
+-- Seeded in this window: canada-lac (CAN-#####), italy-am (ITA-####),
+-- uk-tna (UK-####) full layers; regions rebuild (CA/IT/GB country rows);
+-- Track-1 bodies for war-gov (full vault text where the source_urls join hits,
+-- AARO assessment text otherwise — both public domain) and uk-tna (verbatim
+-- OGL catalogue descriptions).
+-- ============================================================================

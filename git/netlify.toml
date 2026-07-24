@@ -1,0 +1,19 @@
+# VegaVault — static prod site + two Netlify functions (news-search, research-search).
+#
+# The "build" does exactly one thing: make the deploy AUTHORITATIVE. Netlify's build
+# workspace persists between deploys and our upload is unpacked on top of it, so a
+# file deleted locally would otherwise keep being served forever (it did: see
+# docs/DECISIONS.md D-013). netlify-prune.mjs deletes anything that is not in the
+# manifest written by scripts/deploy.mjs.
+#
+# Deploy with:  node scripts/deploy.mjs
+[build]
+  publish = "."
+  command = "node netlify-prune.mjs"
+
+[build.processing]
+  skip_processing = true
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"

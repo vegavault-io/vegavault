@@ -1,0 +1,110 @@
+created: 20260102230000000
+modified: 20260612000000000
+tags: $:/tags/RawMarkup
+title: $:/custom/supabase-message-sender
+type: text/vnd.tiddlywiki
+
+<script>
+(function() {
+    var inIframe = window.parent !== window;
+
+    // Helper to send message to parent frame
+    function sendToParent(type, data) {
+        if (inIframe) {
+            var msg = { type: type };
+            for (var key in data) {
+                if (data.hasOwnProperty(key)) {
+                    msg[key] = data[key];
+                }
+            }
+            window.parent.postMessage(msg, '*');
+        } else if (typeof $tw !== 'undefined' && $tw.wiki) {
+            $tw.wiki.setText('$:/temp/auth/error', 'text', null, 'Authentication requires index.html');
+            setTimeout(function() {
+                $tw.wiki.deleteTiddler('$:/temp/auth/error');
+            }, 5000);
+        }
+    }
+
+    // Wait for TiddlyWiki to be ready before registering handlers
+    function initMessageSender() {
+        if (typeof $tw === 'undefined' || !$tw.rootWidget) {
+            setTimeout(initMessageSender, 100);
+            return;
+        }
+
+        // Helper to show error in wiki
+        function showError(message) {
+            $tw.wiki.setText('$:/temp/auth/error', 'text', null, message);
+            setTimeout(function() {
+                $tw.wiki.deleteTiddler('$:/temp/auth/error');
+            }, 5000);
+        }
+
+        // The login/signup form now lives in the PARENT frame's centered
+        // modal (index.html #auth-modal) — the sidebar Sign In button and
+        // any logged-out save affordance just ask the parent to open it.
+        $tw.rootWidget.addEventListener('tm-open-login-modal', function(event) {
+            sendToParent('open-auth-modal', {});
+        });
+
+        // Logged-out star click on a wiki card: open the login modal with a
+        // "Log in to save that" banner + a pending save the parent replays
+        // after SIGNED_IN.
+        $tw.rootWidget.addEventListener('tm-request-login-for-save', function(event) {
+            var title = event.paramObject ? event.paramObject.title : '';
+            sendToParent('open-auth-modal', {
+                reason: 'save',
+                pending: title ? { scope: 'wiki', id: title, title: title } : null
+            });
+        });
+
+        // Open the unified Starred board panel (Account sidebar + topbar star).
+        $tw.rootWidget.addEventListener('tm-open-starred-panel', function(event) {
+            sendToParent('show-starred-panel', {});
+        });
+
+        // Set new password (recovery flow). Reads from $:/temp/auth/input-new-password
+        // and $:/temp/auth/input-new-password-confirm.
+        $tw.rootWidget.addEventListener('tm-supabase-update-password', function(event) {
+            var pw  = $tw.wiki.getTiddlerText('$:/temp/auth/input-new-password') || '';
+            var pw2 = $tw.wiki.getTiddlerText('$:/temp/auth/input-new-password-confirm') || '';
+            if (!pw || !pw2) {
+                showError('Enter a new password in both fields');
+                return;
+            }
+            if (pw !== pw2) {
+                showError('Passwords do not match');
+                return;
+            }
+            if (pw.length < 6) {
+                showError('Password must be at least 6 characters');
+                return;
+            }
+            sendToParent('supabase-update-password', { password: pw });
+        });
+
+        $tw.rootWidget.addEventListener('tm-supabase-sign-out', function(event) {
+            sendToParent('supabase-sign-out', {});
+        });
+
+        $tw.rootWidget.addEventListener('tm-supabase-toggle-save', function(event) {
+            var tiddlerTitle = event.paramObject ? event.paramObject.title : '';
+            if (tiddlerTitle) {
+                sendToParent('supabase-toggle-save', { tiddlerTitle: tiddlerTitle });
+            }
+        });
+
+        $tw.rootWidget.addEventListener('tm-supabase-get-saved', function(event) {
+            sendToParent('supabase-get-saved', {});
+        });
+
+        // Map toggle handler
+        $tw.rootWidget.addEventListener('tm-toggle-map', function(event) {
+            sendToParent('toggle-map', {});
+        });
+    }
+
+    initMessageSender();
+})();
+</script>

@@ -1,0 +1,7 @@
+nul
+
+# Local Netlify folder
+.netlify
+
+# Per-machine Claude Code permission allowlist (not meant to be shared)
+.claude/settings.local.json

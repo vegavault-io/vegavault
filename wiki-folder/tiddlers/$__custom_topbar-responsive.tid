@@ -1,0 +1,217 @@
+created: 20260117120000000
+modified: 20260117120000000
+tags: $:/tags/RawMarkup
+title: $:/custom/topbar-responsive
+type: text/vnd.tiddlywiki
+
+<script>
+(function() {
+    'use strict';
+
+    console.log('[Topbar Responsive] Script loaded');
+
+    // Configuration
+    const PADDING = 8;      // Breathing room (px)
+    const THRESHOLD = 30;   // Hysteresis to prevent flapping (px)
+    const DEBOUNCE_MS = 50; // Debounce resize events
+
+    // Collapse cascade — three phases:
+    //   Phase 1: every tab button drops its label at once (icon-only).
+    //   Phase 2: logo cascades segment-by-segment, then the whole home button
+    //            disappears, BEFORE any button starts to vanish.
+    //   Phase 3: production buttons disappear one at a time, from least to
+    //            most essential.  Menu (hamburger) is intentionally absent —
+    //            it's the universal escape hatch and stays visible at every
+    //            width.  The Admin trio (.tc-tab-admin) is stripped from the
+    //            DOM in production by build-local.ps1, so it's not in the
+    //            cascade — in dev it stays icon-only at narrow widths.
+    const LEVELS = [
+        // Phase 1.  Map is excluded — its label is dynamic ("Show map"/"Hide
+        // map") and we want users to read it at every width.  Full is
+        // also excluded because it already renders icon-only via dedicated
+        // CSS (no label to hide).
+        { name: 'iconify-all', selector: '.tc-topbar-tab-btn:not(.tc-topbar-home-btn):not(.tc-tab-map):not(.tc-tab-fullscreen)', action: 'iconify' },
+        // Phase 2 — logo cascade (runs before any button disappears)
+        { name: 'hide-tm',       selector: '.tc-topbar-home-btn', addClass: 'hide-tm' },
+        { name: 'hide-wordmark',   selector: '.tc-topbar-home-btn', addClass: 'hide-wordmark' },
+        { name: 'hide-atlas',    selector: '.tc-topbar-home-btn', addClass: 'hide-atlas' },
+        { name: 'hide-globe',    selector: '.tc-topbar-home-btn', addClass: 'hide-globe' },
+        // Phase 3 — buttons disappear one by one in the order most-disposable
+        // first.  Map is leftmost in the row and most important, so it goes
+        // last.  Menu lives in topbar-controls now (search/share/home cluster)
+        // and stays as the universal escape hatch — not in this list.  The
+        // Full screen button was removed (Cesium owns fullscreen now).
+        { name: 'drop-saved', selector: '.tc-tab-red',        addClass: 'disappeared' },
+        { name: 'drop-map',   selector: '.tc-tab-map',        addClass: 'disappeared' }
+    ];
+
+    // State
+    let collapseLevel = 0;
+    let debounceTimer = null;
+    let initialized = false;
+
+    function getContentWidth(topbar) {
+        // Measure actual button widths (they have flex-shrink: 0)
+        let total = 0;
+
+        // Measure children inside .tc-topbar-tab-buttons
+        const tabButtons = topbar.querySelector('.tc-topbar-tab-buttons');
+        if (tabButtons) {
+            const children = tabButtons.children;
+            for (let i = 0; i < children.length; i++) {
+                const child = children[i];
+                const style = getComputedStyle(child);
+                total += child.offsetWidth;
+                total += parseFloat(style.marginLeft) || 0;
+                total += parseFloat(style.marginRight) || 0;
+            }
+            // Add gap between buttons
+            const gap = parseFloat(getComputedStyle(tabButtons).gap) || 0;
+            total += gap * Math.max(0, children.length - 1);
+        }
+
+        // Measure home button (outside tab-buttons container)
+        const homeBtn = topbar.querySelector('.tc-topbar-home-btn');
+        if (homeBtn) {
+            const style = getComputedStyle(homeBtn);
+            total += homeBtn.offsetWidth;
+            total += parseFloat(style.marginLeft) || 0;
+            total += parseFloat(style.marginRight) || 0;
+        }
+
+        // Add topbar's own gap
+        const topbarGap = parseFloat(getComputedStyle(topbar).gap) || 0;
+        total += topbarGap;
+
+        return total;
+    }
+
+    function applyLevel(level, apply) {
+        const elements = document.querySelectorAll(level.selector);
+        if (!elements.length) return;
+
+        elements.forEach(el => {
+            if (level.action === 'iconify') {
+                if (apply) {
+                    el.classList.add('iconified');
+                } else {
+                    el.classList.remove('iconified');
+                }
+            } else if (level.addClass) {
+                if (apply) {
+                    el.classList.add(level.addClass);
+                } else {
+                    el.classList.remove(level.addClass);
+                }
+            }
+        });
+    }
+
+    function collapse() {
+        if (collapseLevel >= LEVELS.length) return false;
+        const level = LEVELS[collapseLevel];
+        applyLevel(level, true);
+        collapseLevel++;
+        console.log(`[Topbar Responsive] Collapsed: ${level.name} (level ${collapseLevel})`);
+        return true;
+    }
+
+    function expand() {
+        if (collapseLevel <= 0) return false;
+        collapseLevel--;
+        const level = LEVELS[collapseLevel];
+        applyLevel(level, false);
+        console.log(`[Topbar Responsive] Expanded: ${level.name} (level ${collapseLevel})`);
+        return true;
+    }
+
+    function updateTopbar() {
+        const topbar = document.querySelector('.tc-topbar-left');
+        if (!topbar) return;
+
+        const availableWidth = topbar.clientWidth - PADDING;
+        const contentWidth = getContentWidth(topbar);
+        const overflow = contentWidth - availableWidth;
+
+        // Collapse if overflowing
+        if (overflow > 0) {
+            let iterations = 0;
+            while (iterations < LEVELS.length) {
+                if (!collapse()) break;
+                // Force reflow to get updated measurements
+                void topbar.offsetWidth;
+                if (getContentWidth(topbar) <= topbar.clientWidth - PADDING) break;
+                iterations++;
+            }
+        }
+        // Expand if space available (with hysteresis)
+        else if (overflow < -THRESHOLD && collapseLevel > 0) {
+            expand();
+            void topbar.offsetWidth;
+            if (getContentWidth(topbar) > topbar.clientWidth - PADDING) {
+                collapse();
+            }
+        }
+    }
+
+    function debouncedUpdate() {
+        if (debounceTimer) clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(updateTopbar, DEBOUNCE_MS);
+    }
+
+    function initialize() {
+        if (initialized) return;
+
+        const topbar = document.querySelector('.tc-topbar-left');
+        if (!topbar) {
+            console.log('[Topbar Responsive] Topbar not found, retrying...');
+            setTimeout(initialize, 500);
+            return;
+        }
+
+        console.log('[Topbar Responsive] Initializing...');
+
+        // Initial update
+        updateTopbar();
+
+        // Watch for resize
+        const resizeObserver = new ResizeObserver(debouncedUpdate);
+        resizeObserver.observe(topbar);
+
+        // Also watch window resize for iframe scenarios
+        window.addEventListener('resize', debouncedUpdate);
+
+        initialized = true;
+        console.log('[Topbar Responsive] Initialized successfully');
+    }
+
+    // Start when DOM is ready (longer delay to ensure layout is complete)
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(initialize, 300);
+        });
+    } else {
+        setTimeout(initialize, 300);
+    }
+
+    // Expose for debugging
+    window.topbarResponsive = {
+        update: updateTopbar,
+        collapse: collapse,
+        expand: expand,
+        getLevel: function() { return collapseLevel; },
+        reset: function() {
+            while (collapseLevel > 0) expand();
+        },
+        debug: function() {
+            const topbar = document.querySelector('.tc-topbar-left');
+            const content = getContentWidth(topbar);
+            const available = topbar.clientWidth - PADDING;
+            console.log('Content width:', content);
+            console.log('Available width:', available);
+            console.log('Overflow:', content - available);
+            console.log('Current level:', collapseLevel);
+        }
+    };
+})();
+</script>

@@ -1,0 +1,54 @@
+title: $:/custom/parent-action-bridge
+tags: $:/tags/RawMarkup
+type: text/vnd.tiddlywiki
+
+<script>
+(function() {
+    'use strict';
+
+    // Bridge tm-toggle-parent-* messages from inside the wiki to postMessage
+    // calls on the parent shell (git/index.html).  The parent shell owns the
+    // map and the document.requestFullscreen entry point, so the wiki
+    // delegates rather than reimplementing.  (Dark-mode toggling retired —
+    // the app is single-theme dark per VV-ICD-001.)
+
+    function postToParent(type) {
+        try {
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: type }, '*');
+            }
+        } catch (e) { console.warn('[Parent Bridge] postMessage failed:', e); }
+    }
+
+    function attachHandlers() {
+        if (typeof $tw === 'undefined' || !$tw.rootWidget) {
+            return setTimeout(attachHandlers, 100);
+        }
+        $tw.rootWidget.addEventListener('tm-toggle-parent-map',        function() { postToParent('toggle-map'); });
+        $tw.rootWidget.addEventListener('tm-toggle-parent-fullscreen', function() { postToParent('toggle-fullscreen'); });
+        // Topbar wordmark: open the ARCHIVIST chat in the shell.
+        $tw.rootWidget.addEventListener('tm-open-chat',                function() { postToParent('open-chat'); });
+
+        // Per-card "Edit" button: open the Oracle chat in correction/addition
+        // mode, carrying THIS card's title + gislink so the assistant knows
+        // exactly which card is being edited.
+        $tw.rootWidget.addEventListener('tm-open-edit-chat', function(event) {
+            var p = event.paramObject || {};
+            try {
+                if (window.parent && window.parent !== window) {
+                    window.parent.postMessage({
+                        type: 'open-chat',
+                        chips: 'edit',
+                        cardTitle: p.cardTitle || '',
+                        cardGislink: p.cardGislink || ''
+                    }, '*');
+                }
+            } catch (e) { console.warn('[Parent Bridge] open-edit-chat failed:', e); }
+        });
+        console.log('[Parent Action Bridge] Initialized');
+    }
+
+    if (document.readyState === 'complete') attachHandlers();
+    else window.addEventListener('load', attachHandlers);
+})();
+</script>

@@ -1,0 +1,193 @@
+created: 20260104000000000
+modified: 20260104000000000
+tags:
+title: Request Atlas
+type: text/vnd.tiddlywiki
+
+\whitespace trim
+
+<div class="request-atlas-container">
+
+!! Request Vega Vault for Your Area
+
+<div class="request-atlas-notice">
+<$list filter="[[$:/temp/detected-county]get[text]!is[blank]]" variable="detected">
+Your location was detected as ''{{$:/temp/detected-county}}'', which is not yet covered by Vega Vault.
+</$list>
+<$list filter="[[$:/temp/detected-county]get[text]is[blank]]" variable="detected">
+You're currently viewing a demonstration of Vega Vault.
+</$list>
+
+You're viewing ''Davidson County, Tennessee'' as a sample.
+</div>
+
+Vega Vault is expanding! If you'd like to see your area added, please tell us where:
+
+<div class="request-form">
+
+<div class="request-field">
+<label>County</label>
+<$edit-text tiddler="$:/temp/request/county" field="text" placeholder="Your County" class="tc-edit-texteditor" tag="input"/>
+</div>
+
+<div class="request-field">
+<label>State</label>
+<$edit-text tiddler="$:/temp/request/state" field="text" placeholder="Your State" class="tc-edit-texteditor" tag="input"/>
+</div>
+
+<div class="request-field">
+<label>Email (optional)</label>
+<$edit-text tiddler="$:/temp/request/email" field="text" placeholder="your@email.com" class="tc-edit-texteditor" tag="input"/>
+</div>
+
+<div class="request-field">
+<label>Notes (optional)</label>
+<$edit-text tiddler="$:/temp/request/notes" field="text" placeholder="Why are you interested in Vega Vault for your area?" class="tc-edit-texteditor" tag="textarea" rows="3"/>
+</div>
+
+<$list filter="[[$:/temp/request/submitted]get[text]match[yes]]" variable="ignore">
+<div class="request-success">
+Thank you! Your request has been submitted.
+</div>
+</$list>
+
+<$list filter="[[$:/temp/request/error]get[text]!is[blank]]" variable="error">
+<div class="request-error">{{$:/temp/request/error}}</div>
+</$list>
+
+<$list filter="[[$:/temp/request/submitted]get[text]!match[yes]]" variable="ignore">
+<$button class="tc-btn-big-green request-submit-btn">
+<$action-sendmessage $message="tm-submit-atlas-request"
+    county={{$:/temp/request/county}}
+    state={{$:/temp/request/state}}
+    email={{$:/temp/request/email}}
+    notes={{$:/temp/request/notes}}
+/>
+Submit Request
+</$button>
+</$list>
+
+</div>
+
+<div class="request-explore">
+In the meantime, feel free to explore Davidson County to see what Vega Vault can offer for your community.
+
+<$button class="tc-btn tc-btn-secondary">
+<$action-navigate $to="$:/custom/Home"/>
+Explore Davidson County
+</$button>
+</div>
+
+</div>
+
+<style>
+.request-atlas-container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.request-atlas-notice {
+    background: linear-gradient(135deg, var(--cp-accent-lightest, #FDF5F0) 0%, var(--cp-primary-lightest, #E8F4F4) 100%);
+    border-left: 4px solid var(--cp-primary, #002868);
+    padding: 16px 20px;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 24px;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.request-form {
+    background: var(--cp-neutral-lightest, #F7F7F8);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.request-field {
+    margin-bottom: 16px;
+}
+
+.request-field label {
+    display: block;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--cp-neutral-darker, #4A4D55);
+    margin-bottom: 6px;
+}
+
+.request-field input,
+.request-field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--cp-neutral-light, #C5C7CE);
+    border-radius: 8px;
+    font-size: 15px;
+    font-family: inherit;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.request-field input:focus,
+.request-field textarea:focus {
+    outline: none;
+    border-color: var(--cp-primary, #002868);
+    box-shadow: 0 0 0 3px var(--cp-primary-lightest, #E8F4F4);
+}
+
+.request-field textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+.request-submit-btn {
+    width: 100%;
+    margin-top: 8px;
+}
+
+.request-success {
+    background: var(--cp-secondary-lightest, #EBF3EA);
+    border: 1px solid var(--cp-secondary, #ECEFF1);
+    color: var(--cp-secondary-dark, #5A8A55);
+    padding: 12px 16px;
+    border-radius: 8px;
+    text-align: center;
+    font-weight: 600;
+    margin-top: 16px;
+}
+
+.request-error {
+    background: #FDEAEA;
+    border: 1px solid #D85050;
+    color: #B84040;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-top: 16px;
+}
+
+.request-explore {
+    text-align: center;
+    color: var(--cp-neutral-dark, #6B6E78);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.request-explore .tc-btn {
+    margin-top: 12px;
+}
+
+.tc-btn-secondary {
+    background: transparent;
+    border: 1px solid var(--cp-neutral-light, #C5C7CE);
+    color: var(--cp-neutral-darker, #4A4D55);
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.tc-btn-secondary:hover {
+    border-color: var(--cp-primary, #002868);
+    color: var(--cp-primary, #002868);
+}
+</style>

@@ -1,0 +1,53 @@
+# Netlify HTTP Headers for VegaVault
+# https://docs.netlify.com/routing/headers/
+# Optimized January 2026
+
+# Security headers for all pages
+/*
+  X-Frame-Options: SAMEORIGIN
+  X-Content-Type-Options: nosniff
+  X-XSS-Protection: 1; mode=block
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(self), camera=(), microphone=()
+
+# Main HTML - always validate freshness (ETags handle 304s)
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Wiki HTML - always validate freshness (~18 MB raw after flags externalized to /flags/ - ETags critical)
+/vegavaultwiki.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+# OAuth popup callback - tiny page, always fresh (auth logic may change)
+/auth-callback.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+# JavaScript - always revalidate so deploys are picked up automatically
+# (was max-age=31536000 immutable - required manual ?v= bumps that got missed.
+# Browser sends conditional request each load; server returns 304 if unchanged.)
+/vegavault.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+# JSON config files - cache for 1 day with stale-while-revalidate
+/*.json
+  Cache-Control: public, max-age=86400, stale-while-revalidate=3600
+
+# Externalized finder data (git/data/*.json) - fetched on demand by the finder handlers
+# (was inlined in the wiki HTML). Officials data is regenerated every build, so always
+# revalidate; ETag 304s keep it cheap. More specific than /*.json so this wins for /data/.
+/data/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Icons and images - always revalidate so favicon/app-icon refreshes are picked up
+# automatically (was max-age=31536000 immutable, which pinned the old favicon in browsers
+# for a year; same trap removed from vegavault.js/index.html/data). ETag 304s keep it cheap.
+/icons/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+# State flag SVGs - externalized from the wiki HTML, lazy-loaded per card, immutable
+/flags/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Manifest - cache for 1 day (PWA updates)
+/manifest.json
+  Cache-Control: public, max-age=86400

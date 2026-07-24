@@ -1,0 +1,59 @@
+created: 20260103190000000
+modified: 20260103230000000
+tags: $:/tags/ViewTemplate
+title: $:/core/ui/ViewTemplate/title
+type: text/vnd.tiddlywiki
+
+\whitespace trim
+
+\define config-title()
+$:/config/ViewToolbarButtons/Visibility/$(listItem)$
+\end
+
+\define folded-state()
+$:/state/folded/$(currentTiddler)$
+\end
+
+\procedure fold-actions()
+<$list filter="[<folded-state>get[text]match[show]]" variable="ignore" emptyMessage="""
+<$action-setfield $tiddler=<<folded-state>> text="show"/>
+""">
+<$action-deletetiddler $tiddler=<<folded-state>>/>
+</$list>
+\end
+
+<!-- Record/institution cards moved to the custom title template 2026-07-16
+     (country flag + Catalog-style bar) — exclude them here or both render. -->
+<$list filter="[<currentTiddler>!has[custom-title]!has[geo-code]!tag[UAPRecord]!tag[Institution]]">
+<$set name="isFolded" value={{{ [<folded-state>get[text]else[no]match[show]then[yes]else[no]] }}}>
+<div class="tc-tiddler-title">
+<div class="tc-titlebar">
+<$button class="tc-titlebar-fold-area" actions=<<fold-actions>> tooltip="Click to expand/collapse">
+<span class="tc-fold-chevron">
+<$list filter="[<isFolded>match[yes]]" variable="ignore" emptyMessage="""
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 15l6-6 6 6"/></svg>
+""">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg>
+</$list>
+</span>
+<span class="tc-tiddler-title-icon">
+<$transclude tiddler={{{ [<currentTiddler>] }}} subtiddler={{{ [<currentTiddler>] }}} field="icon">
+<$transclude tiddler={{!!icon}}/>
+</$transclude>
+</span>
+<h2 class="tc-title">
+<$text text=<<currentTiddler>>/><$list filter="[<currentTiddler>has[title-icon]]"><span class="title-icon"><$transclude tiddler={{!!title-icon}}/></span></$list>
+</h2>
+</$button>
+<span class="tc-tiddler-controls"><!--
+  Explicit button list (edit, star, share, close) instead of iterating
+  $:/tags/ViewToolbar: the iteration wrapped every button — including hidden
+  core ones (delete/edit/fold/permalink/more) — in a .tc-reveal flex item,
+  leaving empty gap-generating boxes between the clusters, and flex `order`
+  on the buttons couldn't reorder the wrappers. Single source line: separate
+  lines put wikitext in block mode and wrap buttons in <p>.
+-->{{||$:/custom/ui/Buttons/suggest-edit}}{{||$:/custom/ui/Buttons/save-tiddler}}{{||$:/custom/ui/Buttons/share-tiddler}}{{||$:/core/ui/Buttons/close}}</span>
+</div>
+</div>
+</$set>
+</$list>

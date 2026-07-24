@@ -1,0 +1,267 @@
+created: 20260713000000000
+modified: 20260713000000000
+tags: $:/tags/RawMarkup
+title: $:/custom/region-picker
+type: text/vnd.tiddlywiki
+
+<script>
+(function () {
+    'use strict';
+
+    // ------------------------------------------------------------------------
+    // Vega Vault - the location picker (the platform 'Select region' pattern,
+    // internationalized and lean).
+    //
+    // Every Region card carries the `Region` tag. This script:
+    //   1. relabels that tag pill — 'Choose Location' on the Catalogue card,
+    //      'Pick State' / 'Pick Département' on countries that have subregions,
+    //      hides it on countries without;
+    //   2. hijacks the pill click (capture phase) into a searchable dropdown
+    //      built from the lazy-cached data/regions.json — on the Catalogue the
+    //      list also carries an Off-world section (the 20 orbital/lunar war.gov
+    //      records; the standalone Off-world pill was folded in here 2026-07-16);
+    //   3. picking announces flyto-record:<gislink> — the parent flies the globe
+    //      (boundary highlight / orbit / Moon) and materializes/opens the card.
+    // ------------------------------------------------------------------------
+
+    var regionsPromise = null;
+    function getRegions() {
+        if (!regionsPromise) {
+            regionsPromise = fetch('data/regions.json')
+                .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+                .catch(function (e) { regionsPromise = null; throw e; });
+        }
+        return regionsPromise;
+    }
+
+    // Off-world region choices for the Catalogue picker: the 20 orbital/lunar
+    // war.gov records bucketed into four display regions, each with its own
+    // region card (GEO-OW-*). KEEP owBucket IN SYNC with the twin classifier
+    // in parent-message-handler.tid.
+    var OW_ORDER = ['OW-EO', 'OW-LO', 'OW-LS', 'OW-OS'];
+    var OW_NAMES = { 'OW-EO': 'Earth Orbit', 'OW-LO': 'Lunar Orbit', 'OW-LS': 'Lunar Surface', 'OW-OS': 'Other Space' };
+    function owBucket(r) {
+        if (r.domain === 'space') return 'OW-EO';
+        if (r.domain !== 'lunar') return null;
+        if (/cislunar/i.test(r.locationName || '')) return 'OW-OS';
+        if (/-VM\d/i.test(String(r.sourceRecordId || ''))) return 'OW-LS';
+        return 'OW-LO';
+    }
+    var offworldPromise = null;
+    function getOffworldCounts() {
+        if (!offworldPromise) {
+            offworldPromise = fetch('data/uap-wargov.json')
+                .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+                .then(function (data) {
+                    var counts = {};
+                    Object.values(data.records || {}).forEach(function (r) {
+                        var b = owBucket(r);
+                        if (b) counts[b] = (counts[b] || 0) + 1;
+                    });
+                    return counts;
+                })
+                .catch(function (e) { offworldPromise = null; throw e; });
+        }
+        return offworldPromise;
+    }
+
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function announce(gislink) {
+        try { if (window.top !== window) window.top.location.hash = 'flyto-record:' + encodeURIComponent(gislink); }
+        catch (e) { console.warn('[VegaVault] announce failed:', e); }
+    }
+
+    function closeDropdown() {
+        var open = document.querySelector('.vv-picker-dropdown');
+        if (open) open.remove();
+    }
+
+    function fieldsFor(pillEl) {
+        var frame = pillEl.closest('.tc-tiddler-frame');
+        if (!frame || !window.$tw) return null;
+        var tid = $tw.wiki.getTiddler(frame.getAttribute('data-tiddler-title'));
+        return tid && tid.fields['geo-code'] ? tid.fields : null;
+    }
+
+    function pickerLabelFor(fields, regions) {
+        if (fields['geo-code'] === 'WORLD') return 'Choose Location';
+        var r = regions[fields['geo-code']];
+        if (r && r.subdivisionTerm) return 'Pick ' + r.subdivisionTerm;
+        return null; // no subregions — hide the pill
+    }
+
+    function optionsFor(fields, regions) {
+        var geo = fields['geo-code'];
+        var opts = [];
+        for (var code in regions) {
+            var r = regions[code];
+            if (geo === 'WORLD' && r.level === 'country') opts.push([code, r]);
+            else if (geo !== 'WORLD' && r.level === 'subregion' && r.parent === geo) opts.push([code, r]);
+        }
+        // Alphabetical (was count-desc) — a location picker reads as a list of
+        // places, not a leaderboard; counts still show on each row.
+        opts.sort(function (a, b) { return a[1].name.localeCompare(b[1].name); });
+        return opts;
+    }
+
+    function showPicker(pillEl, fields) {
+        var isWorld = fields['geo-code'] === 'WORLD';
+        Promise.all([
+            getRegions(),
+            isWorld ? getOffworldCounts().catch(function () { return {}; }) : Promise.resolve({}),
+        ]).then(function (out) {
+            var regions = out[0], owCounts = out[1];
+            closeDropdown();
+            var opts = optionsFor(fields, regions);
+            var dd = document.createElement('div');
+            dd.className = 'tc-drop-down vv-picker-dropdown';
+            var rect = pillEl.getBoundingClientRect();
+            dd.style.cssText =
+                'margin:0;position:fixed;top:' + (rect.bottom + 6) + 'px;left:' + Math.max(8, rect.left) + 'px;' +
+                'z-index:99999;min-width:300px;max-width:min(370px,92vw);max-height:64vh;overflow-y:auto;overflow-x:hidden;' +
+                'background:#212327;border:1px solid #4D5158;border-radius:3px;box-shadow:0 18px 40px -22px rgba(0,0,0,0.85);padding:6px;';
+            var search = document.createElement('input');
+            search.type = 'search';
+            search.placeholder = 'Search…';
+            search.style.cssText = 'width:100%;box-sizing:border-box;margin:0 0 6px;padding:6px 9px;border:1px solid #4D5158;border-radius:3px;background:#2A2C31;color:#E9EBEE;font:13px "Chakra Petch",system-ui,sans-serif;';
+            search.addEventListener('click', function (ev) { ev.stopPropagation(); });
+            dd.appendChild(search);
+            var list = document.createElement('div');
+            dd.appendChild(list);
+
+            function render(q) {
+                list.innerHTML = '';
+                var shown = 0;
+                opts.forEach(function (pair) {
+                    if (q && pair[1].name.toLowerCase().indexOf(q) === -1 && pair[0].toLowerCase().indexOf(q) === -1) return;
+                    if (shown >= 200) return;
+                    shown++;
+                    var item = document.createElement('button');
+                    item.type = 'button';
+                    item.style.cssText = 'display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:transparent;border:0;cursor:pointer;padding:6px 10px;border-radius:3px;color:#E9EBEE;font:13.5px "Chakra Petch",system-ui,sans-serif;';
+                    item.innerHTML = '<span style="font-weight:600;color:#E9EBEE;">' + esc(pair[1].name) + '</span>' +
+                        '<span style="color:#B9852A;font-family:\'IBM Plex Mono\',monospace;font-size:11px;letter-spacing:.05em;">' + Number(pair[1].counts.total).toLocaleString() + '</span>';
+                    item.addEventListener('mouseenter', function () { item.style.background = 'rgba(255,176,0,0.08)'; });
+                    item.addEventListener('mouseleave', function () { item.style.background = 'transparent'; });
+                    item.addEventListener('click', function () {
+                        closeDropdown();
+                        announce('GEO-' + pair[0]);
+                    });
+                    list.appendChild(item);
+                });
+                // Catalogue: the four Off-world regions ride at the bottom of
+                // the location list — each opens its own region card
+                // (GEO-OW-*) listing that region's records.
+                var ow = OW_ORDER.filter(function (code) {
+                    if (!owCounts[code]) return false;
+                    return !q || OW_NAMES[code].toLowerCase().indexOf(q) !== -1;
+                });
+                if (ow.length) {
+                    var hdr = document.createElement('div');
+                    hdr.textContent = 'Off-world';
+                    hdr.style.cssText = 'padding:9px 8px 3px;color:#94989F;font:10px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;border-bottom:1px solid #3B3E43;margin-bottom:3px;';
+                    list.appendChild(hdr);
+                    ow.forEach(function (code) {
+                        shown++;
+                        var item = document.createElement('button');
+                        item.type = 'button';
+                        item.style.cssText = 'display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:transparent;border:0;cursor:pointer;padding:6px 10px;border-radius:3px;color:#E9EBEE;font:13.5px "Chakra Petch",system-ui,sans-serif;';
+                        item.innerHTML = '<span style="font-weight:600;color:#E9EBEE;">' + esc(OW_NAMES[code]) + '</span>' +
+                            '<span style="color:#B9852A;font-family:\'IBM Plex Mono\',monospace;font-size:11px;letter-spacing:.05em;">' + Number(owCounts[code]).toLocaleString() + '</span>';
+                        item.addEventListener('mouseenter', function () { item.style.background = 'rgba(255,176,0,0.08)'; });
+                        item.addEventListener('mouseleave', function () { item.style.background = 'transparent'; });
+                        item.addEventListener('click', function () {
+                            closeDropdown();
+                            announce('GEO-' + code);
+                        });
+                        list.appendChild(item);
+                    });
+                }
+                if (!shown) {
+                    var empty = document.createElement('div');
+                    empty.textContent = 'No matches.';
+                    empty.style.cssText = 'padding:12px;color:#94989F;font:12px "IBM Plex Mono",monospace;letter-spacing:.05em;';
+                    list.appendChild(empty);
+                }
+            }
+            var t = null;
+            search.addEventListener('input', function () {
+                clearTimeout(t);
+                t = setTimeout(function () { render(search.value.trim().toLowerCase()); }, 120);
+            });
+            document.body.appendChild(dd);
+            // Anchor to the OPENING pill: left-aligned, right-aligned only when
+            // it would run off-screen (no global clamp — see region-pills).
+            var mw = dd.offsetWidth;
+            var mleft = rect.left;
+            if (mleft + mw > window.innerWidth - 8) mleft = rect.right - mw;
+            dd.style.left = Math.max(8, Math.round(mleft)) + 'px';
+            render('');
+            // No auto-focus: focusing the search on open pops the mobile soft
+            // keyboard over the menu. The user taps the field when they want it.
+        }).catch(function (e) { console.warn('[VegaVault] regions.json failed:', e); });
+    }
+
+    // --- pill relabel/hide (runs on story mutations) ---
+    function transformPills() {
+        if (!window.$tw) return;
+        document.querySelectorAll('.tc-tag-list-item[data-tag-title="Region"]:not([data-vv-picker])').forEach(function (pill) {
+            var fields = fieldsFor(pill);
+            if (!fields) return;
+            getRegions().then(function (regions) {
+                if (pill.getAttribute('data-vv-picker')) return;
+                var label = pickerLabelFor(fields, regions);
+                if (!label) {
+                    pill.setAttribute('data-vv-picker', 'hidden');
+                    pill.style.display = 'none';
+                    return;
+                }
+                pill.setAttribute('data-vv-picker', 'armed');
+                var labelEl = pill.querySelector('.tc-tag-label span') || pill.querySelector('button') || pill;
+                labelEl.textContent = label + ' ▾';
+                pill.style.cursor = 'pointer';
+            }).catch(function () {});
+        });
+        // hide parent-code tags (US/FR) that materialized region cards carry
+        document.querySelectorAll('.tc-tag-list-item').forEach(function (pill) {
+            var t = pill.getAttribute('data-tag-title');
+            if (t && /^[A-Z]{2}$/.test(t)) pill.style.display = 'none';
+        });
+    }
+
+    // --- topbar "Use my location" pin: re-run geolocation fresh in the shell ---
+    document.addEventListener('click', function (ev) {
+        var btn = ev.target.closest ? ev.target.closest('.tc-topbar-location-btn') : null;
+        if (!btn) return;
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        try { window.parent.postMessage({ type: 'vv-geolocate-fresh' }, '*'); } catch (e) {}
+    }, true);
+
+    // --- capture-phase hijack of the Region pill ---
+    document.addEventListener('click', function (ev) {
+        var pill = ev.target.closest ? ev.target.closest('.tc-tag-list-item[data-tag-title="Region"]') : null;
+        if (pill) {
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+            if (document.querySelector('.vv-picker-dropdown')) { closeDropdown(); return; }
+            var fields = fieldsFor(pill);
+            if (fields) showPicker(pill, fields);
+            return;
+        }
+        if (!ev.target.closest || !ev.target.closest('.vv-picker-dropdown')) closeDropdown();
+    }, true);
+
+    function init() {
+        var river = document.querySelector('.tc-story-river') || document.body;
+        new MutationObserver(transformPills).observe(river, { childList: true, subtree: true });
+        transformPills();
+        console.log('[VegaVault] region picker armed');
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else setTimeout(init, 300);
+})();
+</script>

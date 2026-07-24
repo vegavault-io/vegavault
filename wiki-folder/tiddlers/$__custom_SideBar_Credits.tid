@@ -1,0 +1,194 @@
+caption: Credits
+created: 20260105000000000
+list-after: $:/custom/SideBar/About
+modified: 20260612000000000
+title: $:/custom/SideBar/Credits
+type: text/vnd.tiddlywiki
+
+\whitespace trim
+
+<div class="tc-credits-compact">
+
+<div class="tc-credits-row">
+<span class="tc-credits-label">Mapping</span>
+<span class="tc-credits-pills">
+<a href="https://cesium.com/platform/cesium-ion/" target="_blank" class="tc-credit-pill tc-pill-cesium">Cesium Ion</a>
+<a href="https://stadiamaps.com" target="_blank" class="tc-credit-pill">Stadia Maps</a>
+<a href="https://www.openstreetmap.org/copyright" target="_blank" class="tc-credit-pill">© OpenStreetMap</a>
+</span>
+</div>
+
+<div class="tc-credits-row">
+<span class="tc-credits-label">Platform</span>
+<span class="tc-credits-pills">
+<a href="https://tiddlywiki.com" target="_blank" class="tc-credit-pill">TiddlyWiki</a>
+<a href="https://supabase.com" target="_blank" class="tc-credit-pill">Supabase</a>
+<a href="https://split.js.org" target="_blank" class="tc-credit-pill">Split.js</a>
+</span>
+</div>
+
+<div class="tc-credits-row">
+<span class="tc-credits-label">Records</span>
+<span class="tc-credits-pills">
+<a href="https://www.war.gov/uap/" target="_blank" class="tc-credit-pill tc-pill-gov">war.gov / PURSUE</a>
+<a href="https://www.archives.gov/research/topics/uaps" target="_blank" class="tc-credit-pill tc-pill-gov">NARA / Project Blue Book</a>
+<a href="https://www.cnes-geipan.fr/" target="_blank" class="tc-credit-pill tc-pill-gov">GEIPAN © CNES</a>
+<a href="https://www.collectionscanada.gc.ca/databases/ufo/" target="_blank" class="tc-credit-pill tc-pill-gov">Library and Archives Canada</a>
+<a href="https://www.aeronautica.difesa.it/ovni/" target="_blank" class="tc-credit-pill tc-pill-gov">Aeronautica Militare</a>
+<a href="https://discovery.nationalarchives.gov.uk/" target="_blank" class="tc-credit-pill tc-pill-gov">The National Archives (UK) — OGL v3.0</a>
+</span>
+</div>
+
+<div class="tc-credits-row">
+<span class="tc-credits-label">Boundaries</span>
+<span class="tc-credits-pills">
+<a href="https://www.naturalearthdata.com/" target="_blank" class="tc-credit-pill">Natural Earth</a>
+<a href="https://github.com/gregoiredavid/france-geojson" target="_blank" class="tc-credit-pill">france-geojson</a>
+<a href="https://www.census.gov/geographies/mapping-files.html" target="_blank" class="tc-credit-pill tc-pill-gov">US Census TIGER</a>
+<a href="https://www.openstreetmap.org/copyright" target="_blank" class="tc-credit-pill">Geocoding © OpenStreetMap contributors (Nominatim)</a>
+</span>
+</div>
+
+<div class="tc-credits-row tc-credits-docs">
+<$button class="tc-credit-pill tc-pill-doc" actions="<$action-navigate $to='$:/custom/credits/Licenses'/>">Licenses</$button>
+<$button class="tc-credit-pill tc-pill-doc" actions="<$action-navigate $to='$:/custom/credits/Disclaimers'/>">Disclaimers</$button>
+</div>
+
+<div class="tc-credits-attribution">
+Map tiles by <a href="https://stadiamaps.com" target="_blank">Stadia Maps</a>. Data © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors, <a href="https://opendatacommons.org/licenses/odbl/" target="_blank">ODbL</a>.
+</div>
+
+</div>
+
+<style>
+.tc-credits-compact {
+  padding: 8px 4px;
+  font-size: 11px;
+}
+
+.tc-credits-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.tc-credits-label {
+  font-weight: 600;
+  color: var(--cp-road-secondary, #8E0F1A);
+  text-transform: uppercase;
+  font-size: 9px;
+  letter-spacing: 0.5px;
+  min-width: 52px;
+}
+
+.tc-credits-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tc-credit-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  background: #D4A484;
+  border: 1px solid #B8866A;
+  border-radius: 10px;
+  font-size: 10px;
+  color: #3A2A1A !important;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.tc-credit-pill:hover {
+  background: #C4946A;
+}
+
+.tc-pill-cesium {
+  background: #002868;
+  border-color: #001E50;
+  color: #1A3A3A !important;
+}
+
+.tc-pill-cesium:hover {
+  background: #4A9494;
+}
+
+.tc-pill-gov {
+  background: #ECEFF1;
+  border-color: #5A8B5A;
+  color: #1A3A1A !important;
+}
+
+.tc-pill-gov:hover {
+  background: #6A9A6A;
+}
+
+.tc-pill-doc {
+  background: #8A8A9A;
+  border: 1px solid #6A6A7A;
+  color: #FAFAFA !important;
+}
+
+.tc-pill-doc:hover {
+  background: #7A7A8A;
+}
+
+.tc-credits-docs {
+  justify-content: flex-start;
+  padding-top: 4px;
+  border-top: 1px solid #C4946A;
+  margin-top: 4px;
+}
+
+.tc-credits-attribution {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #C4946A;
+  font-size: 9px;
+  color: #6A6A7A;
+  line-height: 1.4;
+}
+
+.tc-credits-attribution a {
+  color: #5A5A6A !important;
+}
+
+/* Dark mode */
+.tc-dark-mode .tc-credit-pill {
+  background: rgba(212, 132, 90, 0.1);
+  border-color: rgba(212, 132, 90, 0.3);
+  color: #C0C0C0 !important;
+}
+
+.tc-dark-mode .tc-credit-pill:hover {
+  background: rgba(212, 132, 90, 0.2);
+}
+
+.tc-dark-mode .tc-pill-cesium {
+  background: rgba(60, 59, 110, 0.1);
+  border-color: rgba(60, 59, 110, 0.3);
+  color: #B5C8DF !important;
+}
+
+.tc-dark-mode .tc-pill-gov {
+  background: rgba(127, 167, 122, 0.1);
+  border-color: rgba(127, 167, 122, 0.3);
+  color: #F5F5F5 !important;
+}
+
+.tc-dark-mode .tc-credits-docs,
+.tc-dark-mode .tc-credits-attribution {
+  border-top-color: rgba(212, 132, 90, 0.2);
+}
+
+.tc-dark-mode .tc-credits-attribution {
+  color: #888;
+}
+
+.tc-dark-mode .tc-credits-attribution a {
+  color: #A0A0A0 !important;
+}
+</style>

@@ -1,0 +1,9 @@
+# Adds a "Sponsor" button to the GitHub repo that points at the Open Collective.
+# The Collective is fiscally hosted by the Open Source Collective (a 501(c)(6) nonprofit).
+# Replace the slug below with your actual Open Collective slug once the Collective exists.
+
+open_collective: vegavault
+
+# After you enroll the GitHub ORG in GitHub Sponsors and select "using a fiscal host
+# → Open Source Collective", you can also surface the Sponsors button here:
+# github: [your-github-org]

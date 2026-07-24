@@ -1,0 +1,53 @@
+title: $:/custom/fullscreen-button-handler
+tags: $:/tags/RawMarkup
+type: text/vnd.tiddlywiki
+
+<script>
+(function() {
+    'use strict';
+
+    // The topbar fullscreen button toggles whole-page (F11-style) fullscreen.
+    // requestFullscreen() requires a live user activation, which is LOST if the
+    // request hops through an async postMessage. So we handle the click directly
+    // here and call the parent shell's toggleAppFullscreen() SYNCHRONOUSLY (the
+    // wiki iframe is same-origin with git/index.html), keeping the gesture intact.
+    function handleClick(e) {
+        var btn = e.target && e.target.closest && e.target.closest('.tc-tab-fullscreen');
+        if (!btn) return;
+        e.preventDefault();
+        // Toggle whole-page (F11-style) fullscreen on the TOP document, inline
+        // and synchronous so the live user activation from this click is kept
+        // intact (requestFullscreen needs it). The wiki iframe is same-origin
+        // with git/index.html, so window.top.document is accessible. Vendor-
+        // prefixed fallbacks for Safari/old-Edge; errors are logged (not
+        // swallowed) so a real failure is diagnosable.
+        try {
+            var doc = (window.top && window.top.document) || document;
+            var el = doc.documentElement;
+            var fsEl = doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement;
+            if (!fsEl) {
+                var req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+                if (req) {
+                    var p = req.call(el);
+                    if (p && typeof p.catch === 'function') { p.catch(function(err) { console.warn('[Fullscreen] enter failed:', err && err.name, err && err.message); }); }
+                }
+            } else {
+                var exit = doc.exitFullscreen || doc.webkitExitFullscreen || doc.mozCancelFullScreen || doc.msExitFullscreen;
+                if (exit) { exit.call(doc); }
+            }
+        } catch (err2) {
+            // Last resort: hand off to the parent shell's toggle (if present).
+            try {
+                if (window.parent && window.parent !== window && typeof window.parent.toggleAppFullscreen === 'function') {
+                    window.parent.toggleAppFullscreen();
+                    return;
+                }
+            } catch (e3) { /* ignore */ }
+            console.warn('[Fullscreen] toggle failed:', err2);
+        }
+    }
+
+    // Capture phase so we run before any TiddlyWiki button bubbling consumes it.
+    document.addEventListener('click', handleClick, true);
+})();
+</script>

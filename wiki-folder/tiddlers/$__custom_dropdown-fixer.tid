@@ -1,0 +1,152 @@
+title: $:/custom/dropdown-fixer
+tags: $:/tags/RawMarkup
+type: text/vnd.tiddlywiki
+
+<script>
+(function() {
+  'use strict';
+
+  // Track the last clicked tag pill
+  let lastClickedTag = null;
+
+  // Listen for clicks on tag pills
+  document.addEventListener('click', function(e) {
+    const tagPill = e.target.closest('.tc-tag-label, .tc-btn-invisible.tc-tag-label-button, [class*="tc-tag"]');
+    if (tagPill) {
+      lastClickedTag = tagPill;
+      console.log('Tag clicked:', tagPill);
+    }
+  }, true);
+
+  // Fix dropdown positioning
+  function fixDropdownPosition(dropdown) {
+    if (!dropdown) return;
+
+    // Don't touch hidden dropdowns
+    if (dropdown.hasAttribute('hidden')) {
+      return;
+    }
+
+    // Don't touch our custom dropdowns - they're already positioned
+    if (dropdown.classList.contains('county-dropdown-custom') ||
+        dropdown.classList.contains('state-dropdown-custom') ||
+        dropdown.classList.contains('counties-dropdown-custom') ||
+        dropdown.classList.contains('domain-dropdown-custom') ||
+        dropdown.classList.contains('vv-picker-dropdown') ||
+        dropdown.classList.contains('vv-region-dropdown')) {
+      return;
+    }
+
+    // Use the last clicked tag as anchor
+    const trigger = lastClickedTag;
+    if (!trigger) {
+      console.log('No trigger found for dropdown');
+      return;
+    }
+
+    const triggerRect = trigger.getBoundingClientRect();
+
+    var apply = function() {
+      // Double-check it's still visible
+      if (dropdown.hasAttribute('hidden')) return;
+
+      const dropdownHeight = dropdown.offsetHeight || 300;
+      const dropdownWidth = dropdown.offsetWidth || 350;
+
+      // Position below the trigger
+      let newTop = triggerRect.bottom + 4;
+      let newLeft = triggerRect.left;
+
+      // If would go below viewport, position above trigger
+      if (newTop + dropdownHeight > window.innerHeight - 20) {
+        newTop = Math.max(20, triggerRect.top - dropdownHeight - 4);
+      }
+
+      // If would go off right edge
+      if (newLeft + dropdownWidth > window.innerWidth - 20) {
+        newLeft = Math.max(20, window.innerWidth - dropdownWidth - 20);
+      }
+
+      // If would go off left edge
+      if (newLeft < 20) {
+        newLeft = 20;
+      }
+
+      // Ensure top is not negative
+      if (newTop < 20) {
+        newTop = 20;
+      }
+
+      // Apply fixed positioning
+      dropdown.style.position = 'fixed';
+      dropdown.style.top = newTop + 'px';
+      dropdown.style.left = newLeft + 'px';
+      dropdown.style.zIndex = '10000';
+      dropdown.style.maxHeight = '60vh';
+      dropdown.style.overflowY = 'auto';
+    };
+
+    // Our own pill dropdowns (finders, etc.) are created + positioned synchronously, so
+    // applying the viewport-fit adjustment HERE — inside the MutationObserver microtask,
+    // before the browser's first paint — clamps height + flips in the SAME frame: no
+    // flash-longer-then-cut, no pixel jump. Native TiddlyWiki dropdowns are positioned
+    // asynchronously, so they still need the deferred pass.
+    if (dropdown.classList.contains('fc-pill-dropdown')) {
+      apply();
+    } else {
+      setTimeout(apply, 10);
+    }
+  }
+
+  // Observe DOM for new dropdowns and attribute changes
+  const observer = new MutationObserver(function(mutations) {
+    mutations.forEach(function(mutation) {
+      // Handle newly added nodes
+      mutation.addedNodes.forEach(function(node) {
+        if (node.nodeType === 1) {
+          // Check if it's a dropdown
+          if (node.classList && (node.classList.contains('tc-drop-down') || node.classList.contains('tc-popup') || node.classList.contains('tc-county-dropdown'))) {
+            fixDropdownPosition(node);
+          }
+          // Check children for dropdowns
+          if (node.querySelectorAll) {
+            const dropdowns = node.querySelectorAll('.tc-drop-down, .tc-popup, .tc-county-dropdown');
+            dropdowns.forEach(fixDropdownPosition);
+          }
+        }
+      });
+
+      // Handle attribute changes (for dropdowns that become visible)
+      if (mutation.type === 'attributes' && (mutation.attributeName === 'hidden' || mutation.attributeName === 'style')) {
+        const target = mutation.target;
+        if (target.classList && (target.classList.contains('tc-drop-down') || target.classList.contains('tc-popup') || target.classList.contains('tc-county-dropdown'))) {
+          // Only fix if dropdown is now visible (hidden attribute removed)
+          const isVisible = !target.hasAttribute('hidden') &&
+                           getComputedStyle(target).display !== 'none' &&
+                           getComputedStyle(target).visibility !== 'hidden';
+          if (isVisible) {
+            fixDropdownPosition(target);
+          }
+        }
+      }
+    });
+  });
+
+  // Start observing
+  function startObserver() {
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['hidden', 'style']
+    });
+    console.log('Dropdown position fixer initialized');
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startObserver);
+  } else {
+    startObserver();
+  }
+})();
+</script>

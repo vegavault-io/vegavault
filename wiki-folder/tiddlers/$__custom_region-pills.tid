@@ -1,0 +1,685 @@
+created: 20260713000000000
+modified: 20260714000000000
+tags: $:/tags/RawMarkup
+title: $:/custom/region-pills
+type: text/vnd.tiddlywiki
+
+<script>
+(function () {
+    'use strict';
+
+    // ------------------------------------------------------------------------
+    // Vega Vault - card pills (the platform domain-tag-handler role, lean).
+    //
+    // Region cards get GROUPED pills (fcATLAS parent-category pattern):
+    //   Catalogue:       [Choose Location ▾] [Applied Research ▸] [Get Involved ▸] [In the News]
+    //   Country/state:   [Pick State ▾] [Sources ▸] [Applied Research ▸] [Get Involved] [In the News]
+    // Parent pills expand a full-width child band inside the tag row —
+    // accordion, one group open at a time. Children:
+    //   Sources          → one pill per record source w/ counts (vw_region_dashboard);
+    //                      country/state cards only — the Catalogue's By-country
+    //                      dashboard carries that story
+    //   Applied Research → Institutions (scoped dropdown) + Library (research board)
+    //   Get Involved     → communities finder (data/uap-communities.json, pure
+    //                      link-out — these orgs are NOT records, no cards/pins):
+    //                      category-grouped child pills on the Catalog card, a
+    //                      single region-sectioned dropdown on country/state cards.
+    // Record cards get [incident region] (→ region card) + [source] (opens the
+    // original record; provenance tooltip). Institution cards get the
+    // standalone [In the News] pill only.
+    // Picking a record announces the gislink — the parent owns fly + card.
+    // ------------------------------------------------------------------------
+
+    var SUPABASE_URL = 'https://sdrueohedxvmagtrfmfd.supabase.co';
+    var ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNkcnVlb2hlZHh2bWFndHJmbWZkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM5MTU1NzYsImV4cCI6MjA5OTQ5MTU3Nn0.9p-uF8NSf7RVDE28dtb8zzNaF97sbRpR0drSYlW3U5A';
+    var MAX_ROWS = 150;
+    // Hatch removed 2026-07-14. GEIPAN restored 2026-07-15 (the hide was
+    // withdrawn; facts-only card discipline unchanged). Canada/Italy/UK
+    // national-archive sources added 2026-07-15.
+    var SOURCE_ORDER = ['war-gov', 'blue-book', 'geipan', 'canada-lac', 'italy-am', 'uk-tna', 'chile-sefaa'];
+    // One pill per DISPLAY source: war-gov + blue-book present as one
+    // "United States | Department of War" source (D-022) — summed count,
+    // union fetcher. Label comes from vvDash.sourceLabels[keys[0]].
+    var SOURCE_PILLS = [
+        ['war-gov', 'blue-book'],
+        ['geipan'],
+        ['canada-lac'],
+        ['italy-am'],
+        ['uk-tna'],
+        ['chile-sefaa'],
+    ];
+
+    function sb(path) {
+        return fetch(SUPABASE_URL + '/rest/v1/' + path, {
+            headers: { apikey: ANON_KEY, Authorization: 'Bearer ' + ANON_KEY }
+        }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+    }
+
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    // Live favicon for any external URL (DuckDuckGo icon service — no key, no
+    // referrer, hidden on error). Returns a detached <img> or null.
+    function faviconImg(u) {
+        var host;
+        try { var x = new URL(u); if (x.protocol !== 'http:' && x.protocol !== 'https:') return null; host = x.hostname.replace(/^www\./i, ''); }
+        catch (e) { return null; }
+        if (!host || host.indexOf('.') === -1) return null;
+        var img = document.createElement('img');
+        img.className = 'vv-favicon';
+        img.src = 'https://icons.duckduckgo.com/ip3/' + host + '.ico';
+        img.alt = ''; img.setAttribute('aria-hidden', 'true');
+        img.loading = 'lazy'; img.decoding = 'async'; img.referrerPolicy = 'no-referrer';
+        img.onerror = function () { img.style.display = 'none'; };
+        return img;
+    }
+
+    function announce(gislink) {
+        try { if (window.top !== window) window.top.location.hash = 'flyto-record:' + encodeURIComponent(gislink); }
+        catch (e) { console.warn('[VegaVault] announce failed:', e); }
+    }
+
+    function postToParent(msg) {
+        try { if (window.parent && window.parent !== window) window.parent.postMessage(msg, '*'); }
+        catch (e) { console.warn('[VegaVault] post failed:', e); }
+    }
+
+    function closeDropdown() {
+        var open = document.querySelector('.vv-region-dropdown');
+        if (open) open.remove();
+    }
+
+    function geoFilter(fields) {
+        if (fields.level === 'country') return '&iso_country=eq.' + encodeURIComponent(fields['geo-code']);
+        if (fields.level === 'subregion') return '&region_code=eq.' + encodeURIComponent(fields['geo-code']);
+        return ''; // world
+    }
+
+    function buildDropdown(btn, titleText, fetchPage) {
+        closeDropdown();
+        var dd = document.createElement('div');
+        dd.className = 'tc-drop-down vv-region-dropdown';
+        var r = btn.getBoundingClientRect();
+        dd.style.cssText =
+            'margin:0;position:fixed;top:' + (r.bottom + 6) + 'px;left:' + Math.max(8, r.left) + 'px;' +
+            'z-index:99999;min-width:340px;max-width:min(450px,92vw);max-height:64vh;overflow-y:auto;overflow-x:hidden;' +
+            'background:#212327;border:1px solid #4D5158;border-radius:3px;box-shadow:0 18px 40px -22px rgba(0,0,0,0.85);padding:6px;';
+        // (No title header line — "145 institutions — Catalog"-style captions
+        // were removed 2026-07-16; the pill the user clicked already says what
+        // the menu is. titleText is kept in the signature for call-site
+        // stability but only used as an aria-label now.)
+        dd.setAttribute('aria-label', titleText || 'Menu');
+        var search = document.createElement('input');
+        search.type = 'search';
+        search.placeholder = 'Type to narrow…';
+        search.style.cssText = 'width:100%;box-sizing:border-box;margin:0 0 6px;padding:6px 9px;border:1px solid #4D5158;border-radius:3px;background:#2A2C31;color:#E9EBEE;font:13px "Chakra Petch",system-ui,sans-serif;';
+        search.addEventListener('click', function (ev) { ev.stopPropagation(); });
+        dd.appendChild(search);
+        var list = document.createElement('div');
+        dd.appendChild(list);
+
+        function renderRows(rows) {
+            list.innerHTML = '';
+            rows.forEach(function (rec) {
+                // Section header row ({_header:'…'}) — visual divider, not clickable.
+                if (rec._header) {
+                    var h = document.createElement('div');
+                    h.textContent = rec._header;
+                    h.title = rec._header;
+                    h.style.cssText = 'padding:9px 8px 3px;color:#94989F;font:10px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;border-bottom:1px solid #3B3E43;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+                    list.appendChild(h);
+                    return;
+                }
+                // Link-out rows ({_url}) are real anchors (new tab); record rows
+                // ({_gislink}) are buttons that announce to the shell.
+                var item;
+                if (rec._url) {
+                    item = document.createElement('a');
+                    item.href = rec._url;
+                    item.target = '_blank';
+                    item.rel = 'noopener noreferrer';
+                } else {
+                    item = document.createElement('button');
+                    item.type = 'button';
+                }
+                item.style.cssText = 'display:flex;align-items:baseline;gap:7px;width:100%;box-sizing:border-box;text-align:left;background:transparent;border:0;cursor:pointer;padding:7px 10px;border-radius:3px;color:#E9EBEE;text-decoration:none;';
+                // Link-out rows show the destination's favicon (external URLs only).
+                var fav = rec._url ? faviconImg(rec._url) : null;
+                if (fav) { fav.style.cssText = 'width:16px;height:16px;flex:0 0 16px;position:relative;top:3px;border-radius:2px;'; item.appendChild(fav); }
+                var body = document.createElement('span');
+                body.style.cssText = 'min-width:0;flex:1 1 auto;';
+                body.innerHTML = '<span style="font:600 13px \'Chakra Petch\',system-ui,sans-serif;color:#E9EBEE;">' + esc(rec._label).slice(0, 90) + '</span>' +
+                    (rec._url ? ' <span style="font:10px \'IBM Plex Mono\',monospace;color:#94989F;">↗</span>' : '') +
+                    (rec._sub ? '<br><span style="font:10.5px \'IBM Plex Mono\',monospace;color:#94989F;letter-spacing:.05em;">' + esc(rec._sub) + '</span>' : '');
+                item.appendChild(body);
+                item.addEventListener('mouseenter', function () { item.style.background = 'rgba(255,176,0,0.08)'; });
+                item.addEventListener('mouseleave', function () { item.style.background = 'transparent'; });
+                item.addEventListener('click', function () { closeDropdown(); if (!rec._url) announce(rec._gislink); });
+                list.appendChild(item);
+            });
+            if (rows.length >= MAX_ROWS) {
+                var more = document.createElement('div');
+                more.textContent = 'Showing first ' + MAX_ROWS + ' — type to narrow';
+                more.style.cssText = 'padding:8px 10px;color:#94989F;font:10.5px "IBM Plex Mono",monospace;letter-spacing:.05em;';
+                list.appendChild(more);
+            }
+            if (!rows.length) {
+                var empty = document.createElement('div');
+                empty.textContent = 'No matches.';
+                empty.style.cssText = 'padding:12px;color:#94989F;font:12px "IBM Plex Mono",monospace;letter-spacing:.05em;';
+                list.appendChild(empty);
+            }
+        }
+
+        function load(q) {
+            list.innerHTML = '<div style="padding:10px;font:10.5px \'IBM Plex Mono\',monospace;letter-spacing:.05em;color:#94989F;">Loading…</div>';
+            fetchPage(q).then(renderRows).catch(function (e) {
+                list.innerHTML = '<div style="padding:10px;color:#E86A5C;font:12px \'IBM Plex Mono\',monospace;letter-spacing:.05em;">Query failed.</div>';
+                console.warn('[VegaVault] pill query failed:', e);
+            });
+        }
+        var t = null;
+        search.addEventListener('input', function () {
+            clearTimeout(t);
+            t = setTimeout(function () { load(search.value.trim()); }, 250);
+        });
+        document.body.appendChild(dd);
+        // Anchor to the OPENING button: left-aligned to it, and only when the
+        // menu would run off-screen, right-align it to the button instead — a
+        // global left-clamp used to pin every menu to one spot on desktop.
+        var mw = dd.offsetWidth;
+        var mleft = r.left;
+        if (mleft + mw > window.innerWidth - 8) mleft = r.right - mw;
+        dd.style.left = Math.max(8, Math.round(mleft)) + 'px';
+        load('');
+        // No auto-focus: focusing the search on open pops the mobile soft
+        // keyboard over the menu. The user taps the field when they want it.
+    }
+
+    function recordFetcher(fields, sources) {
+        // sources: array of source keys — one query via in.() when a display
+        // source spans several collections (US DoW = war-gov + blue-book).
+        var srcFilter = sources.length > 1
+            ? '&source=in.(' + sources.join(',') + ')'
+            : '&source=eq.' + sources[0];
+        return function (q) {
+            var url = 'uap_records?select=gislink,title,event_date,location_name' + srcFilter +
+                geoFilter(fields) + '&order=event_date.desc.nullslast&limit=' + MAX_ROWS;
+            if (q) url += '&or=(title.ilike.*' + encodeURIComponent(q) + '*,location_name.ilike.*' + encodeURIComponent(q) + '*)';
+            return sb(url).then(function (rows) {
+                return rows.map(function (r) {
+                    return { _gislink: r.gislink, _label: r.title, _sub: [r.event_date, r.location_name].filter(Boolean).join(' · ') };
+                });
+            });
+        };
+    }
+
+    function institutionFetcher(fields) {
+        return function (q) {
+            var url = 'institutions?select=gislink,name,status,years,inst_type' + geoFilter(fields) + '&order=name.asc&limit=' + MAX_ROWS;
+            if (q) url += '&name=ilike.*' + encodeURIComponent(q) + '*';
+            return sb(url).then(function (rows) {
+                // Current organizations first (dormant noted in the sublabel);
+                // everything defunct gathers under one section at the bottom.
+                var row = function (r) {
+                    return { _gislink: r.gislink, _label: r.name, _sub: [r.years, r.status === 'dormant' ? 'dormant' : null].filter(Boolean).join(' · ') };
+                };
+                var current = rows.filter(function (r) { return r.status !== 'defunct'; }).map(row);
+                var defunct = rows.filter(function (r) { return r.status === 'defunct'; }).map(row);
+                var out = current;
+                if (defunct.length) out = out.concat([{ _header: 'Historical (Defunct)' }], defunct);
+                return out;
+            });
+        };
+    }
+
+    // (The standalone Off-world pill was folded into the Choose Location picker
+    // — region-picker.tid carries the orbital/lunar section now. 2026-07-16.)
+
+    // ---- Get Involved: curated communities directory ----------------------
+    // data/uap-communities.json (built by scripts/build-communities.mjs from
+    // uap_communities.csv). Pure link-out — clicking opens the org's own site;
+    // nothing here is a record. Fetched once on first use, cached; cache
+    // resets on failure so a retry re-fetches (region-picker pattern).
+    var communitiesPromise = null;
+    function getCommunities() {
+        if (!communitiesPromise) {
+            communitiesPromise = fetch('data/uap-communities.json')
+                .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+                .catch(function (e) { communitiesPromise = null; throw e; });
+        }
+        return communitiesPromise;
+    }
+
+    function communityRow(c) {
+        var sub = [c.hq, c.note].filter(Boolean).join(' · ');
+        if (c.unverified) sub = (sub ? sub + ' · ' : '') + 'unverified';
+        return { _url: c.url, _label: c.name, _sub: sub };
+    }
+
+    // ---- Elected officials (fcATLAS structure, trimmed) --------------------
+    // data/elected-officials.json: _national (executive + congressional
+    // leadership) + per-state federal delegations and governors. Imported
+    // from fcATLAS by scripts/import-elected-officials.mjs. Pure link-out.
+    var officialsPromise = null;
+    function getOfficials() {
+        if (!officialsPromise) {
+            officialsPromise = fetch('data/elected-officials.json')
+                .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+                .then(function (d) { officialsData = d; return d; })
+                .catch(function (e) { officialsPromise = null; throw e; });
+        }
+        return officialsPromise;
+    }
+    function officialRow(o) {
+        var label = o.name || o.title || '(unnamed)';
+        if (o.party) label += ' (' + o.party + ')';
+        return { _url: o.url || '#', _label: label, _sub: o.name ? (o.title || '') : '' };
+    }
+
+    // International leaders (Wikidata, CC0) + a per-country roster finder link.
+    // git/data/officials-intl.json keyed by ISO country code.
+    var intlPromise = null, intlData = null;
+    function getIntlOfficials() {
+        if (!intlPromise) {
+            intlPromise = fetch('data/officials-intl.json')
+                .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+                .then(function (d) { intlData = d; return d; })
+                .catch(function (e) { intlPromise = null; throw e; });
+        }
+        return intlPromise;
+    }
+    function intlCount(iso) {
+        var d = intlData && intlData[iso]; if (!d) return 0;
+        return (d.officials || []).length + (d.roster ? 1 : 0);
+    }
+    // fetcher: head of state + head of government, then the "find your
+    // representatives" roster link (the finder, after the major leaders).
+    function intlOfficialsFetcher(iso, regionName) {
+        return function (q) {
+            return getIntlOfficials().then(function (all) {
+                var d = all[iso]; if (!d) return [];
+                var ql = (q || '').toLowerCase();
+                var rows = [];
+                (d.officials || []).forEach(function (o) {
+                    if (ql && ((o.name || '') + ' ' + (o.title || '')).toLowerCase().indexOf(ql) === -1) return;
+                    rows.push(officialRow(o));
+                });
+                if (d.roster && (!ql || d.roster.label.toLowerCase().indexOf(ql) !== -1)) {
+                    rows.push({ _url: d.roster.url, _label: d.roster.label, _sub: 'find your representatives' });
+                }
+                return rows;
+            });
+        };
+    }
+    function statePool(s) {
+        return (s.governor ? [s.governor] : [])
+            .concat((s.federal && s.federal.senators) || [], (s.federal && s.federal.representatives) || []);
+    }
+    // Elected Officials, scoped to the region (fcATLAS structure). US country
+    // card: national executive + congressional leadership + governor per state
+    // note; US state card: that state's federal delegation + governor. Search
+    // narrows by state code or official name/title. Officials appear only on
+    // US region cards — never on the Catalogue (Troy, 2026-07-16).
+    function officialsCount(fields) {
+        // synchronous best-effort for the child-pill count (data is loaded
+        // before the accordion is built).
+        var d = officialsData; if (!d) return 0;
+        var geo = fields['geo-code'];
+        if (fields.level === 'subregion') { var st = String(geo).split('-')[1]; return d[st] ? statePool(d[st]).length : 0; }
+        var nat = d._national || {};
+        return (nat.executive || []).length + (nat.leadership || []).length;
+    }
+    function officialsFetcher(fields, regionName) {
+        return function (q) {
+            return getOfficials().then(function (d) {
+                var ql = (q || '').toLowerCase();
+                var matchO = function (o) { return !ql || ((o.name || '') + ' ' + (o.title || '')).toLowerCase().indexOf(ql) !== -1; };
+                var rows = [];
+                if (fields.level === 'subregion') {
+                    var st = String(geo0(fields)).split('-')[1];
+                    var pool = d[st] ? statePool(d[st]).filter(matchO) : [];
+                    pool.forEach(function (o) { rows.push(officialRow(o)); });
+                    return rows;
+                }
+                var nat = d._national || {};
+                var ex = (nat.executive || []).filter(matchO);
+                var ld = (nat.leadership || []).filter(matchO);
+                if (ex.length) { rows.push({ _header: 'Executive' }); ex.forEach(function (o) { rows.push(officialRow(o)); }); }
+                if (ld.length) { rows.push({ _header: 'Congressional Leadership' }); ld.forEach(function (o) { rows.push(officialRow(o)); }); }
+                return rows;
+            });
+        };
+    }
+    function geo0(fields) { return fields['geo-code']; }
+    var officialsData = null;   // cached once getOfficials resolves (count uses it)
+
+    function communityMatcher(q) {
+        var ql = q.toLowerCase();
+        return function (c) {
+            return (c.name + ' ' + (c.hq || '') + ' ' + (c.note || '') + ' ' + (c.served || '') + ' ' + c.type)
+                .toLowerCase().indexOf(ql) !== -1;
+        };
+    }
+
+    // Entries of one community group, scoped to a region and sectioned by reach
+    // (in-region → nationwide → international/global). On the Catalog card the
+    // whole group is shown flat. Every Get Involved child pill uses this — the
+    // catalog and regional cards share the same submenu structure.
+    function scopedGroupEntries(data, groupKey, fields, regionName) {
+        var pool = data.entries.filter(function (c) { return c.group === groupKey; });
+        var geo = fields && fields['geo-code'];
+        if (!fields || geo === 'WORLD') return [[null, pool]];   // catalog: flat
+        if (groupKey === 'online') return [['Online communities', pool]]; // no geography
+        var sub = fields.level === 'subregion';
+        var country = sub ? (fields.parent || String(geo).split('-')[0]) : geo;
+        var sections = [];
+        if (sub) {
+            sections.push(['In ' + regionName, pool.filter(function (c) { return c.region === geo; })]);
+            sections.push(['Nationwide', pool.filter(function (c) { return c.iso === country && c.region !== geo && c.scope !== 'local'; })]);
+        } else {
+            sections.push(['In ' + regionName, pool.filter(function (c) { return c.iso === geo; })]);
+        }
+        sections.push(['International & global', pool.filter(function (c) {
+            return c.iso !== country && (c.scope === 'international' || c.scope === 'global');
+        })]);
+        return sections.filter(function (s) { return s[1].length; });
+    }
+    function scopedGroupCount(data, groupKey, fields, regionName) {
+        return scopedGroupEntries(data, groupKey, fields, regionName)
+            .reduce(function (n, s) { return n + s[1].length; }, 0);
+    }
+    function communityGroupFetcher(groupKey, fields, regionName) {
+        return function (q) {
+            return getCommunities().then(function (data) {
+                var sections = scopedGroupEntries(data, groupKey, fields, regionName);
+                var rows = [];
+                sections.forEach(function (s) {
+                    var items = q ? s[1].filter(communityMatcher(q)) : s[1];
+                    if (!items.length) return;
+                    if (s[0]) rows.push({ _header: s[0] });
+                    items.forEach(function (c) { rows.push(communityRow(c)); });
+                });
+                return rows;
+            });
+        };
+    }
+
+    function pillButton(label, count, className) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = className || 'vv-region-pill';
+        b.innerHTML = esc(label) + (count != null ? ' <span class="vv-pill-count">' + Number(count).toLocaleString() + '</span>' : '');
+        return b;
+    }
+
+    // The open child band slots DIRECTLY BENEATH the clicked parent's own
+    // visual row: measure every bar pill's wrapped position, re-bake flex
+    // orders in reading order (×10 spacing), and return an order just after
+    // the last pill sharing the parent's row — so on a wrapped bar the band
+    // opens BETWEEN the rows, not below all of them (fcATLAS panelOrderForRow).
+    function panelOrderForRow(wrapper, parentEl) {
+        var bar = Array.prototype.filter.call(wrapper.children, function (el) {
+            return !el.classList.contains('vv-pill-panel') && el.offsetParent !== null;
+        });
+        var geo = bar.map(function (el) { return { el: el, top: el.offsetTop, left: el.offsetLeft }; });
+        geo.sort(function (a, b) { return (Math.abs(a.top - b.top) > 4) ? (a.top - b.top) : (a.left - b.left); });
+        geo.forEach(function (g, i) { g.order = i * 10; g.el.style.setProperty('order', String(g.order), 'important'); });
+        var pTop = parentEl.offsetTop, last = -1;
+        geo.forEach(function (g) { if (Math.abs(g.top - pTop) <= 6 && g.order > last) last = g.order; });
+        return last + 5;
+    }
+    // Reflow keeps the open band under the right row after a resize/rotate.
+    window.addEventListener('resize', function () {
+        document.querySelectorAll('.vv-pill-panel.is-open').forEach(function (p) {
+            var wrapper = p.parentElement;
+            var active = wrapper && wrapper.querySelector('.vv-pill-parent.is-active');
+            if (active) p.style.setProperty('order', String(panelOrderForRow(wrapper, active)), 'important');
+        });
+    });
+
+    // Parent pill + its full-width child band. Accordion: opening one closes
+    // the rest (within this card's wrapper).
+    function makeGroup(wrapper, label, order, extraClass) {
+        var parent = pillButton(label, null, 'vv-region-pill vv-pill-parent' + (extraClass ? ' ' + extraClass : ''));
+        parent.insertAdjacentHTML('beforeend', ' <svg class="vv-pill-chevron" viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 6l6 6-6 6"/></svg>');
+        parent.style.order = order;
+        var panel = document.createElement('div');
+        panel.className = 'vv-pill-panel';
+        panel.style.order = 100;   // fallback until the first open computes a row slot
+        parent.addEventListener('click', function (ev) {
+            ev.preventDefault(); ev.stopPropagation();
+            closeDropdown();
+            var opening = !panel.classList.contains('is-open');
+            wrapper.querySelectorAll('.vv-pill-panel.is-open').forEach(function (p) { p.classList.remove('is-open'); });
+            wrapper.querySelectorAll('.vv-pill-parent.is-active').forEach(function (p) { p.classList.remove('is-active'); });
+            if (opening) {
+                panel.style.setProperty('order', String(panelOrderForRow(wrapper, parent)), 'important');
+                panel.classList.add('is-open');
+                parent.classList.add('is-active');
+            }
+        });
+        wrapper.appendChild(parent);
+        wrapper.appendChild(panel);
+        return panel;
+    }
+
+    function newsPill(scope, geoCode, regionName, contextQuery) {
+        var b = pillButton('In the News', null, 'vv-region-pill vv-news-pill');
+        b.addEventListener('click', function (ev) {
+            ev.preventDefault(); ev.stopPropagation();
+            closeDropdown();
+            postToParent({
+                type: 'show-news-panel',
+                q: contextQuery || '',              // card context (institution name) → server-side news query
+                scope: scope,                       // 'national' | 'state' (region)
+                stateAbbr: geoCode || '',
+                stateName: regionName || '',
+            });
+        });
+        return b;
+    }
+
+    function injectRegionPills(frame) {
+        var title = frame.getAttribute('data-tiddler-title');
+        if (!title || !window.$tw) return;
+        var tid = $tw.wiki.getTiddler(title);
+        if (!tid || !tid.fields['geo-code']) return;
+        var wrapper = frame.querySelector('.tc-tags-wrapper');
+        if (!wrapper || wrapper.querySelector('.vv-region-pill')) return;
+        var fields = tid.fields;
+        var geo = fields['geo-code'];
+        var isWorld = geo === 'WORLD';
+        var regionName = fields['custom-title'] || fields.title;
+
+        // ---- Get Involved: communities finder (link-out directory) ----------
+        // SAME accordion on every region card (Troy, 2026-07-16): a parent
+        // group with one child pill per category, region-scoped. Elected
+        // Officials rides as a child on US region cards ONLY (never on the
+        // Catalogue). Independent of Supabase — works even if the dashboard
+        // fetch fails.
+        var country = isWorld ? null : (fields.level === 'subregion' ? (fields.parent || String(geo).split('-')[0]) : geo);
+        Promise.all([
+            getCommunities(),
+            country === 'US' ? getOfficials().catch(function () { return null; }) : Promise.resolve(null),
+            (country && country !== 'US') ? getIntlOfficials().catch(function () { return null; }) : Promise.resolve(null),
+        ]).then(function (out) {
+            var data = out[0], officials = out[1], intl = out[2];
+            if (wrapper.querySelector('.vv-gi-parent')) return;
+            var giPanel = makeGroup(wrapper, 'Get Involved', 45, 'vv-gi-parent');
+            // Elected Officials first on region cards. US uses the detailed US
+            // dataset (delegations + governor); other countries use the
+            // Wikidata leaders + a national roster finder link.
+            if (officials) {
+                var oc = officialsCount(fields);
+                if (oc > 0) {
+                    var ob = pillButton('Elected Officials', oc, 'vv-region-pill vv-pill-child');
+                    ob.addEventListener('click', function (ev) {
+                        ev.preventDefault(); ev.stopPropagation();
+                        if (document.querySelector('.vv-region-dropdown')) { closeDropdown(); return; }
+                        buildDropdown(ob, 'Elected officials — ' + regionName, officialsFetcher(fields, regionName));
+                    });
+                    giPanel.appendChild(ob);
+                }
+            } else if (intl && country) {
+                var ic = intlCount(country);
+                if (ic > 0) {
+                    var ib = pillButton('Elected Officials', ic, 'vv-region-pill vv-pill-child');
+                    var ctry = country;
+                    ib.addEventListener('click', function (ev) {
+                        ev.preventDefault(); ev.stopPropagation();
+                        if (document.querySelector('.vv-region-dropdown')) { closeDropdown(); return; }
+                        buildDropdown(ib, 'Elected officials — ' + regionName, intlOfficialsFetcher(ctry, regionName));
+                    });
+                    giPanel.appendChild(ib);
+                }
+            }
+            data.groups.forEach(function (g) {
+                var n = scopedGroupCount(data, g.key, fields, regionName);
+                if (!n) return;
+                var b = pillButton(g.label, n, 'vv-region-pill vv-pill-child');
+                b.addEventListener('click', function (ev) {
+                    ev.preventDefault(); ev.stopPropagation();
+                    if (document.querySelector('.vv-region-dropdown')) { closeDropdown(); return; }
+                    buildDropdown(b, n + ' — ' + g.label, communityGroupFetcher(g.key, fields, regionName));
+                });
+                giPanel.appendChild(b);
+            });
+        }).catch(function (e) { console.warn('[VegaVault] get-involved pill failed:', e); });
+
+        window.vvDash.get(geo).then(function (row) {
+            // :not(.vv-gi-parent) — the Get Involved group arrives on its own
+            // (static-data) promise and must not trip this idempotency guard.
+            if (!row || wrapper.querySelector('.vv-pill-parent:not(.vv-gi-parent)')) return;
+            var bySource = row.by_source || {};
+            var srcTotal = SOURCE_ORDER.reduce(function (s, k) { return s + (bySource[k] || 0); }, 0);
+
+            // ---- Sources parent (country/state cards only — on the Catalogue
+            // the By-country dashboard already carries the per-source story,
+            // so the pill was retired there. 2026-07-16.) --------------------
+            if (srcTotal > 0 && !isWorld) {
+                var srcPanel = makeGroup(wrapper, 'Sources', 20);
+                SOURCE_PILLS.forEach(function (keys) {
+                    var count = keys.reduce(function (s, k) { return s + (bySource[k] || 0); }, 0);
+                    if (!count) return;
+                    var label = window.vvDash.sourceLabels[keys[0]] || keys[0];
+                    var b = pillButton(label, count, 'vv-region-pill vv-pill-child');
+                    b.addEventListener('click', function (ev) {
+                        ev.preventDefault(); ev.stopPropagation();
+                        if (document.querySelector('.vv-region-dropdown')) { closeDropdown(); return; }
+                        buildDropdown(b, count.toLocaleString() + ' records — ' + label + ' — ' + regionName, recordFetcher(fields, keys));
+                    });
+                    srcPanel.appendChild(b);
+                });
+            }
+
+            // ---- Applied Research parent: Institutions + Library ----------------
+            var arPanel = makeGroup(wrapper, 'Applied Research', 30);
+            if (row.institutions > 0) {
+                var ib = pillButton('Institutions', row.institutions, 'vv-region-pill vv-pill-child');
+                ib.addEventListener('click', function (ev) {
+                    ev.preventDefault(); ev.stopPropagation();
+                    if (document.querySelector('.vv-region-dropdown')) { closeDropdown(); return; }
+                    buildDropdown(ib, row.institutions + ' institutions — ' + regionName, institutionFetcher(fields));
+                });
+                arPanel.appendChild(ib);
+            }
+            var lib = pillButton('Library', null, 'vv-region-pill vv-pill-child');
+            lib.addEventListener('click', function (ev) {
+                ev.preventDefault(); ev.stopPropagation();
+                closeDropdown();
+                postToParent({ type: 'show-research-panel', scope: 'national', stateAbbr: '', stateName: '', orgs: null });
+            });
+            arPanel.appendChild(lib);
+
+            // ---- In the News (standalone, LAST in the row — panels sit at 100) --
+            var np = newsPill(isWorld ? 'national' : 'state', isWorld ? '' : geo, isWorld ? '' : regionName);
+            np.style.order = 60;
+            wrapper.appendChild(np);
+        }).catch(function (e) { console.warn('[VegaVault] region pills failed:', geo, e); });
+    }
+
+    // Institution cards: standalone News pill only (worldwide scope). The
+    // card's display title - the institution's name - seeds the news query so
+    // top results are about THIS institution, not generic worldwide coverage.
+    function injectInstitutionPills(frame) {
+        var wrapper = frame.querySelector('.tc-tags-wrapper');
+        if (!wrapper || wrapper.querySelector('.vv-news-pill')) return;
+        var instName = '';
+        try {
+            var tid = $tw.wiki.getTiddler(frame.getAttribute('data-tiddler-title'));
+            instName = String((tid && (tid.fields['custom-title'] || tid.fields.title)) || '')
+                .replace(/\s*\(INST-\d+\)$/, '');
+        } catch (e) {}
+        wrapper.appendChild(newsPill('national', '', '', instName));
+    }
+
+    // Record cards: incident-region pill (navigates to that region card) +
+    // source pill (opens the original record; carries the full provenance —
+    // and for GEIPAN the CNES notice — in its tooltip). Fields are set by
+    // materializeUapCard in the parent-message-handler. The news pill left
+    // record cards 2026-07-16; institutions keep theirs.
+    function injectUapRecordPills(frame) {
+        var title = frame.getAttribute('data-tiddler-title');
+        if (!title || !window.$tw) return;
+        var tid = $tw.wiki.getTiddler(title);
+        if (!tid) return;
+        var wrapper = frame.querySelector('.tc-tags-wrapper');
+        if (!wrapper || wrapper.querySelector('.vv-region-pill')) return;
+        var f = tid.fields;
+
+        if (f['region-geo'] && f['region-label']) {
+            var rp = pillButton(f['region-label'], null, 'vv-region-pill vv-record-region-pill');
+            rp.title = 'Open the ' + f['region-label'] + ' card';
+            rp.addEventListener('click', function (ev) {
+                ev.preventDefault(); ev.stopPropagation();
+                closeDropdown();
+                announce('GEO-' + f['region-geo']);
+            });
+            wrapper.appendChild(rp);
+        }
+
+        if (f['source-label']) {
+            var sp;
+            if (f['source-url']) {
+                sp = document.createElement('a');
+                sp.href = f['source-url'];
+                sp.target = '_blank';
+                sp.rel = 'noopener noreferrer';
+                sp.className = 'vv-region-pill vv-source-pill';
+                var sfav = faviconImg(f['source-url']);
+                sp.innerHTML = esc(f['source-label']) + ' <span class="vv-pill-arrow">&#8599;</span>';
+                if (sfav) { sfav.style.cssText = 'width:14px;height:14px;margin-right:5px;border-radius:2px;vertical-align:-2px;'; sp.insertBefore(sfav, sp.firstChild); }
+            } else {
+                sp = pillButton(f['source-label'], null, 'vv-region-pill vv-source-pill');
+            }
+            // DOM title property — plain text, no TW attribute parsing.
+            if (f['source-prov']) sp.title = f['source-prov'];
+            wrapper.appendChild(sp);
+        }
+    }
+
+    function scan() {
+        document.querySelectorAll('.tc-tiddler-frame').forEach(function (frame) {
+            var tags = frame.getAttribute('data-tags') || '';
+            if (tags.indexOf('Region') !== -1) injectRegionPills(frame);
+            else if (tags.indexOf('UAPRecord') !== -1) injectUapRecordPills(frame);
+            else if (tags.indexOf('Institution') !== -1) injectInstitutionPills(frame);
+        });
+    }
+
+    document.addEventListener('click', function (ev) {
+        if (!ev.target.closest || (!ev.target.closest('.vv-region-dropdown') && !ev.target.closest('.vv-region-pill'))) closeDropdown();
+    });
+
+    function init() {
+        var river = document.querySelector('.tc-story-river') || document.body;
+        new MutationObserver(scan).observe(river, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-tags'] });
+        scan();
+        console.log('[VegaVault] card pills armed (grouped)');
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else setTimeout(init, 300);
+})();
+</script>

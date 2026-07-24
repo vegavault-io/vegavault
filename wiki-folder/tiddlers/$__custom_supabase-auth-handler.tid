@@ -1,0 +1,145 @@
+created: 20260102230000000
+modified: 20260102230000000
+tags: $:/tags/RawMarkup
+title: $:/custom/supabase-auth-handler
+type: text/vnd.tiddlywiki
+
+<script>
+(function() {
+    // Wait for TiddlyWiki to be ready
+    function initAuthHandler() {
+        if (typeof $tw === 'undefined' || !$tw.wiki) {
+            setTimeout(initAuthHandler, 100);
+            return;
+        }
+
+        // Listen for messages from parent frame (Supabase auth state changes)
+        window.addEventListener('message', function(event) {
+            if (!event.data || !event.data.type) return;
+
+            var type = event.data.type;
+            var loggedIn = event.data.loggedIn;
+            var user = event.data.user;
+            var savedTiddlers = event.data.savedTiddlers;
+            var message = event.data.message;
+
+            switch (type) {
+                case 'auth-state-change':
+                    // Update auth state tiddlers
+                    $tw.wiki.setText('$:/temp/auth/logged-in', 'text', null, loggedIn ? 'yes' : 'no');
+
+                    if (loggedIn && user) {
+                        $tw.wiki.setText('$:/temp/auth/user-id', 'text', null, user.id);
+                        $tw.wiki.setText('$:/temp/auth/user-email', 'text', null, user.email);
+                        $tw.wiki.setText('$:/temp/auth/user-provider', 'text', null, user.provider);
+                        // Store username from user_metadata (or generate from email)
+                        var username = (user.user_metadata && user.user_metadata.username) || user.email.split('@')[0].toLowerCase();
+                        $tw.wiki.setText('$:/temp/auth/username', 'text', null, username);
+                    } else {
+                        $tw.wiki.deleteTiddler('$:/temp/auth/user-id');
+                        $tw.wiki.deleteTiddler('$:/temp/auth/user-email');
+                        $tw.wiki.deleteTiddler('$:/temp/auth/user-provider');
+                        $tw.wiki.deleteTiddler('$:/temp/auth/username');
+                    }
+
+                    // Update saved tiddlers list
+                    if (savedTiddlers && Array.isArray(savedTiddlers)) {
+                        $tw.wiki.setText('$:/temp/saved/list', 'list', null, savedTiddlers);
+                    } else {
+                        $tw.wiki.setText('$:/temp/saved/list', 'list', null, []);
+                    }
+
+                    // Clear any error messages on successful auth
+                    if (loggedIn) {
+                        $tw.wiki.deleteTiddler('$:/temp/auth/error');
+                        $tw.wiki.deleteTiddler('$:/temp/auth/info');
+                        // Auto-close the Account sidebar when sign-in succeeds
+                        // (only if it's the currently active tab — leave Saved /
+                        // Recent / etc. alone if user navigated away on their own).
+                        try {
+                            var activeTab = $tw.wiki.getTiddlerText('$:/state/tab/sidebar--595412856') || '';
+                            if (activeTab === '$:/custom/SideBar/Account') {
+                                $tw.wiki.setText('$:/state/sidebar', 'text', null, 'no');
+                            }
+                        } catch (e) {}
+                    }
+                    break;
+
+                case 'saved-list-update':
+                    // Update saved tiddlers list
+                    if (savedTiddlers && Array.isArray(savedTiddlers)) {
+                        $tw.wiki.setText('$:/temp/saved/list', 'list', null, savedTiddlers);
+                    }
+                    break;
+
+                case 'auth-error':
+                    $tw.wiki.setText('$:/temp/auth/error', 'text', null, message || 'Authentication error');
+                    // Clear after 5 seconds
+                    setTimeout(function() {
+                        $tw.wiki.deleteTiddler('$:/temp/auth/error');
+                    }, 5000);
+                    break;
+
+                case 'auth-info':
+                    // Display info message
+                    $tw.wiki.setText('$:/temp/auth/info', 'text', null, message || '');
+                    break;
+
+                case 'map-state-change':
+                    // Update map visibility state
+                    var visible = event.data.visible;
+                    var isPortrait = event.data.isPortrait;
+                    $tw.wiki.setText('$:/state/map-visible', 'text', null, visible ? 'yes' : 'no');
+                    $tw.wiki.setText('$:/state/portrait-mode', 'text', null, isPortrait ? 'yes' : 'no');
+                    break;
+
+                case 'board-open-change':
+                    // Parent shell tells us when any Jobs / Free Stuff / News panel
+                    // is the foreground content of the Cesium pane.  Drives the
+                    // visibility of the Map button (hidden while a board is open
+                    // — the user closes the board via the panel's X to return to
+                    // the globe).
+                    $tw.wiki.setText('$:/state/board-open', 'text', null, event.data.open ? 'yes' : 'no');
+                    break;
+
+                case 'open-account-sidebar':
+                    // Parent asks us to open the Account sidebar (used when an
+                    // auth error arrives via URL hash, or when a per-card pin
+                    // click happens while logged out).
+                    try {
+                        $tw.wiki.setText('$:/state/sidebar', 'text', null, 'yes');
+                        $tw.wiki.setText('$:/state/tab/sidebar--595412856', 'text', null, '$:/custom/SideBar/Account');
+                    } catch (e) {}
+                    break;
+
+                case 'auth-recovery-mode':
+                    // Parent fired PASSWORD_RECOVERY (or finished the update).
+                    // enabled=true → show the "set new password" panel and open the sidebar.
+                    // enabled=false → clear panel + reset inputs.
+                    if (event.data.enabled) {
+                        $tw.wiki.setText('$:/temp/auth/recovery-mode', 'text', null, 'yes');
+                        $tw.wiki.deleteTiddler('$:/temp/auth/input-new-password');
+                        $tw.wiki.deleteTiddler('$:/temp/auth/input-new-password-confirm');
+                        // Auto-open the Account sidebar so the user actually sees the form.
+                        try {
+                            $tw.wiki.setText('$:/state/sidebar', 'text', null, 'yes');
+                            $tw.wiki.setText('$:/state/tab/sidebar--595412856', 'text', null, '$:/custom/SideBar/Account');
+                        } catch (e) {}
+                    } else {
+                        $tw.wiki.setText('$:/temp/auth/recovery-mode', 'text', null, 'no');
+                        $tw.wiki.deleteTiddler('$:/temp/auth/input-new-password');
+                        $tw.wiki.deleteTiddler('$:/temp/auth/input-new-password-confirm');
+                    }
+                    break;
+            }
+        });
+
+        // Request initial auth state from parent
+        if (window.parent !== window) {
+            window.parent.postMessage({ type: 'supabase-get-auth-state' }, '*');
+        }
+    }
+
+    initAuthHandler();
+})();
+</script>

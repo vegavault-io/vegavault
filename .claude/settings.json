@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "_comment": [
+    "Project-level Claude Code config for VegaVault. Checked in on purpose: every",
+    "session that works on this codebase — whoever or whatever drives it — gets the",
+    "same briefing and the same obligation to leave a trail.",
+    "",
+    "  SessionStart   -> briefs the session: invariants, gotchas, open work.",
+    "  Stop           -> refuses to finish silently if code changed but the",
+    "                    changelog did not. Self-resolving: update it and it passes.",
+    "",
+    "See docs/CONTRIBUTING.md. Do not remove these."
+  ],
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/session-start.mjs"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/changelog-guard.mjs"
+          },
+          {
+            "type": "command",
+            "command": "node .claude/hooks/manifest-guard.mjs"
+          }
+        ]
+      }
+    ]
+  }
+}

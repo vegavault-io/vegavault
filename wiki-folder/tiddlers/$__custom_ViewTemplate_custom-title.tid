@@ -1,0 +1,182 @@
+created: 20260102220000000
+list-before: $:/core/ui/ViewTemplate/title
+modified: 20260102220000000
+tags: $:/tags/ViewTemplate
+title: $:/custom/ViewTemplate/custom-title
+type: text/vnd.tiddlywiki
+
+\whitespace trim
+
+\define folded-state()
+$:/state/folded/$(currentTiddler)$
+\end
+
+\procedure fold-actions()
+<$list filter="[<folded-state>get[text]match[show]]" variable="ignore" emptyMessage="""
+<$action-setfield $tiddler=<<folded-state>> text="show"/>
+""">
+<$action-deletetiddler $tiddler=<<folded-state>>/>
+</$list>
+<!-- Fly to gislink if tiddler has one -->
+<$list filter="[<currentTiddler>has[gislink]]" variable="ignore">
+<$action-setfield $tiddler="$:/state/flyto-gislink" text={{!!gislink}}/>
+</$list>
+\end
+
+<$list filter="[<currentTiddler>has[custom-title]] [<currentTiddler>has[geo-code]] [<currentTiddler>tag[UAPRecord]] [<currentTiddler>tag[Institution]] [<currentTiddler>has[court-state]] [<currentTiddler>has[program-state]] [<currentTiddler>has[agency-state]] [<currentTiddler>has[title-icon]] [<currentTiddler>has[entity-type]] [<currentTiddler>tag[RegionalOffice]] [<currentTiddler>tag[CountyOffice]] [<currentTiddler>tag[Applied Research]!research-scope[state]!has[agency-state]] +[first[]]">
+<$set name="isFolded" value={{{ [<folded-state>get[text]else[no]match[show]then[yes]else[no]] }}}>
+<div class="tc-tiddler-title custom-title-bar">
+<div class="tc-titlebar">
+<$button class="tc-titlebar-fold-area" actions=<<fold-actions>> tooltip="Click to expand/collapse">
+<span class="home-icon"><$list filter="[<currentTiddler>has[bar-icon]]" variable="ignore"><$transclude tiddler={{!!bar-icon}}/></$list></span>
+<span class="tc-fold-chevron">
+<$list filter="[<isFolded>match[yes]]" variable="ignore" emptyMessage="""
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="M6 15l6-6 6 6"/></svg>
+""">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="M6 9l6 6 6-6"/></svg>
+</$list>
+</span>
+<!-- Flag icons - between chevron and title -->
+<!-- Vega Vault region cards: flag <img> computed from geo-code (git/flags/flag-<CODE>.svg);
+     the world/Catalog card gets the home icon in the flag slot instead -->
+<$list filter="[<currentTiddler>has[geo-code]!field:geo-code[WORLD]]" variable="ignore">
+<span class="title-icon"><img class="vv-region-flag" src={{{ [[flags/flag-]addsuffix{!!geo-code}addsuffix[.svg]] }}} alt=""/></span>
+</$list>
+<!-- Institution cards: flag of the reporting country (iso-country field). -->
+<$list filter="[<currentTiddler>tag[Institution]has[iso-country]!field:iso-country[]]" variable="ignore">
+<span class="title-icon"><img class="vv-region-flag" src={{{ [[flags/flag-]addsuffix{!!iso-country}addsuffix[.svg]] }}} alt=""/></span>
+</$list>
+<!-- Record cards: a Lucide folder-family glyph keyed to the record's FORMAT
+     (record-format field, matches the source thumbnail art; 2026-07-16 —
+     replaces the country flag, which now rides on the dashboard rows). -->
+<$list filter="[<currentTiddler>tag[UAPRecord]field:record-format[video]]" variable="ignore">
+<span class="title-icon vv-fmt-flag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><path d="m10 11 5 2.5-5 2.5Z"/></svg></span>
+</$list>
+<$list filter="[<currentTiddler>tag[UAPRecord]field:record-format[audio]]" variable="ignore">
+<span class="title-icon vv-fmt-flag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><path d="M9 11.5v4"/><path d="M12 10.5v6"/><path d="M15 11.5v4"/></svg></span>
+</$list>
+<$list filter="[<currentTiddler>tag[UAPRecord]field:record-format[image]]" variable="ignore">
+<span class="title-icon vv-fmt-flag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><circle cx="10" cy="12" r="1.3"/><path d="m16.5 16.5-3-3.5-4 4"/></svg></span>
+</$list>
+<$list filter="[<currentTiddler>tag[UAPRecord]field:record-format[case]]" variable="ignore">
+<span class="title-icon vv-fmt-flag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><circle cx="12" cy="12.5" r="2"/><path d="M12 14.5V17"/></svg></span>
+</$list>
+<$list filter="[<currentTiddler>tag[UAPRecord]!field:record-format[video]!field:record-format[audio]!field:record-format[image]!field:record-format[case]]" variable="ignore">
+<span class="title-icon vv-fmt-flag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><path d="M8 12h8"/><path d="M8 15.5h5"/></svg></span>
+</$list>
+<!-- WORLD/Catalog card: the Vega Vault mascot (tilted wireframe globe) sits
+     tiny in the flag slot (2026-07-16 - reverses the 2026-07-14 empty-slot
+     decision now that the mascot art exists as a standalone SVG). -->
+<$list filter="[<currentTiddler>field:geo-code[WORLD]]" variable="ignore">
+<span class="title-icon"><img class="vv-region-flag vv-mascot" src="vegavault-globe-v8-sophisticated-earth.svg" alt=""/></span>
+</$list>
+<!-- Off-world cards: regime glyph in the flag slot - Earth Orbit the earth,
+     the lunar cards the moon, Other Space the orbit mark (2026-07-16). -->
+<$list filter="[<currentTiddler>field:gislink[GEO-OW-EO]]" variable="ignore">
+<span class="title-icon vv-ow-flag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.54 15H17a2 2 0 0 0-2 2v4.54"/><path d="M7 3.34V5a3 3 0 0 0 3 3a2 2 0 0 1 2 2c0 1.1.9 2 2 2a2 2 0 0 0 2-2c0-1.1.9-2 2-2h3.17"/><path d="M11 21.95V18a2 2 0 0 0-2-2a2 2 0 0 1-2-2v-1a2 2 0 0 0-2-2H2.05"/><circle cx="12" cy="12" r="10"/></svg></span>
+</$list>
+<$list filter="[<currentTiddler>field:gislink[GEO-OW-LO]] [<currentTiddler>field:gislink[GEO-OW-LS]] +[first[]]" variable="ignore">
+<span class="title-icon vv-ow-flag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
+</$list>
+<$list filter="[<currentTiddler>field:gislink[GEO-OW-OS]]" variable="ignore">
+<span class="title-icon vv-ow-flag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><path d="M10.4 21.9a10 10 0 0 0 9.941-15.416"/><path d="M13.5 2.1a10 10 0 0 0-9.841 15.416"/></svg></span>
+</$list>
+<!-- County cards with state-name: flag links to state -->
+<$list filter="[<currentTiddler>has[title-icon]has[state-name]!has[court-state]!has[program-state]]">
+<span class="title-icon title-flag-link">
+<$button class="tc-btn-invisible tc-flag-link" tooltip="Open state card">
+<$action-navigate $to={{!!state-name}}/>
+<$transclude tiddler={{!!title-icon}}/>
+</$button>
+</span>
+</$list>
+<!-- Cards with title-icon but no state-name (non-clickable flag) -->
+<$list filter="[<currentTiddler>has[title-icon]!has[state-name]!has[court-state]!has[program-state]]">
+<span class="title-icon">
+<$transclude tiddler={{!!title-icon}}/>
+</span>
+</$list>
+<!-- Domain cards with court-state: flag links to state -->
+<$list filter="[<currentTiddler>has[court-state]]">
+<$set name="stateTitle" value={{{ [tag[Select US State]state-abbr{!!court-state}] }}}>
+<span class="title-icon title-flag-link">
+<$button class="tc-btn-invisible tc-flag-link" tooltip="Open state card">
+<$action-navigate $to=<<stateTitle>>/>
+<$transclude tiddler={{{ [[$:/custom/images/flag-]addsuffix{!!court-state}] }}}/>
+</$button>
+</span>
+</$set>
+</$list>
+<!-- Domain cards with program-state: flag links to state -->
+<$list filter="[<currentTiddler>has[program-state]!has[court-state]]">
+<$set name="stateTitle" value={{{ [tag[Select US State]state-abbr{!!program-state}] }}}>
+<span class="title-icon title-flag-link">
+<$button class="tc-btn-invisible tc-flag-link" tooltip="Open state card">
+<$action-navigate $to=<<stateTitle>>/>
+<$transclude tiddler={{{ [[$:/custom/images/flag-]addsuffix{!!program-state}] }}}/>
+</$button>
+</span>
+</$set>
+</$list>
+<!-- Agency cards with agency-state: flag links to state -->
+<$list filter="[<currentTiddler>has[agency-state]!has[court-state]!has[program-state]]">
+<$set name="stateTitle" value={{{ [tag[Select US State]state-abbr{!!agency-state}] }}}>
+<span class="title-icon title-flag-link">
+<$button class="tc-btn-invisible tc-flag-link" tooltip="Open state card">
+<$action-navigate $to=<<stateTitle>>/>
+<$transclude tiddler={{{ [[$:/custom/images/flag-]addsuffix{!!agency-state}] }}}/>
+</$button>
+</span>
+</$set>
+</$list>
+<!-- Regional-office cards with office-state (DCS/DCF/DFCS/DCBS/DFPS regions, AOC):
+     flag links to the parent state, same as agency/court cards. Guarded so it only
+     fires when no other flag field is present (prevents double-icons). Also rebalances
+     the title bar so the title centers like state/county cards. -->
+<$list filter="[<currentTiddler>has[office-state]!has[title-icon]!has[court-state]!has[program-state]!has[agency-state]]">
+<$set name="stateTitle" value={{{ [tag[Select US State]state-abbr{!!office-state}] }}}>
+<span class="title-icon title-flag-link">
+<$button class="tc-btn-invisible tc-flag-link" tooltip="Open state card">
+<$action-navigate $to=<<stateTitle>>/>
+<$transclude tiddler={{{ [[$:/custom/images/flag-]addsuffix{!!office-state}] }}}/>
+</$button>
+</span>
+</$set>
+</$list>
+<!-- County/regional CW office cards (RegionalOffice/CountyOffice tags): flag links to
+     the parent state via state-abbr. Guarded so it only fires when no other flag field
+     is present (prevents double-icons), mirroring the office-state branch above. -->
+<$list filter="[<currentTiddler>tag[RegionalOffice]has[state-abbr]!has[title-icon]!has[court-state]!has[program-state]!has[agency-state]!has[office-state]] [<currentTiddler>tag[CountyOffice]has[state-abbr]!has[title-icon]!has[court-state]!has[program-state]!has[agency-state]!has[office-state]] +[first[]]">
+<$set name="stateTitle" value={{{ [tag[Select US State]state-abbr{!!state-abbr}] }}}>
+<span class="title-icon title-flag-link">
+<$button class="tc-btn-invisible tc-flag-link" tooltip="Open state card">
+<$action-navigate $to=<<stateTitle>>/>
+<$transclude tiddler={{{ [[$:/custom/images/flag-]addsuffix{!!state-abbr}] }}}/>
+</$button>
+</span>
+</$set>
+</$list>
+<!-- National Applied Research centers: US flag links to Catalogue -->
+<$list filter="[<currentTiddler>tag[Applied Research]!research-scope[state]!has[agency-state]!has[court-state]!has[program-state]!has[office-state]]">
+<span class="title-icon title-flag-link">
+<$button class="tc-btn-invisible tc-flag-link" tooltip="Open Catalogue card">
+<$action-navigate $to="Catalogue"/>
+<$transclude tiddler="$:/custom/images/flag-US"/>
+</$button>
+</span>
+</$list>
+<h2 class="tc-title home-title">
+<span class="home-text"><$list filter="[<currentTiddler>field:title[$:/custom/SearchResults]]" variable="ignore">Search Results:&nbsp;<$text text={{$:/temp/topbar-search/query}}/></$list><$list filter="[<currentTiddler>!field:title[$:/custom/SearchResults]]" variable="ignore"><!-- County cards: construct title with proper subdivision term (Borough/Parish/County) or no term for independent cities --><$list filter="[<currentTiddler>has[county-name]has[state-abbr]!tag[RegionalOffice]!tag[CountyOffice]]" variable="ignore" emptyMessage="""<$list filter="[<currentTiddler>] -[<currentTiddler>search:entity-type[Region]has[office-name]]" variable="ignore"><$list filter="[<currentTiddler>has[custom-title]]" variable="ignore" emptyMessage="<$view field='title'/>"><$view field="custom-title"/></$list></$list><$list filter="[<currentTiddler>search:entity-type[Region]has[office-name]]" variable="ignore"><$set name="roPrefix" value={{{ [<currentTiddler>removesuffix{!!office-name}trim[]] }}}><$list filter="[<roPrefix>!is[blank]]" variable="ignore" emptyMessage="<$text text={{!!office-name}}/>"><$text text=<<roPrefix>>/> | <$text text={{!!office-name}}/></$list></$set></$list>"""><$set name="countyStateAbbr" value={{!!state-abbr}}><$list filter="[<currentTiddler>get[is-city]match[yes]]" variable="ignore" emptyMessage="""<$set name="subdivisionTerm" value={{{ [<currentTiddler>get[subdivision-type]] ~[<countyStateAbbr>match[AK]then[Borough]] ~[<countyStateAbbr>match[LA]then[Parish]] ~[<countyStateAbbr>match[PR]then[Municipality]] ~[[County]] }}}><$set name="countyDisplayTitle" value={{{ [<currentTiddler>get[county-name]addsuffix[ ]addsuffix<subdivisionTerm>addsuffix[, ]addsuffix{!!state-abbr}] }}}><$text text=<<countyDisplayTitle>>/></$set></$set>"""><$set name="countyDisplayTitle" value={{{ [<currentTiddler>get[county-name]addsuffix[, ]addsuffix{!!state-abbr}] }}}><$text text=<<countyDisplayTitle>>/></$set></$list></$set></$list></$list></span>
+</h2>
+</$button>
+<span class="tc-tiddler-controls">
+<!-- Order matches the core template: edit, star, share, close. -->
+{{||$:/custom/ui/Buttons/suggest-edit}}
+<$list filter="[<currentTiddler>!title[Catalogue]!title[$:/custom/SearchResults]]" variable="ignore">{{||$:/custom/ui/Buttons/save-tiddler}}</$list>
+<$list filter="[<currentTiddler>!title[Catalogue]!title[$:/custom/SearchResults]]" variable="ignore">{{||$:/custom/ui/Buttons/share-tiddler}}</$list>
+{{||$:/core/ui/Buttons/close}}
+</span>
+</div>
+</div>
+</$set>
+</$list>

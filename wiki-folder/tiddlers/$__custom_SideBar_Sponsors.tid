@@ -1,0 +1,220 @@
+caption: Sponsors
+created: 20260105000000000
+list-after: $:/custom/SideBar/Credits
+modified: 20260105000000000
+tags: $:/tags/SideBar
+title: $:/custom/SideBar/Sponsors
+type: text/vnd.tiddlywiki
+
+\whitespace trim
+
+<div class="tc-sponsors-container">
+
+<div class="tc-sponsors-header">
+<h3>Our Sponsors</h3>
+<p>Vega Vault is supported by generous sponsors who share our commitment to free, open knowledge pinned to the map.</p>
+</div>
+
+<div class="tc-sponsors-section tc-sponsors-gold">
+<h4>Gold Sponsors</h4>
+<div class="tc-sponsors-list">
+<div class="tc-sponsor-item tc-sponsor-placeholder">
+<span class="tc-sponsor-cta">Your organization here</span>
+</div>
+</div>
+</div>
+
+<div class="tc-sponsors-section tc-sponsors-silver">
+<h4>Silver Sponsors</h4>
+<div class="tc-sponsors-list">
+<div class="tc-sponsor-item tc-sponsor-placeholder">
+<span class="tc-sponsor-cta">Your organization here</span>
+</div>
+</div>
+</div>
+
+<div class="tc-sponsors-section tc-sponsors-bronze">
+<h4>Bronze Sponsors</h4>
+<div class="tc-sponsors-list">
+<div class="tc-sponsor-item tc-sponsor-placeholder">
+<span class="tc-sponsor-cta">Your organization here</span>
+</div>
+</div>
+</div>
+
+<div class="tc-sponsors-cta-box">
+<h4>Become a Sponsor</h4>
+<p>Support our mission to bring public UAP records to the map. Sponsorship helps us maintain and expand coverage worldwide.</p>
+<a href="mailto:team@vegavault.io" class="tc-sponsor-button">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+<polyline points="22,6 12,13 2,6"/>
+</svg>
+Contact Us About Sponsorship
+</a>
+</div>
+
+</div>
+
+<style>
+.tc-sponsors-container {
+    padding: 16px;
+}
+
+.tc-sponsors-header {
+    margin-bottom: 24px;
+    text-align: center;
+}
+
+.tc-sponsors-header h3 {
+    margin: 0 0 8px 0;
+    color: #ECEFF1;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.tc-sponsors-header p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--cp-neutral, #8A8A9A);
+    line-height: 1.5;
+}
+
+.tc-sponsors-section {
+    margin-bottom: 20px;
+}
+
+.tc-sponsors-section h4 {
+    margin: 0 0 10px 0;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.tc-sponsors-gold h4 {
+    color: #ECEFF1;
+}
+
+.tc-sponsors-silver h4 {
+    color: #8A8A8A;
+}
+
+.tc-sponsors-bronze h4 {
+    color: #CD7F32;
+}
+
+.tc-sponsors-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.tc-sponsor-item {
+    padding: 16px;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.tc-sponsors-gold .tc-sponsor-item {
+    background: linear-gradient(135deg, rgba(220, 186, 82, 0.1) 0%, rgba(90, 107, 74, 0.05) 100%);
+    border: 2px dashed rgba(220, 186, 82, 0.3);
+}
+
+.tc-sponsors-silver .tc-sponsor-item {
+    background: linear-gradient(135deg, rgba(138, 138, 138, 0.1) 0%, rgba(108, 108, 108, 0.05) 100%);
+    border: 2px dashed rgba(138, 138, 138, 0.3);
+}
+
+.tc-sponsors-bronze .tc-sponsor-item {
+    background: linear-gradient(135deg, rgba(205, 127, 50, 0.1) 0%, rgba(175, 97, 20, 0.05) 100%);
+    border: 2px dashed rgba(205, 127, 50, 0.3);
+}
+
+.tc-sponsor-placeholder .tc-sponsor-cta {
+    font-size: 13px;
+    color: var(--cp-neutral-medium, #6B6E78);
+    font-style: italic;
+}
+
+.tc-sponsors-cta-box {
+    margin-top: 24px;
+    padding: 20px;
+    background: linear-gradient(135deg, rgba(220, 186, 82, 0.08) 0%, rgba(90, 107, 74, 0.04) 100%);
+    border-radius: 12px;
+    text-align: center;
+    border: 1px solid rgba(220, 186, 82, 0.2);
+}
+
+.tc-sponsors-cta-box h4 {
+    margin: 0 0 10px 0;
+    color: #ECEFF1;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.tc-sponsors-cta-box p {
+    margin: 0 0 16px 0;
+    font-size: 13px;
+    color: var(--cp-neutral-medium, #6B6E78);
+    line-height: 1.5;
+}
+
+.tc-sponsor-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    background: linear-gradient(135deg, #ECEFF1 0%, #4A4D55 100%);
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tc-sponsor-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(220, 186, 82, 0.4);
+    color: white;
+}
+
+.tc-sponsor-button svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* Dark mode */
+.tc-dark-mode .tc-sponsors-header p {
+    color: #A8A8A8;
+}
+
+.tc-dark-mode .tc-sponsors-gold .tc-sponsor-item {
+    background: linear-gradient(135deg, rgba(220, 186, 82, 0.15) 0%, rgba(90, 107, 74, 0.08) 100%);
+    border-color: rgba(220, 186, 82, 0.4);
+}
+
+.tc-dark-mode .tc-sponsors-silver .tc-sponsor-item {
+    background: linear-gradient(135deg, rgba(138, 138, 138, 0.15) 0%, rgba(108, 108, 108, 0.08) 100%);
+    border-color: rgba(138, 138, 138, 0.4);
+}
+
+.tc-dark-mode .tc-sponsors-bronze .tc-sponsor-item {
+    background: linear-gradient(135deg, rgba(205, 127, 50, 0.15) 0%, rgba(175, 97, 20, 0.08) 100%);
+    border-color: rgba(205, 127, 50, 0.4);
+}
+
+.tc-dark-mode .tc-sponsor-placeholder .tc-sponsor-cta {
+    color: #A8A8A8;
+}
+
+.tc-dark-mode .tc-sponsors-cta-box {
+    background: linear-gradient(135deg, rgba(220, 186, 82, 0.12) 0%, rgba(90, 107, 74, 0.06) 100%);
+    border-color: rgba(220, 186, 82, 0.3);
+}
+
+.tc-dark-mode .tc-sponsors-cta-box p {
+    color: #A8A8A8;
+}
+</style>

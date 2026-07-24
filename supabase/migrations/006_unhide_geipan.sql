@@ -1,0 +1,35 @@
+-- ============================================================================
+-- GEIPAN un-hide (2026-07-15).
+-- RECORD ONLY: applied to the live project (sdrueohedxvmagtrfmfd) via the
+-- Supabase MCP apply_migration as `unhide_geipan`. The live database is the
+-- authority; this file documents it.
+--
+-- Context: migration 004 hid GEIPAN from every aggregate/list surface via the
+-- `visible_uap_records` view (WHERE source <> 'geipan'); the rows themselves
+-- (3,368) were never deleted. That hide is now WITHDRAWN per the owner's
+-- posture change (CONDITIONAL_SOURCES_HANDOFF "Project stage & rights posture"
+-- + DATA_SOURCES_HANDOFF §B): at pre-launch POC scale the layer runs live as
+-- the full facts-only index, and the CNES courtesy/permission email remains a
+-- HARD GATE before public launch/promotion (SOURCES.md pre-deploy checklist).
+--
+-- What stays (D-009 and successors): facts + our own gloss only; deep link on
+-- every card; the verbatim CNES notice; no re-hosting; narrative columns never
+-- leave the build script.
+-- [SUPERSEDED 2026-07-17, D-030: cards now carry the actual GEIPAN case text
+--  (Détails + Identification) as CNES's attributed content via body_long
+--  (DB-only, per-record, no bulk export); notice-and-takedown replaces the
+--  CNES permission-email gate. Deep link + verbatim CNES notice + no
+--  re-hosting remain binding.]
+--
+-- Applied DDL:
+-- create or replace view public.visible_uap_records
+--   with (security_invoker = true) as
+--   select * from public.uap_records;          -- WHERE clause removed
+-- grant select on public.visible_uap_records to anon, authenticated;
+-- revoke insert, update, delete, truncate, references, trigger
+--   on public.visible_uap_records from public, anon, authenticated;
+--
+-- Verified after apply: visible_total 4,143 (was 775); geipan_visible 3,368;
+-- vw_region_dashboard FR total 3,368, WORLD 4,143 (flowed automatically —
+-- it reads through the view).
+-- ============================================================================

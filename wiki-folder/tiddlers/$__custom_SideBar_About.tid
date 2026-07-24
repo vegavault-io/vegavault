@@ -1,0 +1,249 @@
+caption: About
+created: 20260105000000000
+list-after: $:/custom/SideBar/Help
+modified: 20260105000000000
+tags: $:/tags/SideBar
+title: $:/custom/SideBar/About
+type: text/vnd.tiddlywiki
+
+\whitespace trim
+
+<div class="tc-about-container">
+
+<div class="tc-about-header">
+<div class="tc-about-logo">
+<svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linejoin="round">
+<defs><clipPath id="about-globe-clip"><circle cx="12" cy="12" r="9"/></clipPath></defs>
+<g transform="translate(24 0) scale(-1 1)">
+<g clip-path="url(#about-globe-clip)" stroke="none">
+<rect x="3" y="6.4"  width="18" height="1.6" fill="#CE1126"/>
+<rect x="3" y="8"    width="18" height="1.6" fill="#FFFFFF"/>
+<rect x="3" y="9.6"  width="18" height="1.6" fill="#CE1126"/>
+<rect x="3" y="11.2" width="18" height="1.6" fill="#FFFFFF"/>
+<rect x="3" y="12.8" width="18" height="1.6" fill="#CE1126"/>
+<rect x="3" y="14.4" width="18" height="1.6" fill="#FFFFFF"/>
+<rect x="3" y="16"   width="18" height="1.6" fill="#CE1126"/>
+</g>
+<circle cx="12" cy="12" r="9" stroke="#002868"/>
+<g transform="translate(12 12) scale(1.18) rotate(46) translate(-12 -12)" stroke="#FFD700" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="none">
+<path d="M12 5.56 L13.51 9.92 L18.13 10.01 L14.45 12.80 L15.79 17.21 L12 14.58 L8.21 17.21 L9.55 12.80 L5.88 10.01 L10.49 9.92 Z"/>
+</g>
+<g transform="rotate(46 12 12) translate(12 12) scale(0.92) translate(-12 -12)">
+<path d="M12 5.56 L13.51 9.92 L14.45 12.80 L15.79 17.21 L12 14.58 L8.21 17.21 L9.55 12.80 L10.49 9.92 Z" fill="#002868" stroke="none"/>
+</g>
+</g>
+</svg>
+</div>
+<div class="tc-about-title">
+<h3>Vega Vault</h3>
+<span class="tc-about-version">Version 1.0</span>
+</div>
+</div>
+
+<div class="tc-about-mission">
+<h4>Our Mission</h4>
+<p>Vega Vault pins declassified and authoritative UAP records&mdash;government releases, official investigations, and verified archives&mdash;to the real places they relate to. Every record cites its source.</p>
+</div>
+
+<div class="tc-about-features">
+<h4>Features</h4>
+<ul>
+<li><strong>Interactive Globe:</strong> Explore the records geographically</li>
+<li><strong>Comprehensive Catalog:</strong> Books, images, video, 3D models, and more</li>
+<li><strong>Place-by-Place:</strong> Content organized by location for easy navigation</li>
+<li><strong>Offline Access:</strong> Install the app to access information offline</li>
+<li><strong>AI Assistant:</strong> Get answers to your questions instantly</li>
+</ul>
+</div>
+
+<div class="tc-about-coverage">
+<h4>Coverage</h4>
+<div class="tc-about-states">
+<div class="tc-about-state">
+<span class="tc-state-name">Worldwide</span>
+<span class="tc-state-counties">Content pinned to real coordinates</span>
+</div>
+</div>
+</div>
+
+<div class="tc-about-footer">
+<p>&copy; 2026 Vega Vault. All rights reserved.</p>
+<p class="tc-about-legal">
+<a href="#" class="tc-tiddler-link" data-title="Privacy Policy">Privacy Policy</a> &middot;
+<a href="#" class="tc-tiddler-link" data-title="Terms of Service">Terms of Service</a>
+</p>
+</div>
+
+</div>
+
+<style>
+.tc-about-container {
+    padding: 4px;
+}
+
+.tc-about-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid rgba(220, 186, 82, 0.2);
+}
+
+.tc-about-logo {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.tc-about-logo svg {
+    width: 42px;
+    height: 42px;
+}
+
+.tc-about-title h3 {
+    margin: 0;
+    color: #002868;
+    font-size: 18px;
+    font-weight: 700;
+    font-family: 'Quicksand', sans-serif;
+}
+
+.tc-about-version {
+    font-size: 12px;
+    color: #ECEFF1;
+    font-weight: 500;
+}
+
+.tc-about-mission,
+.tc-about-features,
+.tc-about-coverage {
+    margin-bottom: 20px;
+}
+
+.tc-about-mission h4,
+.tc-about-features h4,
+.tc-about-coverage h4 {
+    margin: 0 0 10px 0;
+    color: #ECEFF1;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.tc-about-mission p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--cp-neutral-medium, #6B6E78);
+    line-height: 1.6;
+}
+
+.tc-about-features ul {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 13px;
+    color: var(--cp-neutral-medium, #6B6E78);
+    line-height: 1.7;
+}
+
+.tc-about-features strong {
+    color: #002868;
+}
+
+.tc-about-states {
+    display: flex;
+    gap: 12px;
+}
+
+.tc-about-state {
+    flex: 1;
+    background: rgba(220, 186, 82, 0.08);
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+}
+
+.tc-state-name {
+    display: block;
+    font-weight: 600;
+    color: #002868;
+    font-size: 14px;
+    margin-bottom: 4px;
+}
+
+.tc-state-counties {
+    font-size: 12px;
+    color: #ECEFF1;
+}
+
+.tc-about-footer {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(220, 186, 82, 0.15);
+    text-align: center;
+}
+
+.tc-about-footer p {
+    margin: 0;
+    font-size: 12px;
+    color: var(--cp-neutral-medium, #6B6E78);
+}
+
+.tc-about-legal {
+    margin-top: 8px !important;
+}
+
+.tc-about-legal a {
+    color: #ECEFF1;
+    text-decoration: none;
+}
+
+.tc-about-legal a:hover {
+    text-decoration: underline;
+}
+
+/* Dark mode */
+.tc-dark-mode .tc-about-header {
+    border-bottom-color: rgba(220, 186, 82, 0.3);
+}
+
+.tc-dark-mode .tc-about-title h3 {
+    color: #ECEFF1;
+}
+
+.tc-dark-mode .tc-about-mission h4,
+.tc-dark-mode .tc-about-features h4,
+.tc-dark-mode .tc-about-coverage h4 {
+    color: #F0F2F4;
+}
+
+.tc-dark-mode .tc-about-mission p,
+.tc-dark-mode .tc-about-features ul {
+    color: #A8A8A8;
+}
+
+.tc-dark-mode .tc-about-features strong {
+    color: #ECEFF1;
+}
+
+.tc-dark-mode .tc-about-state {
+    background: rgba(220, 186, 82, 0.15);
+}
+
+.tc-dark-mode .tc-state-name {
+    color: #ECEFF1;
+}
+
+.tc-dark-mode .tc-about-footer {
+    border-top-color: rgba(220, 186, 82, 0.25);
+}
+
+.tc-dark-mode .tc-about-footer p {
+    color: #A8A8A8;
+}
+
+.tc-dark-mode .tc-about-legal a {
+    color: #F0F2F4;
+}
+</style>

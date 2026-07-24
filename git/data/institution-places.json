@@ -1,0 +1,335 @@
+{
+ "INST-0024": {
+  "place_id": "ChIJy4cuy1AEzkwRz_EUg5jppw8",
+  "matched_name": "Library and Archives Canada - Public Archives and National Library Building",
+  "address": "395 Wellington St, Ottawa, ON K1A 0N4, Canada",
+  "phone": "(613) 996-5115",
+  "website": "https://www.canada.ca/en/library-archives/services/public/visit/ottawa.html",
+  "maps_url": "https://maps.google.com/?cid=1128127072923087311&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+  "business_status": "OPERATIONAL"
+ },
+ "INST-0028": {
+  "place_id": "ChIJm7wF0Ym9rhIRjgGwZbQa1oI",
+  "matched_name": "Geipan",
+  "address": "18 Av. Edouard Belin, 31400 Toulouse, France",
+  "phone": "05 61 27 48 01",
+  "website": "http://www.cnes-geipan.fr/",
+  "maps_url": "https://maps.google.com/?cid=9427752232049181070&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+  "business_status": "OPERATIONAL"
+ },
+ "INST-0050": {
+  "place_id": "ChIJr4jMc4bI1EARgPQT5Je8XZA",
+  "matched_name": "Main Astronomical Observatory of Academy of Science of Ukraine",
+  "address": "Akademika Zabolotnoho St, 27, Kyiv, Ukraine, 03143",
+  "phone": "044 526 0869",
+  "website": "http://www.mao.kiev.ua/",
+  "maps_url": "https://maps.google.com/?cid=10402678074848310400&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+  "business_status": "OPERATIONAL"
+ },
+ "INST-0054": {
+  "place_id": "ChIJmQF_fUJ344kR8Cck7lzGN1k",
+  "matched_name": "Harvard University",
+  "address": "Massachusetts Hall, Cambridge, MA 02138, USA",
+  "phone": "(617) 495-1000",
+  "website": "https://www.harvard.edu/",
+  "maps_url": "https://maps.google.com/?cid=6428825095529310192&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+  "business_status": "OPERATIONAL"
+ },
+ "INST-0055": {
+  "place_id": "ChIJkQJdfySmzokRaYLkVpuOPq0",
+  "matched_name": "The Pennsylvania State University",
+  "address": "201 Old Main, University Park, PA 16802, USA",
+  "phone": "(814) 865-4700",
+  "website": "https://www.psu.edu/",
+  "maps_url": "https://maps.google.com/?cid=12483572014946484841&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+  "business_status": "OPERATIONAL"
+ },
+ "INST-0056": {
+  "place_id": "ChIJo5kzh9aPokcRwk9F_SWaDFs",
+  "matched_name": "Julius-Maximilians-Universität Würzburg",
+  "address": "Sanderring 2, 97070 Würzburg, Germany",
+  "phone": "0931 310",
+  "website": "https://www.uni-wuerzburg.de/",
+  "maps_url": "https://maps.google.com/?cid=6560788245125615554&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+  "business_status": "OPERATIONAL"
+ },
+ "INST-0057": {
+  "place_id": "ChIJA8s-X5tXhkgRI6EFf82RVC0",
+  "matched_name": "University of St Andrews",
+  "address": "St Andrews KY16 9AJ, UK",
+  "phone": "01334 476161",
+  "website": "https://www.st-andrews.ac.uk/",
+  "maps_url": "https://maps.google.com/?cid=3266395941535850787&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+  "business_status": "OPERATIONAL"
+ },
+ "INST-0058": {
+  "place_id": "ChIJwdcixRh3j4ARiTJrO-o0gNo",
+  "matched_name": "University of California, Berkeley",
+  "address": "Berkeley, CA, USA",
+  "phone": "(510) 642-6000",
+  "website": "https://www.berkeley.edu/",
+  "maps_url": "https://maps.google.com/?cid=15744642477911126665&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+  "business_status": "OPERATIONAL"
+ },
+ "INST-0059": {
+  "place_id": "ChIJT69MQcQG3IARpz6Rifyqtu8",
+  "matched_name": "University of California San Diego",
+  "address": "9500 Gilman Dr, La Jolla, CA 92093, USA",
+  "phone": "(858) 534-2230",
+  "website": "http://www.ucsd.edu/",
+  "maps_url": "https://maps.google.com/?cid=17273181422442593959&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+  "business_status": "OPERATIONAL"
+ },
+ "INST-0061": {
+  "place_id": "ChIJH47xt2TAQIYRtT7EZfCczeI",
+  "matched_name": "Rice University",
+  "address": "6100 Main St, Houston, TX 77005, USA",
+  "phone": "(713) 348-0000",
+  "website": "https://rice.edu/",
+  "maps_url": "https://maps.google.com/?cid=16342891179110842037&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+  "business_status": "OPERATIONAL"
+ },
+ "INST-0062": {
+  "place_id": "ChIJneqLZyq7j4ARf2j8RBrwzSk",
+  "matched_name": "Stanford University",
+  "address": "450 Jane Stanford Way, Stanford, CA 94305, USA",
+  "phone": "(650) 723-2300",
+  "website": "http://www.stanford.edu/",
+  "maps_url": "https://maps.google.com/?cid=3012327721397938303&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+  "business_status": "OPERATIONAL"
+ },
+ "INST-0063": {
+  "place_id": "ChIJNcvFFTsL3okRnp6AsL_tw8c",
+  "matched_name": "University at Albany",
+  "address": "1400 Washington Ave, Albany, NY 12222, USA",
+  "phone": "(518) 442-3300",
+  "website": "https://www.albany.edu/",
+  "maps_url": "https://maps.google.com/?cid=14394610241561992862&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+  "business_status": "OPERATIONAL"
+ },
+ "INST-0064": {
+  "place_id": "ChIJN0sx82c_6YARws62XH5rlU4",
+  "matched_name": "University of California, Santa Barbara",
+  "address": "Santa Barbara, CA 93106, USA",
+  "phone": "(805) 893-8000",
+  "website": "http://www.ucsb.edu/",
+  "maps_url": "https://maps.google.com/?cid=5662550296953802434&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+  "business_status": "OPERATIONAL"
+ },
+ "INST-0065": {
+  "place_id": "ChIJIaFhiI6xe0gRPPt-xlAzuXw",
+  "matched_name": "The University of Manchester",
+  "address": "Oxford Rd, Manchester M13 9PL, UK",
+  "phone": "0161 306 6000",
+  "website": "https://www.manchester.ac.uk/",
+  "maps_url": "https://maps.google.com/?cid=8987270953415146300&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+  "business_status": "OPERATIONAL"
+ },
+ "INST-0066": {
+  "place_id": "ChIJwR6cajTsa4cR2TH0qKTVKAM",
+  "matched_name": "University of Colorado Boulder",
+  "address": "Boulder, CO 80309, USA",
+  "phone": "(303) 492-4636",
+  "website": "http://www.colorado.edu/",
+  "maps_url": "https://maps.google.com/?cid=227666684368138713&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+  "business_status": "OPERATIONAL"
+ },
+ "INST-0067": {
+  "place_id": "ChIJs6fo3Y-OOIgRj4dWIQjYLKs",
+  "matched_name": "The Ohio State University",
+  "address": "281 W Lane Ave, Columbus, OH 43210, USA",
+  "phone": "(614) 292-6446",
+  "website": "https://www.osu.edu/",
+  "maps_url": "https://maps.google.com/?cid=12334471008891602831&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+  "business_status": "OPERATIONAL"
+ },
+ "INST-0068": {
+  "place_id": "ChIJIYpKBl4XzVQRcBN-APyKyrA",
+  "matched_name": "Allen Telescope Array",
+  "address": "Hat Creek, CA 96040, USA",
+  "phone": null,
+  "website": "https://www.seti.org/ata",
+  "maps_url": "https://maps.google.com/?cid=12739147310915523440&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+  "business_status": "OPERATIONAL"
+ },
+ "INST-0069": {
+  "place_id": "ChIJuU4Q-c9uS4gRM4ipxD5okTA",
+  "matched_name": "Green Bank Telescope",
+  "address": "155 Observatory Rd, Green Bank, WV 24944, USA",
+  "phone": "(304) 456-2150",
+  "website": "http://greenbankobservatory.org/",
+  "maps_url": "https://maps.google.com/?cid=3499693004240291891&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+  "business_status": "OPERATIONAL"
+ },
+ "INST-0071": {
+  "place_id": "ChIJwU-p3ITbAowRVaI9efKB5Bw",
+  "matched_name": "Arecibo Observatory - U.S. National Science Foundation (NSF) Arecibo Observatory Historic District",
+  "address": "Arecibo Observatory, final Bo. Esperanza, PR-625, Arecibo, 00612, Puerto Rico",
+  "phone": null,
+  "website": "https://areciboc3.org/",
+  "maps_url": "https://maps.google.com/?cid=2081931806168162901&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+  "business_status": "OPERATIONAL"
+ },
+ "INST-0073": {
+  "place_id": "ChIJCUHuYROsGmsR6WSCDJ7ooGM",
+  "matched_name": "Murriyang, CSIRO Parkes Radio Telescope",
+  "address": "Telescope Rd, Parkes NSW 2870, Australia",
+  "phone": "(02) 6861 1730",
+  "website": "https://www.csiro.au/en/about/facilities-collections/atnf/parkes-radio-telescope-murriyang",
+  "maps_url": "https://maps.google.com/?cid=7178993571540919529&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+  "business_status": "OPERATIONAL"
+ },
+ "INST-0074": {
+  "place_id": "ChIJK3yjhKs9KRwRLa_uDTGONkU",
+  "matched_name": "MeerKAT Site Office",
+  "address": "South Africa",
+  "phone": null,
+  "website": "http://www.ska.ac.za/meerkat/",
+  "maps_url": "https://maps.google.com/?cid=4987329978697690925&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+  "business_status": "OPERATIONAL"
+ },
+ "INST-0075": {
+  "place_id": "ChIJL6FbEt18WEARVlk2CVlLGCE",
+  "matched_name": "RATAN-600",
+  "address": "Zelenchukskaya, Karachay-Cherkessia, Russia, 369143",
+  "phone": "8 (878) 784-63-36",
+  "website": null,
+  "maps_url": "https://maps.google.com/?cid=2384738848471406934&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+  "business_status": "OPERATIONAL"
+ },
+ "INST-0076": {
+  "place_id": "ChIJH8J-fo4kfkcRSRpLWa2DfAc",
+  "matched_name": "INAF- Istituto di Radioastronomia - Stazione di Medicina",
+  "address": "Via Fiorentina, 3513, 40059 Medicina BO, Italy",
+  "phone": "333 199 9845",
+  "website": "http://www.med.ira.inaf.it/",
+  "maps_url": "https://maps.google.com/?cid=539450835928291913&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+  "business_status": "OPERATIONAL"
+ },
+ "INST-0077": {
+  "place_id": "ChIJ-4iNhVKs4BIRPPhwC-haDmE",
+  "matched_name": "Sardinia Radio Telescope",
+  "address": "Località, Casa Cantoniera di Pranu Sanguni, 09040 San Basilio CA, Italy",
+  "phone": "070 711801",
+  "website": "http://www.srt.inaf.it/",
+  "maps_url": "https://maps.google.com/?cid=6993627224023824444&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+  "business_status": "OPERATIONAL"
+ },
+ "INST-0079": {
+  "place_id": "ChIJIfO4BWvct0cRkel_kLh3XKk",
+  "matched_name": "LOFAR superterp",
+  "address": "9528 RL Buinen, Netherlands",
+  "phone": "0521 595 101",
+  "website": "http://www.lofar.org/",
+  "maps_url": "https://maps.google.com/?cid=12203760724849191313&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+  "business_status": "OPERATIONAL"
+ },
+ "INST-0080": {
+  "place_id": "ChIJF1aFLwDxOIgRS0_nf8wh0g8",
+  "matched_name": "Big Ear Radio Telescope Historical Marker",
+  "address": "3323 US-23, Delaware, OH 43015, USA",
+  "phone": null,
+  "website": "http://www.bigear.org/ohsmarkr/BigEarMarker.htm",
+  "maps_url": "https://maps.google.com/?cid=1140010817881067339&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+  "business_status": "OPERATIONAL"
+ },
+ "INST-0081": {
+  "place_id": "ChIJZ7QCna_N-kcR0YkyWbnkbCA",
+  "matched_name": "Observatoire Radioastronomique de Nançay",
+  "address": "Route de Souesmes, 18330 Nançay, France",
+  "phone": "02 48 51 82 41",
+  "website": "http://www.obs-nancay.fr/",
+  "maps_url": "https://maps.google.com/?cid=2336493791415011793&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+  "business_status": "OPERATIONAL"
+ },
+ "INST-0084": {
+  "place_id": "ChIJ-b2KtYmY1oYRVCV4gQTDNyA",
+  "matched_name": "VERITAS Gamma Ray Observatory",
+  "address": "670 Mt Hopkins Rd, Amado, AZ 85645, USA",
+  "phone": "(520) 879-4446",
+  "website": "http://veritas.sao.arizona.edu/",
+  "maps_url": "https://maps.google.com/?cid=2321538557052200276&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+  "business_status": "OPERATIONAL"
+ },
+ "INST-0088": {
+  "place_id": "ChIJUX9z0Br1bEYRR7LPSrYTMug",
+  "matched_name": "Hessdalen AMS",
+  "address": "Hessdalen, valley, Norway",
+  "phone": null,
+  "website": null,
+  "maps_url": "https://maps.google.com/?cid=16731457239294915143&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+  "business_status": "CLOSED_PERMANENTLY"
+ },
+ "INST-0093": {
+  "place_id": "ChIJf91ShPdMwisRfhxfmI52_t4",
+  "matched_name": "Murchison Widefield Array",
+  "address": "Murgoo Boolardy Rd, South Murchison WA 6635, Australia",
+  "phone": "(08) 9249 2222",
+  "website": "http://mwatelescope.org/",
+  "maps_url": "https://maps.google.com/?cid=16068410875318312062&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+  "business_status": "OPERATIONAL"
+ },
+ "INST-0096": {
+  "place_id": "ChIJ4Z17meK2j4ARSaA-Emel2ko",
+  "matched_name": "SETI Institute",
+  "address": "339 N Bernardo Ave Ste 200, Mountain View, CA 94043, USA",
+  "phone": "(650) 961-6633",
+  "website": "https://www.seti.org/",
+  "maps_url": "https://maps.google.com/?cid=5393805365835898953&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+  "business_status": "OPERATIONAL"
+ },
+ "INST-0097": {
+  "place_id": "ChIJY1mrjCR8hYARtFAuRm2VSGA",
+  "matched_name": "Berkeley SETI Research Center",
+  "address": "Campbell Hall, University Dr, Berkeley, CA 94720, USA",
+  "phone": null,
+  "website": "http://seti.berkeley.edu/",
+  "maps_url": "https://maps.google.com/?cid=6937959522525663412&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+  "business_status": "OPERATIONAL"
+ },
+ "INST-0099": {
+  "place_id": "ChIJLfaAstz5wokRME4sw2rCfnc",
+  "matched_name": "SETI League",
+  "address": "433 Liberty St, Little Ferry, NJ 07643, USA",
+  "phone": "(201) 641-1770",
+  "website": "https://www.setileague.org/",
+  "maps_url": "https://maps.google.com/?cid=8610533301375749680&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+  "business_status": "OPERATIONAL"
+ },
+ "INST-0101": {
+  "place_id": "ChIJKwWyUFvDwoARUmGGc3Le7p0",
+  "matched_name": "The Planetary Society",
+  "address": "60 S Los Robles Ave, Pasadena, CA 91101, USA",
+  "phone": "(626) 793-5100",
+  "website": "http://planetary.org/",
+  "maps_url": "https://maps.google.com/?cid=11380277891557646674&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+  "business_status": "OPERATIONAL"
+ },
+ "INST-0107": {
+  "place_id": "ChIJqfZvpV23j4ARJ7RMN8_wVXU",
+  "matched_name": "NASA Ames Research Center",
+  "address": "De France Ave, Mountain View, CA 94043, USA",
+  "phone": null,
+  "website": null,
+  "maps_url": "https://maps.google.com/?cid=8454928648234644519&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+  "business_status": "OPERATIONAL"
+ },
+ "INST-0130": {
+  "place_id": "ChIJi39DO9Rx5kcRe_6mpQVz4ac",
+  "matched_name": "Gepa",
+  "address": "162 Bd de Magenta, 75010 Paris, France",
+  "phone": "01 53 63 24 00",
+  "website": "http://www.formation-architecte.com/",
+  "maps_url": "https://maps.google.com/?cid=12097076542185078395&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+  "business_status": "OPERATIONAL"
+ },
+ "INST-0136": {
+  "place_id": "ChIJ8WjjijuduEcRV5ziamheqIE",
+  "matched_name": "DEGUFO e.V.",
+  "address": "Georg-Bleibtreu-Straße 6, 46509 Xanten, Germany",
+  "phone": null,
+  "website": null,
+  "maps_url": "https://maps.google.com/?cid=9342821229542939735&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+  "business_status": "CLOSED_PERMANENTLY"
+ }
+}

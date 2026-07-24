@@ -1,0 +1,43 @@
+-- ============================================================================
+-- Blue Book per-case NARA links (2026-07-14).
+-- RECORD ONLY: applied to the live project (sdrueohedxvmagtrfmfd) via the
+-- Supabase MCP apply_migration as `bluebook_nara_links`. The live database is
+-- the authority; this file documents it.
+--
+-- Context: all 553 blue-book rows shared one NICAP index page as source_url.
+-- The layer's source of record is now each case's own file in the NARA
+-- catalog (sanitized series NAID 597821), matched by place+month via
+-- dataSets/uap/crosswalk/blue-book-naid.json (313 matched; the other 240 get
+-- the series page with nara_match='series' and an honest card note; see
+-- dataSets/uap/bluebook-nara/crosswalk-ambiguities.md for the adjudication
+-- queue). The NICAP link moves to index_url (index/geocoding credit).
+--
+-- - uap_records gains: nara_naid text, nara_match text ('case'|'series'),
+--   index_url text. Null for non-blue-book sources.
+-- - visible_uap_records re-created (a view's column list freezes at creation;
+--   the new columns would not flow through otherwise). Same switchboard WHERE
+--   (source <> 'geipan'), security_invoker, same grants: SELECT to anon +
+--   authenticated, everything else revoked.
+-- - seed_uap_records(jsonb) re-created with the three new columns in the
+--   recordset, insert list, and on-conflict update.
+-- - EXECUTE on seed_uap_records granted to anon for the reseed window, then
+--   REVOKED immediately after the seed (RUNBOOK §5 ritual). Verify with:
+--   select grantee, privilege_type from information_schema.routine_privileges
+--   where routine_name = 'seed_uap_records';
+-- ============================================================================
+-- (Summary of the applied DDL:)
+-- alter table public.uap_records
+--   add column if not exists nara_naid text,
+--   add column if not exists nara_match text,
+--   add column if not exists index_url text;
+-- create or replace view public.visible_uap_records
+--   with (security_invoker = true) as
+--   select * from public.uap_records where source <> 'geipan';
+-- grant select on public.visible_uap_records to anon, authenticated;
+-- revoke insert, update, delete, truncate, references, trigger
+--   on public.visible_uap_records from public, anon, authenticated;
+-- create or replace function public.seed_uap_records(recs jsonb) ...
+--   (same body as before + nara_naid/nara_match/index_url columns);
+-- grant execute on function public.seed_uap_records(jsonb) to anon;  -- seed window
+-- -- after seeding:
+-- revoke execute on function public.seed_uap_records(jsonb) from anon;

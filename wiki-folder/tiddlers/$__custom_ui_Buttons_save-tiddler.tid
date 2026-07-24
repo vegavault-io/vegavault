@@ -1,0 +1,36 @@
+caption: {{$:/core/images/star-filled}} Save
+created: 20260102230000000
+description: Save this card to your account
+list-before:
+modified: 20260103220000000
+tags: $:/tags/ViewToolbar
+title: $:/custom/ui/Buttons/save-tiddler
+type: text/vnd.tiddlywiki
+
+\whitespace trim
+
+<!-- Logged in - show save/unsave functionality -->
+<$list filter="[[$:/temp/auth/logged-in]get[text]else[no]match[yes]]" variable="ignore">
+
+<$list filter="[[$:/temp/saved/list]get[list]enlist-input[]match<currentTiddler>]" variable="match" emptyMessage="""
+<$button class="tc-btn-invisible tc-saved-button" tooltip="Save to your account">
+<$action-sendmessage $message="tm-supabase-toggle-save" title=<<currentTiddler>>/>
+<svg class="tc-star-filled" viewBox="0 0 24 24" width="16" height="16"><path d="M12.983 21.186a1 1 0 0 1-1.966 0 10 10 0 0 0-8.203-8.203 1 1 0 0 1 0-1.966 10 10 0 0 0 8.203-8.203 1 1 0 0 1 1.966 0 10 10 0 0 0 8.203 8.203 1 1 0 0 1 0 1.966 10 10 0 0 0-8.203 8.203" fill="currentColor" stroke="currentColor" stroke-width="1.5"/></svg>
+</$button>
+""">
+<$button class="tc-btn-invisible tc-saved-button tc-is-saved" tooltip="Remove from saved">
+<$action-sendmessage $message="tm-supabase-toggle-save" title=<<currentTiddler>>/>
+<svg class="tc-star-filled" viewBox="0 0 24 24" width="16" height="16"><path d="M12.983 21.186a1 1 0 0 1-1.966 0 10 10 0 0 0-8.203-8.203 1 1 0 0 1 0-1.966 10 10 0 0 0 8.203-8.203 1 1 0 0 1 1.966 0 10 10 0 0 0 8.203 8.203 1 1 0 0 1 0 1.966 10 10 0 0 0-8.203 8.203" fill="currentColor" stroke="#001E50" stroke-width="3" stroke-linejoin="round"/></svg>
+</$button>
+</$list>
+
+</$list>
+
+<!-- Logged out - star opens the centered login modal in the parent frame
+     with a "Log in to save that" banner; the save replays after login. -->
+<$list filter="[[$:/temp/auth/logged-in]get[text]else[no]!match[yes]]" variable="ignore">
+<$button class="tc-btn-invisible tc-saved-button tc-saved-login" tooltip="Sign in to save">
+<$action-sendmessage $message="tm-request-login-for-save" title=<<currentTiddler>>/>
+<svg class="tc-star-filled" viewBox="0 0 24 24" width="16" height="16"><path d="M12.983 21.186a1 1 0 0 1-1.966 0 10 10 0 0 0-8.203-8.203 1 1 0 0 1 0-1.966 10 10 0 0 0 8.203-8.203 1 1 0 0 1 1.966 0 10 10 0 0 0 8.203 8.203 1 1 0 0 1 0 1.966 10 10 0 0 0-8.203 8.203" fill="currentColor" stroke="currentColor" stroke-width="1.5"/></svg>
+</$button>
+</$list>

@@ -1,0 +1,22 @@
+title: $:/templates/agency-dashboard
+type: text/vnd.tiddlywiki
+
+<$list filter="[<currentTiddler>has[agency-ein]]">
+<div class="tc-dashboard-container">
+<$let ein={{!!agency-ein}} ename={{!!agency-name}} astate={{{ [<currentTiddler>get[program-state]] ~[<currentTiddler>get[agency-state]] }}}>
+<div
+    class="tc-preset-mount tc-superset-dashboard"
+    data-dashboard-type="agency"
+    data-ein=<<ein>>
+    data-state=<<astate>>
+    data-entity-name=<<ename>>
+    style="min-height:160px;"
+></div>
+</$let>
+</div>
+</$list>
+<$list filter="[<currentTiddler>!has[agency-ein]]">
+<div class="tc-dashboard-placeholder" style="margin-top:16px; padding:24px; text-align:center; color:#888; font-style:italic; background:rgba(127,167,122,0.08); border:1px dashed rgba(127,167,122,0.4); border-radius:6px;">
+Agency 990 dashboard unavailable — no EIN on file.
+</div>
+</$list>

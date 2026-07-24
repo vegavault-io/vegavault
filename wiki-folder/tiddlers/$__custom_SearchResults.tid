@@ -1,0 +1,43 @@
+created: 20260107120000000
+modified: 20260610120000000
+tags: $:/tags/SearchResults
+title: $:/custom/SearchResults
+custom-title: Search Results
+bar-icon: $:/custom/images/lucide-search
+type: text/vnd.tiddlywiki
+
+\whitespace trim
+<$let userInput={{$:/temp/topbar-search/query}} locStatus={{$:/temp/topbar-search/location-status}}>
+<$list filter="[<userInput>minlength[2]]" emptyMessage="Type at least 2 characters...">
+
+<!-- City / State / ZIP lookup runs automatically in
+     $:/custom/search-location-handler. While it geocodes, show a brief
+     "Locating…" line; on a successful match the handler navigates away from
+     this card. On failure it falls through to keyword results. -->
+<$list filter="[<locStatus>match[loading]]" variable="ignore">
+<div class="tc-search-results-compact"><span class="tc-search-results-label">Locating &ldquo;<$text text=<<userInput>>/>&rdquo;&hellip;</span></div>
+</$list>
+
+<$list filter="[<locStatus>!match[loading]]" variable="ignore">
+<$let resultCount={{{ [!is[system]search:title,text,county-name,state-name,court-name<userInput>count[]] }}}>
+<div class="tc-search-results-compact">
+<$list filter="[<locStatus>match[notfound]]" variable="ignore"><span class="tc-search-results-note">Couldn't find that location &mdash; showing keyword matches:</span></$list>
+<span class="tc-search-results-label">Results:&nbsp;<$text text=<<resultCount>>/></span>
+<span class="tc-search-results-list"><$list filter="[!is[system]search:title,text,county-name,state-name,court-name<userInput>sort[title]limit[100]]" emptyMessage="No results found."><span class="tc-search-result-pill"><$link/></span></$list></span>
+</div>
+</$let>
+</$list>
+
+</$list>
+</$let>
+
+<style>
+.tc-search-results-compact{margin:0;padding:0;}
+.tc-search-results-label{font-weight:600;color:#001E50;margin-right:8px;}
+.tc-search-results-note{display:block;color:#8E0F1A;font-weight:600;margin:0 0 4px;}
+.tc-search-results-list{display:inline;}
+.tc-search-result-pill{display:inline-block;background:rgba(58,112,112,0.15);border-radius:12px;padding:2px 10px;margin:2px 4px 2px 0;}
+.tc-search-result-pill a{color:#002868;text-decoration:none;}
+.tc-search-result-pill:hover{background:rgba(58,112,112,0.25);}
+.tc-search-result-pill a:hover{text-decoration:none;}
+</style>

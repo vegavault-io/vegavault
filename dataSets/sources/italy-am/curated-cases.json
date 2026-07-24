@@ -1,0 +1,4602 @@
+{
+ "_meta": {
+  "curated": "2026-07-15",
+  "method": "LLM-assisted extraction from pdftotext -layout of the mirrored AM PDFs (supervised 27-agent pass), deduped across files on date+place; glosses are our own English sentences recomposed from the tables’ factual fields.",
+  "caveats": "Archivio 1972-1990: the PDF text layer ends mid-1985 — 1986-1990 entries are image-only pages, not yet extracted (phase-2 OCR). Some printed province codes diverge from real ones; reproduced as printed.",
+  "files": 27,
+  "rawCases": 459,
+  "dedupedCases": 459
+ },
+ "cases": [
+  {
+   "date": "1972-08-16",
+   "time": "23:00",
+   "place": "Cervia",
+   "provincia": "RA",
+   "gloss": "A triangular object glowing like a star with flashes of varying color moved slowly in a straight line toward the southwest at an undetermined altitude under clear night skies.",
+   "reportedBy": "Italian Air Force personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1972-001"
+  },
+  {
+   "date": "1972-12-14",
+   "time": "16:47",
+   "place": "Tratta aerea Fiumicino - P. Raisi",
+   "provincia": "PA",
+   "gloss": "Two intense white lights of undefined shape crossed at high speed from northeast to southwest at about 4,000 m in clear air with excellent visibility along the Fiumicino-Palermo air route.",
+   "reportedBy": "Alitalia flight AZ 122 crew",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1972-002"
+  },
+  {
+   "date": "1973-07-17",
+   "time": "21:20",
+   "place": "Castromarina",
+   "provincia": "LE",
+   "gloss": "An egg-shaped red-and-orange object climbed in an ascending spiral at about 800 m, moving faster than an ordinary airplane, during the night of 17-18 July.",
+   "reportedBy": "Italian Navy personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1973-001"
+  },
+  {
+   "date": "1973-07-20",
+   "time": "21:16",
+   "place": "Otranto",
+   "provincia": "",
+   "gloss": "A star-like point of light headed southeast at unstated speed and altitude in good conditions, and archived follow-up concluded it was almost certainly an unusually bright celestial body.",
+   "reportedBy": "Italian Air Force personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1973-002"
+  },
+  {
+   "date": "1973-09-29",
+   "time": "20:41",
+   "place": "Ronchi dei Legionari",
+   "provincia": "VI",
+   "gloss": "A circular object whose glow alternated between white and red flew at high speed around 6,000 m, changing direction repeatedly with right-angle turns.",
+   "reportedBy": "ATI DC-9 captain and Italian Air Force personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1973-003"
+  },
+  {
+   "date": "1973-10-03",
+   "time": "22:00",
+   "place": "Istrana",
+   "provincia": "TV",
+   "gloss": "A circular luminous body with intense yellow and green light drifted southeast at moderate speed and unstated altitude under a clear sky.",
+   "reportedBy": "Italian Air Force personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1973-004"
+  },
+  {
+   "date": "1973-10-04",
+   "time": "22:10",
+   "place": "Firenze",
+   "provincia": "",
+   "gloss": "An object of undefined shape showing intense white and red light was observed at roughly 5,000 m.",
+   "reportedBy": "civil flight captain (Rome-Bologna route)",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1973-005"
+  },
+  {
+   "date": "1973-10-22",
+   "time": "20:40",
+   "place": "Chignolo d'Isola",
+   "provincia": "BG",
+   "gloss": "A disc glowing brightly in several colors was seen only about 30 m above the ground under a clear sky.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1973-006"
+  },
+  {
+   "date": "1973-11-30",
+   "time": "19:00",
+   "place": "Caselle Torinese",
+   "provincia": "TO",
+   "gloss": "A luminescent object of unstated shape moved at non-uniform speed on a variable course.",
+   "reportedBy": "civil pilot of a private aircraft and Italian Air Force personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1973-007"
+  },
+  {
+   "date": "1973-12-04",
+   "time": "22:40",
+   "place": "Mortara",
+   "provincia": "",
+   "gloss": "A star-like luminous object shifting through blue, green, white and red was watched, with speed, course and altitude unrecorded.",
+   "reportedBy": "Italian Air Force personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1973-008"
+  },
+  {
+   "date": "1973-12-04",
+   "time": "19:40",
+   "place": "Pisa",
+   "provincia": "",
+   "gloss": "A circular object cycling through red, violet and white glided at roughly 60-70 knots (about 120 km/h) on a variable course at only about 50 m in clear weather.",
+   "reportedBy": "Italian Air Force personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1973-009"
+  },
+  {
+   "date": "1973-12-06",
+   "time": "18:00",
+   "place": "Monte Romano",
+   "provincia": "VT",
+   "gloss": "A red-yellow glow resembling a fire moved slowly at roughly 200 m altitude.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1973-010"
+  },
+  {
+   "date": "1973-12-26",
+   "time": "18:30",
+   "place": "San Marino",
+   "provincia": "",
+   "gloss": "A circular object trailing a luminous wake crossed from west to east at varying speed around 1,500 m under a clear sky.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1973-011"
+  },
+  {
+   "date": "1974-04-16",
+   "time": "00:50",
+   "place": "Casale Monferrato",
+   "provincia": "AL",
+   "gloss": "A hemispherical object with an internal yellow light moved slowly with a rotating motion at about 300 m under a clear night sky.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1974-001"
+  },
+  {
+   "date": "1974-06-12",
+   "time": "07:30",
+   "place": "Capo San Lorenzo",
+   "provincia": "SU",
+   "gloss": "An indefinite luminous source was seen in good morning visibility, with no speed, course or altitude recorded.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1974-002"
+  },
+  {
+   "date": "1974-07-10",
+   "time": "22:35",
+   "place": "Pavia",
+   "provincia": "",
+   "gloss": "An orange-red hemispherical light moved from north to south at varying speed around 1,500 m in clear weather, later assessed as probably an airliner descending toward Linate airport.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1974-003"
+  },
+  {
+   "date": "1974-08-12",
+   "time": "21:05",
+   "place": "Campoformido",
+   "provincia": "UD",
+   "gloss": "A spherical orange object travelled at constant speed from southeast toward east at about 500 m in mostly clear skies during the night of 12-13 August.",
+   "reportedBy": "Italian Air Force personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1974-004"
+  },
+  {
+   "date": "1974-12-22",
+   "time": "00:30",
+   "place": "Tolentino",
+   "provincia": "MC",
+   "gloss": "Ovoid white and orange lights passed from northwest to southeast at about 300 m, observed at both 00:30 and 03:30.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1974-005"
+  },
+  {
+   "date": "1975-02-10",
+   "time": "07:02",
+   "place": "Alghero",
+   "provincia": "SS",
+   "gloss": "An oval blue luminous source sped from north toward west at about 1,500 m under a clear sky.",
+   "reportedBy": "Italian Air Force personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1975-001"
+  },
+  {
+   "date": "1977-10-27",
+   "time": "17:35",
+   "place": "Elmas",
+   "provincia": "CA",
+   "gloss": "A spherical orange light source crossed rapidly from northwest to southeast between roughly 300 and 1,200 m in clear weather during a sighting lasting from 17:35 to 18:50.",
+   "reportedBy": "3 Army aviation pilots and 2 Italian Air Force servicemen",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1977-001"
+  },
+  {
+   "date": "1977-11-02",
+   "time": "18:55",
+   "place": "Cagliari Elmas",
+   "provincia": "",
+   "gloss": "A spherical orange light source approached from the southwest at very high speed on an erratic trajectory at about 1,500 m.",
+   "reportedBy": "3 Italian Air Force servicemen",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1977-002"
+  },
+  {
+   "date": "1978-03-09",
+   "time": "20:30",
+   "place": "Località varie (Terni, Bologna, Gran Sasso, Vicenza, Ancona)",
+   "provincia": "",
+   "gloss": "An elongated red-and-green object was tracked over roughly ten minutes across several localities from Terni to Ancona, with speed, heading and altitude unrecorded.",
+   "reportedBy": "Italian Air Force personnel and civil pilots",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-001"
+  },
+  {
+   "date": "1978-05-02",
+   "time": "21:00",
+   "place": "Linate",
+   "provincia": "MI",
+   "gloss": "A luminous source of unstated shape moved from north toward southwest, with speed and altitude unrecorded.",
+   "reportedBy": "Italian Air Force personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-002"
+  },
+  {
+   "date": "1978-05-08",
+   "time": "",
+   "place": "Monte Serra",
+   "provincia": "PI",
+   "gloss": "A disc-shaped object was reported at an unspecified hour of the night to have apparently landed on Monte Serra, with no color, speed or altitude details.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-003"
+  },
+  {
+   "date": "1978-05-09",
+   "time": "20:25",
+   "place": "Brindisi",
+   "provincia": "",
+   "gloss": "A disc showing white and red light hung stationary while rotating between roughly 300 and 600 m in partly cloudy, hazy air, its bearing shifting in various directions.",
+   "reportedBy": "Italian Air Force personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-004"
+  },
+  {
+   "date": "1978-06-06",
+   "time": "22:15",
+   "place": "Amendola",
+   "provincia": "FG",
+   "gloss": "A red-orange luminous source estimated at 400 knots passed between about 500 and 1,000 m under clear skies.",
+   "reportedBy": "Italian Air Force personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-005"
+  },
+  {
+   "date": "1978-07-04",
+   "time": "22:30",
+   "place": "Nicolosi - pendici Etna",
+   "provincia": "CT",
+   "gloss": "Three red disc-shaped luminous objects manoeuvred variously at low altitude on the slopes of Etna in clear weather, with an alleged touchdown.",
+   "reportedBy": "military personnel and a private citizen",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-006"
+  },
+  {
+   "date": "1978-07-19",
+   "time": "22:50",
+   "place": "Bobbio",
+   "provincia": "PC",
+   "gloss": "A circular red light was observed at about 300 m under a clear night sky, with speed and heading unrecorded.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-007"
+  },
+  {
+   "date": "1978-09-02",
+   "time": "08:15",
+   "place": "S. Michele",
+   "provincia": "AL",
+   "gloss": "A dark egg-shaped object sped from north to south at low altitude in clear morning skies.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-008"
+  },
+  {
+   "date": "1978-09-07",
+   "time": "21:00",
+   "place": "Sassello",
+   "provincia": "SV",
+   "gloss": "A yellow circular object drifted slowly from north to south at high altitude in clear evening conditions.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-009"
+  },
+  {
+   "date": "1978-09-13",
+   "time": "21:00",
+   "place": "Loreo",
+   "provincia": "RO",
+   "gloss": "A spherical orange light source moved swiftly from north to south at about 300 m under clear skies.",
+   "reportedBy": "Carabinieri personnel and private citizens",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-010"
+  },
+  {
+   "date": "1978-09-14",
+   "time": "17:45",
+   "place": "Agro Samassi",
+   "provincia": "CA",
+   "gloss": "A circular yellow luminous object sped from west to east at about 2,000 m under a clear sky.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-011"
+  },
+  {
+   "date": "1978-09-14",
+   "time": "06:00",
+   "place": "Cisano sul Neva",
+   "provincia": "SV",
+   "gloss": "A triangular pale-blue luminescent object sped from north to east at very high altitude in clear, windless dawn air.",
+   "reportedBy": "fire brigade personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-012"
+  },
+  {
+   "date": "1978-09-14",
+   "time": "06:00",
+   "place": "Cortona",
+   "provincia": "AR",
+   "gloss": "A circular luminous object crossed slowly from south to northeast at high altitude in clear early-morning skies.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-013"
+  },
+  {
+   "date": "1978-09-14",
+   "time": "22:30",
+   "place": "Feletto Umberto di Tavagnacco",
+   "provincia": "UD",
+   "gloss": "A yellow-and-red circular object with a trail moved fast from south to north at low altitude in clear night skies.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-014"
+  },
+  {
+   "date": "1978-09-14",
+   "time": "05:55",
+   "place": "Lampedusa",
+   "provincia": "AG",
+   "gloss": "An irregular luminous shape moved from north toward east in clear pre-dawn skies, with speed and altitude unrecorded.",
+   "reportedBy": "Italian Navy personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-015"
+  },
+  {
+   "date": "1978-09-14",
+   "time": "06:00",
+   "place": "Marzano Appio",
+   "provincia": "CE",
+   "gloss": "A circular object with luminous trails crossed rapidly from west to east at high altitude in clear dawn skies.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-016"
+  },
+  {
+   "date": "1978-09-14",
+   "time": "06:00",
+   "place": "Porta Roma di Capua",
+   "provincia": "CE",
+   "gloss": "A circular object trailing white sped from south to north at about 3,500 m in clear morning conditions.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-017"
+  },
+  {
+   "date": "1978-09-14",
+   "time": "05:40",
+   "place": "Santadi",
+   "provincia": "CA",
+   "gloss": "A silvery circular object emitting light beams moved at varying speed from south to northeast at low altitude under clear skies.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-018"
+  },
+  {
+   "date": "1978-09-14",
+   "time": "05:50",
+   "place": "Siena",
+   "provincia": "",
+   "gloss": "An object of unspecified shape projecting light beams travelled fast from north to southeast in clear pre-dawn conditions.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-019"
+  },
+  {
+   "date": "1978-09-17",
+   "time": "21:00",
+   "place": "Torrita di Siena",
+   "provincia": "SI",
+   "gloss": "A white luminous source of indefinite shape moved fast on a vertical path down to an alleged landing, at varying altitude under cloudy skies.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-020"
+  },
+  {
+   "date": "1978-09-20",
+   "time": "20:00",
+   "place": "Novara",
+   "provincia": "",
+   "gloss": "A white point of light moved at varying speed from north to south in a clear evening sky.",
+   "reportedBy": "Italian Air Force personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-021"
+  },
+  {
+   "date": "1978-09-29",
+   "time": "05:00",
+   "place": "Pescara",
+   "provincia": "",
+   "gloss": "Two red circular bodies linked to each other drifted slowly from southeast to northwest at about 300 m in clear pre-dawn skies.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-022"
+  },
+  {
+   "date": "1978-11-19",
+   "time": "17:15",
+   "place": "Suni",
+   "provincia": "NU",
+   "gloss": "A red-and-orange circular object crossed slowly from west to east at low altitude under a clear sky.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-023"
+  },
+  {
+   "date": "1978-11-29",
+   "time": "01:30",
+   "place": "Giulianova",
+   "provincia": "TE",
+   "gloss": "A red disc moved slowly from north to south at about 250 m in clear night conditions.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-024"
+  },
+  {
+   "date": "1978-12-08",
+   "time": "08:00",
+   "place": "Barletta",
+   "provincia": "BA",
+   "gloss": "A luminous white cone hovered in place while rotating at about 500 m under clear morning skies.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-025"
+  },
+  {
+   "date": "1978-12-09",
+   "time": "06:00",
+   "place": "Monte Urpinu",
+   "provincia": "CA",
+   "gloss": "A luminous white circular object hung stationary at dawn, with heading, altitude and weather unrecorded.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-026"
+  },
+  {
+   "date": "1978-12-10",
+   "time": "05:00",
+   "place": "Andria",
+   "provincia": "BA",
+   "gloss": "A white circular object headed south in clear pre-dawn skies, with speed and altitude unrecorded.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-027"
+  },
+  {
+   "date": "1978-12-10",
+   "time": "05:00",
+   "place": "Pomezia",
+   "provincia": "RM",
+   "gloss": "A vertical yellow beam of light was seen before dawn under a clear sky, with speed and altitude unrecorded.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-028"
+  },
+  {
+   "date": "1978-12-10",
+   "time": "04:15",
+   "place": "Ugento",
+   "provincia": "LE",
+   "gloss": "A luminous white cone with protrusions moved at very low speed at about 500 m under partly cloudy pre-dawn skies.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-029"
+  },
+  {
+   "date": "1978-12-11",
+   "time": "05:00",
+   "place": "Donnici",
+   "provincia": "CS",
+   "gloss": "A white circular object sped northward at low altitude in clear pre-dawn conditions.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-030"
+  },
+  {
+   "date": "1978-12-11",
+   "time": "03:00",
+   "place": "Messina",
+   "provincia": "",
+   "gloss": "A yellow circular object bearing appendages inched from north to south at about 1,500 m under a clear night sky.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-031"
+  },
+  {
+   "date": "1978-12-11",
+   "time": "04:50",
+   "place": "Pianecrati",
+   "provincia": "CS",
+   "gloss": "A white star-like light moved slowly and unevenly from north to south at very high altitude under clear skies.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-032"
+  },
+  {
+   "date": "1978-12-11",
+   "time": "04:45",
+   "place": "S. Erasmo",
+   "provincia": "PA",
+   "gloss": "A circular luminous source drifted slowly from north to south at high altitude in clear pre-dawn conditions.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-033"
+  },
+  {
+   "date": "1978-12-11",
+   "time": "06:00",
+   "place": "T. Imerese",
+   "provincia": "PA",
+   "gloss": "A luminous white circular object crossed slowly from north to south at very high altitude in clear dawn skies.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-034"
+  },
+  {
+   "date": "1978-12-12",
+   "time": "22:10",
+   "place": "Amaseno",
+   "provincia": "FR",
+   "gloss": "An elongated glowing body whose color varied from red to yellow and violet moved very slowly from south toward west at high altitude under clear skies.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-035"
+  },
+  {
+   "date": "1978-12-12",
+   "time": "02:30",
+   "place": "Candela",
+   "provincia": "AV",
+   "gloss": "A white-and-yellow circular light travelled from south to east at low altitude at a pace comparable to an aircraft.",
+   "reportedBy": "State Police personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-036"
+  },
+  {
+   "date": "1978-12-12",
+   "time": "03:00",
+   "place": "San Tifeo",
+   "provincia": "CS",
+   "gloss": "A red circular object passed from north to south at low altitude in the middle of the night, its speed unrecorded.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-037"
+  },
+  {
+   "date": "1978-12-13",
+   "time": "06:15",
+   "place": "Fano",
+   "provincia": "PU",
+   "gloss": "A white circular object moved from north to south at varying speed and altitude in clear early-morning conditions.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-038"
+  },
+  {
+   "date": "1978-12-13",
+   "time": "06:00",
+   "place": "Lanciano",
+   "provincia": "CH",
+   "gloss": "A luminous white cone moved vertically at varying speed up to high altitude under clear morning skies.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-039"
+  },
+  {
+   "date": "1978-12-13",
+   "time": "05:00",
+   "place": "Neive",
+   "provincia": "CU",
+   "gloss": "A yellow oval with a trail crossed from west to east at varying speed and low altitude in clear pre-dawn skies.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-040"
+  },
+  {
+   "date": "1978-12-14",
+   "time": "02:00",
+   "place": "Carcare",
+   "provincia": "SV",
+   "gloss": "A yellow oval sped from north to south at low altitude in a clear night sky.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-041"
+  },
+  {
+   "date": "1978-12-14",
+   "time": "02:00",
+   "place": "Chieti",
+   "provincia": "",
+   "gloss": "A luminous white sphere passed from north to south at varying speed in clear night conditions, altitude unknown.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-042"
+  },
+  {
+   "date": "1978-12-14",
+   "time": "07:15",
+   "place": "Corigliano Calabro",
+   "provincia": "CS",
+   "gloss": "A white object of changing shape moved slowly at variable altitude in clear morning skies, its heading unspecified.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-043"
+  },
+  {
+   "date": "1978-12-14",
+   "time": "04:45",
+   "place": "Loreto",
+   "provincia": "AN",
+   "gloss": "A horseshoe-shaped arrangement of white lights raced from south to north at high altitude in clear pre-dawn skies.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-044"
+  },
+  {
+   "date": "1978-12-14",
+   "time": "05:00",
+   "place": "Matelica",
+   "provincia": "MC",
+   "gloss": "A silvery circular object hung motionless at very high altitude in a clear early-morning sky.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-045"
+  },
+  {
+   "date": "1978-12-14",
+   "time": "10:00",
+   "place": "Pescara",
+   "provincia": "",
+   "gloss": "A white dome-shaped object drifted slowly from south toward the northwest at very high altitude under clear mid-morning skies.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-046"
+  },
+  {
+   "date": "1978-12-14",
+   "time": "08:00",
+   "place": "Pezza Piana",
+   "provincia": "BA",
+   "gloss": "A silvery circular object drifted slowly northward at very high altitude under partly cloudy skies.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-047"
+  },
+  {
+   "date": "1978-12-14",
+   "time": "03:00",
+   "place": "Sciacca",
+   "provincia": "AG",
+   "gloss": "A luminous white circular object crossed slowly from west to east at between roughly 200 and 2,000 m under slightly cloudy night skies.",
+   "reportedBy": "private citizens and State Police personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-048"
+  },
+  {
+   "date": "1978-12-15",
+   "time": "05:30",
+   "place": "Airola",
+   "provincia": "BN",
+   "gloss": "A circular object of variable color drifted slowly from north to south at high altitude under partly cloudy skies.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-049"
+  },
+  {
+   "date": "1978-12-15",
+   "time": "05:15",
+   "place": "Frosinone",
+   "provincia": "",
+   "gloss": "A glowing red circular object moved slowly at high altitude under clear pre-dawn skies, its heading unrecorded.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-050"
+  },
+  {
+   "date": "1978-12-15",
+   "time": "00:00",
+   "place": "San Benedetto del Tronto",
+   "provincia": "",
+   "gloss": "A spherical luminous source moved slowly from east to west at high altitude around midnight under clear skies.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-051"
+  },
+  {
+   "date": "1978-12-15",
+   "time": "",
+   "place": "San Cataldo",
+   "provincia": "CL",
+   "gloss": "An elongated object glowing intermittently red and blue drifted slowly eastward at high altitude on a clear night at an unspecified hour.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-052"
+  },
+  {
+   "date": "1978-12-15",
+   "time": "01:45",
+   "place": "Vasto",
+   "provincia": "CH",
+   "gloss": "A luminous green sphere raced from north to south at high altitude in clear night skies.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-053"
+  },
+  {
+   "date": "1978-12-16",
+   "time": "22:30",
+   "place": "Caltanissetta",
+   "provincia": "",
+   "gloss": "A glowing red disc climbed vertically at high speed through fog.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-054"
+  },
+  {
+   "date": "1978-12-16",
+   "time": "06:00",
+   "place": "Montebello di Bertona",
+   "provincia": "PE",
+   "gloss": "A luminous blue circular object sped from south to north at very low altitude in clear dawn skies.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-055"
+  },
+  {
+   "date": "1978-12-17",
+   "time": "06:00",
+   "place": "Spino d'Adda",
+   "provincia": "CR",
+   "gloss": "Three dazzling white beams from an object of unstated shape moved slowly from north to south at varying altitude under clear skies.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-056"
+  },
+  {
+   "date": "1978-12-17",
+   "time": "05:50",
+   "place": "Tortona",
+   "provincia": "AL",
+   "gloss": "A spherical luminous source tracked slowly from east to west at about 8,000 m in clear skies over nearly two hours from 05:50 to 07:40.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-057"
+  },
+  {
+   "date": "1978-12-19",
+   "time": "20:30",
+   "place": "Caltagirone",
+   "provincia": "CT",
+   "gloss": "A white oval sped from south to north at about 1,000 m in a clear evening sky.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-058"
+  },
+  {
+   "date": "1978-12-20",
+   "time": "22:15",
+   "place": "Città Ducale",
+   "provincia": "RI",
+   "gloss": "An oval object leaving a luminous trail raced from east toward north at low altitude under clear skies.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-059"
+  },
+  {
+   "date": "1978-12-20",
+   "time": "03:45",
+   "place": "Licata",
+   "provincia": "AG",
+   "gloss": "A circular source of shifting luminosity was observed at high altitude in a clear night sky, with speed and heading unrecorded.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-060"
+  },
+  {
+   "date": "1978-12-20",
+   "time": "01:30",
+   "place": "Mazzarino",
+   "provincia": "CL",
+   "gloss": "A triangular luminous source moved slowly from north to east at about 5,000 m in clear night conditions.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-061"
+  },
+  {
+   "date": "1978-12-22",
+   "time": "03:15",
+   "place": "Policoro",
+   "provincia": "MT",
+   "gloss": "Three luminous spherical bodies travelled from south toward west at very high altitude under partly cloudy skies.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-062"
+  },
+  {
+   "date": "1978-12-24",
+   "time": "20:30",
+   "place": "Caltagirone",
+   "provincia": "CT",
+   "gloss": "A red circular object was observed at about 4,000 m in a clear evening sky, with speed and heading unrecorded.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-063"
+  },
+  {
+   "date": "1978-12-24",
+   "time": "06:50",
+   "place": "Pietracamela",
+   "provincia": "TE",
+   "gloss": "A glowing red circular object with a trail raced horizontally in clear early-morning skies, its altitude unknown.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-064"
+  },
+  {
+   "date": "1978-12-24",
+   "time": "05:30",
+   "place": "Porto Empedocle",
+   "provincia": "AG",
+   "gloss": "A luminous source of unstated shape drifted slowly eastward at high altitude in clear pre-dawn conditions.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-065"
+  },
+  {
+   "date": "1978-12-25",
+   "time": "04:25",
+   "place": "Trino di Cicagna",
+   "provincia": "GE",
+   "gloss": "A luminous white shape moved slowly from north to south at very low altitude on a clear night.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-066"
+  },
+  {
+   "date": "1978-12-27",
+   "time": "23:45",
+   "place": "Scoffera di Torriglia",
+   "provincia": "GE",
+   "gloss": "An oval luminous source appeared late at night through cloud, rain and fog, with speed, heading and altitude unrecorded.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-067"
+  },
+  {
+   "date": "1978-12-29",
+   "time": "04:30",
+   "place": "Masone",
+   "provincia": "RE",
+   "gloss": "A luminous white triangle hovered stationary at high altitude in clear pre-dawn skies.",
+   "reportedBy": "Carabinieri and State Police personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-068"
+  },
+  {
+   "date": "1978-12-31",
+   "time": "01:00",
+   "place": "Stagno Longu di Posada",
+   "provincia": "NU",
+   "gloss": "An irregular white object with orange headlight-like beams sat stationary at sea level under cloudy skies on New Year's Eve night.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1978-069"
+  },
+  {
+   "date": "1979-01-02",
+   "time": "05:50",
+   "place": "Civitella Casanova",
+   "provincia": "PE",
+   "gloss": "A spherical luminous source moved eastward at varying speed under partly cloudy pre-dawn skies.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1979-001"
+  },
+  {
+   "date": "1979-01-08",
+   "time": "17:30",
+   "place": "S. Croce Arno",
+   "provincia": "PI",
+   "gloss": "A red-and-yellow circular object crept from north to south at only about 20 m altitude in clear late-afternoon skies.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1979-002"
+  },
+  {
+   "date": "1979-01-10",
+   "time": "05:00",
+   "place": "Fiume Veneto",
+   "provincia": "PN",
+   "gloss": "Glowing red spherical bodies manoeuvred on variable courses at very low altitude in clear pre-dawn conditions.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1979-003"
+  },
+  {
+   "date": "1979-01-14",
+   "time": "07:20",
+   "place": "Pulfero",
+   "provincia": "UD",
+   "gloss": "A red circular object moved at varying speed from north toward west at about 3,000 m under clear morning skies.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1979-004"
+  },
+  {
+   "date": "1979-02-14",
+   "time": "20:45",
+   "place": "Agro Perinaldo",
+   "provincia": "IM",
+   "gloss": "A green sphere shot vertically at very high speed to very high altitude in a clear evening sky.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1979-005"
+  },
+  {
+   "date": "1979-02-14",
+   "time": "02:45",
+   "place": "Sanremo",
+   "provincia": "",
+   "gloss": "A yellow sphere raced from southeast to northwest at high altitude in clear night skies.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1979-006"
+  },
+  {
+   "date": "1979-02-22",
+   "time": "21:00",
+   "place": "Pietralcina",
+   "provincia": "BN",
+   "gloss": "A cone showing red and yellow lights moved slowly at low altitude in the evening, its heading unrecorded.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1979-007"
+  },
+  {
+   "date": "1979-06-18",
+   "time": "",
+   "place": "Treviso",
+   "provincia": "",
+   "gloss": "A black cylindrical object was observed at roughly 3,000 m in clear skies at an unspecified morning hour, with speed and heading unrecorded.",
+   "reportedBy": "Italian Air Force personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1979-008"
+  },
+  {
+   "date": "1979-09-13",
+   "time": "18:40",
+   "place": "Mortara",
+   "provincia": "",
+   "gloss": "An ovoid luminous source hung motionless in a clear evening sky, a sighting later linked with reasonable certainty to a large sounding balloon estimated at about 2,500 m.",
+   "reportedBy": "various Defence agencies",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1979-009"
+  },
+  {
+   "date": "1979-10-03",
+   "time": "21:00",
+   "place": "Aeroporto di Viterbo",
+   "provincia": "",
+   "gloss": "A yellow spherical luminous source drifted slowly from west to east over the airfield, with altitude and weather unrecorded.",
+   "reportedBy": "military personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1979-010"
+  },
+  {
+   "date": "1980-01-07",
+   "time": "18:15",
+   "place": "Pian dell'Elmo",
+   "provincia": "MC",
+   "gloss": "A cone of dazzling light moved at high speed in clear early-evening skies, with heading and altitude unrecorded.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1980-001"
+  },
+  {
+   "date": "1980-01-10",
+   "time": "06:00",
+   "place": "Fabbrico",
+   "provincia": "RE",
+   "gloss": "An orange circular object sped from north toward east through cloud and haze at dawn.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1980-002"
+  },
+  {
+   "date": "1980-01-28",
+   "time": "",
+   "place": "Anzio",
+   "provincia": "LT",
+   "gloss": "An elongated luminous source was observed at an unspecified hour during the night of 28-29 January, with all motion parameters unrecorded.",
+   "reportedBy": "law-enforcement personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1980-003"
+  },
+  {
+   "date": "1980-01-28",
+   "time": "19:30",
+   "place": "Pian dell'Elmo",
+   "provincia": "MC",
+   "gloss": "A circular object with dazzling light travelled fast in a clear evening sky, with heading and altitude unrecorded.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1980-004"
+  },
+  {
+   "date": "1980-02-02",
+   "time": "19:30",
+   "place": "Latina",
+   "provincia": "",
+   "gloss": "A luminous source of unknown shape was seen in a clear evening sky, with no motion details recorded.",
+   "reportedBy": "law-enforcement personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1980-005"
+  },
+  {
+   "date": "1980-02-08",
+   "time": "20:00",
+   "place": "Cefalù",
+   "provincia": "ME",
+   "gloss": "A cone of shifting luminosity moved slowly from east to west at high altitude under clear skies.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1980-006"
+  },
+  {
+   "date": "1980-03-11",
+   "time": "21:00",
+   "place": "Ricadi",
+   "provincia": "CZ",
+   "gloss": "A glowing red oval wandered on a changing course at about 500 m in clear evening conditions.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1980-007"
+  },
+  {
+   "date": "1980-03-21",
+   "time": "20:00",
+   "place": "Camaiore",
+   "provincia": "LU",
+   "gloss": "A luminous white sphere moved fast at about 500 m under partly cloudy evening skies.",
+   "reportedBy": "Italian Navy personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1980-008"
+  },
+  {
+   "date": "1980-04-21",
+   "time": "01:00",
+   "place": "Melilli",
+   "provincia": "SR",
+   "gloss": "A circular orange light travelled horizontally at about 500 m in clear night skies.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1980-009"
+  },
+  {
+   "date": "1980-05-12",
+   "time": "22:10",
+   "place": "Tarvisio",
+   "provincia": "UD",
+   "gloss": "A yellow circular object sped from northeast to southeast at about 3,000 m under a clear sky.",
+   "reportedBy": "Italian Army personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1980-010"
+  },
+  {
+   "date": "1980-05-21",
+   "time": "23:00",
+   "place": "Torre del Lago",
+   "provincia": "LU",
+   "gloss": "A red circular object raced from west to east at low altitude late in the evening.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1980-011"
+  },
+  {
+   "date": "1980-06-28",
+   "time": "03:20",
+   "place": "Frosinone",
+   "provincia": "",
+   "gloss": "A luminous white sphere moved from south toward southeast at about 400 m in clear pre-dawn skies.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1980-012"
+  },
+  {
+   "date": "1980-07-08",
+   "time": "14:15",
+   "place": "Sassano",
+   "provincia": "SA",
+   "gloss": "A white-and-red cylinder crossed slowly from south to north at very high altitude in clear early-afternoon skies.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1980-013"
+  },
+  {
+   "date": "1980-08-26",
+   "time": "20:00",
+   "place": "Lago di Albano",
+   "provincia": "RM",
+   "gloss": "A white object trailing green streaked from southeast to northwest at about 7,000 m under cloudy skies.",
+   "reportedBy": "flight IH 772 crew",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1980-014"
+  },
+  {
+   "date": "1980-09-01",
+   "time": "21:20",
+   "place": "Collalto Sabino",
+   "provincia": "RI",
+   "gloss": "A white-and-red circular object wandered slowly on a changing course at high altitude in a clear evening sky.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1980-015"
+  },
+  {
+   "date": "1980-09-15",
+   "time": "10:50",
+   "place": "Pomigliano",
+   "provincia": "NA",
+   "gloss": "A dazzling light of unknown shape shot from north to south at about 8,000 m in mid-morning.",
+   "reportedBy": "Alitalia AZ 167 DC-9 crew",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1980-016"
+  },
+  {
+   "date": "1980-11-11",
+   "time": "18:40",
+   "place": "Arcidosso - Cinciano - Castel del Piano",
+   "provincia": "GR",
+   "gloss": "A blue cylinder travelled fast on a horizontal course over several Grosseto-area localities in clear evening skies.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1980-017"
+  },
+  {
+   "date": "1980-11-11",
+   "time": "18:40",
+   "place": "Caprarola",
+   "provincia": "VT",
+   "gloss": "A circular luminous source moved slowly on a horizontal path in clear early-evening skies.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1980-018"
+  },
+  {
+   "date": "1980-11-11",
+   "time": "19:00",
+   "place": "Faleria Monterosi",
+   "provincia": "VT",
+   "gloss": "A green circular object sped from east to west at high altitude under a clear sky.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1980-019"
+  },
+  {
+   "date": "1980-11-11",
+   "time": "19:45",
+   "place": "Grosseto",
+   "provincia": "",
+   "gloss": "An elongated luminous source moved from north toward west in slightly cloudy evening skies, later assessed as probably a meteoric phenomenon.",
+   "reportedBy": "Grosseto airport air traffic controller",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1980-020"
+  },
+  {
+   "date": "1980-11-11",
+   "time": "18:36",
+   "place": "Pisa",
+   "provincia": "",
+   "gloss": "A white sphere with green and blue glints passed from east to west under partly cloudy skies, an event later assessed as probably a meteoric phenomenon.",
+   "reportedBy": "Pisa airport air traffic controller",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1980-021"
+  },
+  {
+   "date": "1980-11-11",
+   "time": "19:00",
+   "place": "Tempio Pausania",
+   "provincia": "SS",
+   "gloss": "An orange light of unknown shape moved slowly at high altitude in clear evening conditions.",
+   "reportedBy": "Italian Army personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1980-022"
+  },
+  {
+   "date": "1980-11-16",
+   "time": "23:00",
+   "place": "Loreto",
+   "provincia": "AN",
+   "gloss": "A light showing white, blue and orange, of unknown shape, was seen late in the evening with no motion parameters recorded.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1980-023"
+  },
+  {
+   "date": "1980-11-16",
+   "time": "22:15",
+   "place": "Monte San Vicino",
+   "provincia": "MC",
+   "gloss": "A green-and-orange circular object drifted slowly from south to north at high altitude in clear skies, later deemed probably a sounding balloon.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1980-024"
+  },
+  {
+   "date": "1980-11-16",
+   "time": "22:00",
+   "place": "Osimo",
+   "provincia": "AN",
+   "gloss": "A star-like object shining blue and orange was watched in a clear late-evening sky, with no motion recorded.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1980-025"
+  },
+  {
+   "date": "1980-11-16",
+   "time": "20:20",
+   "place": "Pisa",
+   "provincia": "",
+   "gloss": "A luminous white sphere was observed in the evening with no speed, heading, altitude or weather recorded.",
+   "reportedBy": "Italian Air Force personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1980-026"
+  },
+  {
+   "date": "1980-11-16",
+   "time": "23:30",
+   "place": "Potenza Picena",
+   "provincia": "MC",
+   "gloss": "An object of unknown shape moved vertically at varying speed between roughly 5,000 and 12,000 m late in the evening.",
+   "reportedBy": "Italian Air Force personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1980-027"
+  },
+  {
+   "date": "1980-11-16",
+   "time": "01:00",
+   "place": "Potenza Picena",
+   "provincia": "MC",
+   "gloss": "An object with no recorded shape, color or motion was tracked at about 9,000 m around 01:00.",
+   "reportedBy": "Italian Air Force personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1980-028"
+  },
+  {
+   "date": "1980-11-17",
+   "time": "16:40",
+   "place": "Grottaglie",
+   "provincia": "TA",
+   "gloss": "A luminous white object of unknown shape moved at varying speed from southwest to northwest at about 1,000 m under clear afternoon skies.",
+   "reportedBy": "Italian Navy personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1980-029"
+  },
+  {
+   "date": "1980-11-17",
+   "time": "18:30",
+   "place": "Isola San Paolo",
+   "provincia": "TA",
+   "gloss": "A luminous white sphere travelled at varying speed from north toward west at about 1,000 m in clear early-evening skies.",
+   "reportedBy": "Italian Navy personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1980-030"
+  },
+  {
+   "date": "1980-12-10",
+   "time": "19:00",
+   "place": "Roccella Jonica",
+   "provincia": "RC",
+   "gloss": "A yellow sphere hung motionless at about 1,500 m in the evening.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1980-031"
+  },
+  {
+   "date": "1980-12-14",
+   "time": "21:00",
+   "place": "Voghera",
+   "provincia": "PV",
+   "gloss": "A luminous source was observed from an airliner in the evening, with no shape, motion or altitude details recorded.",
+   "reportedBy": "airline flight crew",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1980-032"
+  },
+  {
+   "date": "1981-10-16",
+   "time": "19:30",
+   "place": "Oristano",
+   "provincia": "CA",
+   "gloss": "A glowing red light of unstated shape moved slowly from north toward east in the evening, its altitude unrecorded.",
+   "reportedBy": "Oristano Prefecture",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1981-001"
+  },
+  {
+   "date": "1981-11-09",
+   "time": "03:40",
+   "place": "Martina Franca",
+   "provincia": "TA",
+   "gloss": "A white-and-orange cylinder streaked from west to east at about 3,000 m under partly cloudy night skies.",
+   "reportedBy": "law-enforcement personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1981-002"
+  },
+  {
+   "date": "1981-11-11",
+   "time": "18:00",
+   "place": "Fasano e Locorotondo",
+   "provincia": "BR",
+   "gloss": "A yellow spherical object together with a yellow cylindrical object travelled from north toward east at about 2,000 m under partly cloudy skies.",
+   "reportedBy": "Italian Air Force military personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1981-003"
+  },
+  {
+   "date": "1981-12-07",
+   "time": "20:10",
+   "place": "Africo Nuovo",
+   "provincia": "RC",
+   "gloss": "A glowing red object of unknown shape raced from south to east at very high altitude in a clear evening sky.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1981-004"
+  },
+  {
+   "date": "1982-01",
+   "time": "06:10",
+   "place": "Forlì del Sannio",
+   "provincia": "CB",
+   "gloss": "A luminous white circular object crossed from northeast to southeast at high altitude in clear early-morning skies on an unrecorded January day.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1982-001"
+  },
+  {
+   "date": "1982-07-14",
+   "time": "11:57",
+   "place": "Torino",
+   "provincia": "",
+   "gloss": "A very bright circular source streaked from west to east at about 10,000 m near midday.",
+   "reportedBy": "airline flight crew",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1982-002"
+  },
+  {
+   "date": "1983-01-23",
+   "time": "16:25",
+   "place": "Capri",
+   "provincia": "NA",
+   "gloss": "A rectangular shape showing reflected light descended in the late afternoon, with speed and altitude unrecorded.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1983-001"
+  },
+  {
+   "date": "1983-01-31",
+   "time": "18:55",
+   "place": "Francavilla Fontana",
+   "provincia": "BR",
+   "gloss": "A yellow sphere moved slowly from north toward east through rain and cloud in the early evening.",
+   "reportedBy": "Italian Air Force personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1983-002"
+  },
+  {
+   "date": "1983-04-08",
+   "time": "19:00",
+   "place": "Abbadia S. Salvatore",
+   "provincia": "SI",
+   "gloss": "A luminous white sphere was recorded as essentially static at about 10,000 m in a clear evening sky, though a south-to-west drift was also noted.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1983-003"
+  },
+  {
+   "date": "1983-04-19",
+   "time": "14:00",
+   "place": "Roma",
+   "provincia": "",
+   "gloss": "A blue cylinder was seen under cloudy midday skies, with no motion or altitude details recorded.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1983-004"
+  },
+  {
+   "date": "1983-06-05",
+   "time": "06:00",
+   "place": "Varzi",
+   "provincia": "PV",
+   "gloss": "A brown elongated object was observed at dawn, with speed, heading and altitude unrecorded.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1983-005"
+  },
+  {
+   "date": "1983-06-06",
+   "time": "21:00",
+   "place": "Abano Terme",
+   "provincia": "PD",
+   "gloss": "A red elongated object was seen at high altitude in clear evening conditions, with speed and heading unrecorded.",
+   "reportedBy": "Italian Air Force personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1983-006"
+  },
+  {
+   "date": "1983-06-06",
+   "time": "22:05",
+   "place": "Acquafredda",
+   "provincia": "BS",
+   "gloss": "A cylinder showing white lights sped from south to north at about 200 m in a clear night sky.",
+   "reportedBy": "Italian Air Force personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1983-007"
+  },
+  {
+   "date": "1983-06-06",
+   "time": "22:55",
+   "place": "Orio Alserio",
+   "provincia": "BG",
+   "gloss": "A white elongated object moved from southwest to northeast at high altitude in a clear night sky.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1983-008"
+  },
+  {
+   "date": "1983-06-06",
+   "time": "22:55",
+   "place": "S. Martino di Valmozzola",
+   "provincia": "PR",
+   "gloss": "A cylinder with luminous glints passed from east to west at low altitude under clear night skies.",
+   "reportedBy": "law-enforcement personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1983-009"
+  },
+  {
+   "date": "1983-06-06",
+   "time": "03:30",
+   "place": "Vigevano",
+   "provincia": "PV",
+   "gloss": "A white-and-yellow cylinder trailing light climbed fast from north toward northeast at high altitude in the small hours.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1983-010"
+  },
+  {
+   "date": "1983-07-13",
+   "time": "06:30",
+   "place": "Carosello di Pietralunga",
+   "provincia": "PG",
+   "gloss": "A blue-and-white oval cruised at medium speed at about 100 m in clear early-morning skies.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1983-011"
+  },
+  {
+   "date": "1983-10-13",
+   "time": "02:30",
+   "place": "Anzio e Nettuno",
+   "provincia": "RM",
+   "gloss": "A luminous white circular object raced from south toward west at low altitude in the middle of the night over the Anzio-Nettuno coast.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1983-012"
+  },
+  {
+   "date": "1984-01-19",
+   "time": "16:00",
+   "place": "Atripalda",
+   "provincia": "AV",
+   "gloss": "A blue-and-white humanoid figure was reported in rainy weather, observed at about 4 m up and at ground level, with no motion recorded.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1984-001"
+  },
+  {
+   "date": "1984-02-01",
+   "time": "10:45",
+   "place": "Baia Domizia",
+   "provincia": "CE",
+   "gloss": "An oblong orange-brown object moved slowly southward at about 800 m through rain and cloud in mid-morning.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1984-002"
+  },
+  {
+   "date": "1984-02-17",
+   "time": "11:40",
+   "place": "Torino",
+   "provincia": "",
+   "gloss": "A silvery luminous object of unknown shape sped southward at about 1,500 m in a clear late-morning sky.",
+   "reportedBy": "civil flight captain",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1984-003"
+  },
+  {
+   "date": "1984-06-23",
+   "time": "23:15",
+   "place": "Cagliari",
+   "provincia": "",
+   "gloss": "A luminous white object of unknown shape flew at roughly 200 km/h at about 200 m late in the evening.",
+   "reportedBy": "mail flight captain",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1984-004"
+  },
+  {
+   "date": "1984-07-13",
+   "time": "10:20",
+   "place": "Parco del Circeo",
+   "provincia": "LT",
+   "gloss": "A black cylinder travelled at high speed at about 2,500 m in a clear mid-morning sky.",
+   "reportedBy": "Italian Air Force personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1984-005"
+  },
+  {
+   "date": "1984-08-25",
+   "time": "22:20",
+   "place": "Stornarella",
+   "provincia": "FG",
+   "gloss": "A glowing red object described as both circular and rectangular moved slowly at high altitude under clear night skies.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1984-006"
+  },
+  {
+   "date": "1984-09-02",
+   "time": "13:50",
+   "place": "Vicenza",
+   "provincia": "",
+   "gloss": "A circular object hung static at about 10,000 m in clear early-afternoon skies.",
+   "reportedBy": "civil flight crew",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1984-007"
+  },
+  {
+   "date": "1984-09-12",
+   "time": "21:30",
+   "place": "Capri",
+   "provincia": "NA",
+   "gloss": "A luminous source of unknown shape was seen in the evening with no motion or weather details recorded.",
+   "reportedBy": "fire brigade personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1984-008"
+  },
+  {
+   "date": "1984-10-08",
+   "time": "07:30",
+   "place": "Pratola Serra",
+   "provincia": "AV",
+   "gloss": "A brown shape described as a box-like parallelepiped or humanoid was reported in clear morning conditions, with no motion recorded.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1984-009"
+  },
+  {
+   "date": "1984-10-09",
+   "time": "03:30",
+   "place": "Polcanto",
+   "provincia": "FI",
+   "gloss": "An intense red light of unknown shape moved from south toward west in clear pre-dawn skies.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1984-010"
+  },
+  {
+   "date": "1984-11-30",
+   "time": "16:45",
+   "place": "Azzano Decimo",
+   "provincia": "PD",
+   "gloss": "A luminous green object of unknown shape was estimated flying at 600 km/h at about 2,000 m in the late afternoon.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1984-011"
+  },
+  {
+   "date": "1984-12-05",
+   "time": "",
+   "place": "Isola d'Elba",
+   "provincia": "LI",
+   "gloss": "A large fiery-looking object was reported at an unspecified hour, with no motion, altitude or weather details recorded.",
+   "reportedBy": "civil flight captain",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1984-012"
+  },
+  {
+   "date": "1984-12-05",
+   "time": "12:00",
+   "place": "Ladispoli",
+   "provincia": "RM",
+   "gloss": "A luminous white object of unknown shape was seen around noon with no motion parameters recorded.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1984-013"
+  },
+  {
+   "date": "1984-12-05",
+   "time": "12:30",
+   "place": "Ventimiglia",
+   "provincia": "IM",
+   "gloss": "An object of unrecorded shape and color sped from east to west at high altitude around midday under clear skies.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1984-014"
+  },
+  {
+   "date": "1985-03-23",
+   "time": "08:00",
+   "place": "Taranto",
+   "provincia": "",
+   "gloss": "Five cylindrical objects were observed in the morning, with color, motion and altitude unrecorded.",
+   "reportedBy": "Carabinieri personnel",
+   "sourcePdf": "Archivio_OVNI_periodo1972-1990.pdf",
+   "curatorId": "1985-001"
+  },
+  {
+   "date": "1991-01-16",
+   "time": "04:17",
+   "place": "Fratta di Canega",
+   "provincia": "PN",
+   "reportedBy": "Carabinieri personnel",
+   "gloss": "A star-like luminous object shifting between yellow, blue and red hovered nearly motionless in a clear pre-dawn sky.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1991-001"
+  },
+  {
+   "date": "1991-06-23",
+   "time": "22:00",
+   "place": "Amendola",
+   "provincia": "FG",
+   "reportedBy": "Ministry of Defense employee (via 3rd Air Region Command)",
+   "gloss": "A luminous yellow oval hung static at roughly 2,500 m in a clear night sky with excellent visibility and light wind.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1991-002"
+  },
+  {
+   "date": "1991-06-23",
+   "time": "22:30",
+   "place": "Amendola",
+   "provincia": "FG",
+   "reportedBy": "Italian Air Force personnel",
+   "gloss": "Three irregular oval yellow luminous bodies remained stationary at about 5,000 m under a clear sky.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1991-003"
+  },
+  {
+   "date": "1991-07-01",
+   "time": "21:00",
+   "place": "Pofi",
+   "provincia": "FR",
+   "reportedBy": "private citizen",
+   "gloss": "A light source of unrecorded shape descended vertically toward the ground on a clear evening.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1991-004"
+  },
+  {
+   "date": "1992-01-17",
+   "time": "22:40",
+   "place": "Trento",
+   "provincia": "",
+   "reportedBy": "private citizen",
+   "gloss": "A dazzling circular light crossed a clear, lightly windy sky at high speed from west to east at high altitude.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1992-001"
+  },
+  {
+   "date": "1992-04-21",
+   "time": "01:45",
+   "place": "Arcidosso",
+   "provincia": "GR",
+   "reportedBy": "private citizen",
+   "gloss": "An elongated spherical object in white, light blue and orange moved at airliner-like speed from southeast to northwest at about 10,000 m.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1992-002"
+  },
+  {
+   "date": "1992-04-21",
+   "time": "01:55",
+   "place": "Cassano",
+   "provincia": "BA",
+   "reportedBy": "private citizen",
+   "gloss": "A luminous yellow ellipsoid with a trail sped from west to east at 2,000-3,000 m under a slightly cloudy sky.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1992-003"
+  },
+  {
+   "date": "1992-04-21",
+   "time": "01:50",
+   "place": "Fraz. Roselle",
+   "provincia": "GR",
+   "reportedBy": "anonymous report",
+   "gloss": "A fast luminous source of unspecified shape traveled from west to east.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1992-004"
+  },
+  {
+   "date": "1992-04-21",
+   "time": "02:00",
+   "place": "Rieti",
+   "provincia": "",
+   "reportedBy": "Carabinieri personnel",
+   "gloss": "A luminous sphere with a white trail raced from south to north at high altitude in a clear sky.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1992-005"
+  },
+  {
+   "date": "1992-08-03",
+   "time": "22:10",
+   "place": "Cagliari",
+   "provincia": "",
+   "reportedBy": "private citizen",
+   "gloss": "A circular object trailing light shifted from bluish-white to reddish-orange while heading from south to north.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1992-006"
+  },
+  {
+   "date": "1992-08-11",
+   "time": "22:25",
+   "place": "Roma",
+   "provincia": "",
+   "reportedBy": "private citizens",
+   "gloss": "A fast red sphere with a light-blue trail moved on a changing course at roughly 150 m over the city.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1992-007"
+  },
+  {
+   "date": "1992-08-24",
+   "time": "23:45",
+   "place": "Maiano - Fraz. San Tommaso",
+   "provincia": "UD",
+   "reportedBy": "private citizen",
+   "gloss": "A luminous yellow circular object stayed stationary at great height in a clear night sky.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1992-008"
+  },
+  {
+   "date": "1992-12-12",
+   "time": "19:30",
+   "place": "Pomigliano d'Arco",
+   "provincia": "NA",
+   "reportedBy": "private citizen",
+   "gloss": "A slow disc showing red, white and light-blue moved southward at about 100 m; the only radar correlation found was a trace of airline flight ATI 379.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1992-009"
+  },
+  {
+   "date": "1993-03-04",
+   "time": "08:30",
+   "place": "Monselice",
+   "provincia": "PD",
+   "reportedBy": "private citizen",
+   "gloss": "A grey, red and orange central disc with lateral spheres and a cylindrical appendage undulated southeastward at about 80 km/h at very low height under partial cloud.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1993-001"
+  },
+  {
+   "date": "1993-06-08",
+   "time": "15:00",
+   "place": "Semproniano",
+   "provincia": "GR",
+   "reportedBy": "private citizen",
+   "gloss": "A grey rectangular object flew fast and very low from south to north in a clear afternoon sky.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1993-002"
+  },
+  {
+   "date": "1993-07-08",
+   "time": "08:00",
+   "place": "Lirio",
+   "provincia": "PV",
+   "reportedBy": "private citizen",
+   "gloss": "A grey metallic humanoid figure was observed at ground level, on a vertical axis, at around 08:00 and again near 10:00 on a clear morning.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1993-003"
+  },
+  {
+   "date": "1993-07-23",
+   "time": "00:30",
+   "place": "Valeggio sul Mincio",
+   "provincia": "VR",
+   "reportedBy": "private citizen",
+   "gloss": "A yellow oval moved fast along an irregular path at roughly 100 m altitude.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1993-004"
+  },
+  {
+   "date": "1993-07-30",
+   "time": "23:00",
+   "place": "Miglianico",
+   "provincia": "CH",
+   "reportedBy": "private citizens",
+   "gloss": "A spherical light source crossed from south to north at moderate speed around 5,000 m in a clear sky.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1993-005"
+  },
+  {
+   "date": "1993-08-19",
+   "time": "19:00",
+   "place": "Rivisondoli",
+   "provincia": "AQ",
+   "reportedBy": "private citizen",
+   "gloss": "A red circular object moved at moderate speed from north toward the east at low altitude on two consecutive evenings.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1993-006"
+  },
+  {
+   "date": "1993-10-09",
+   "time": "20:50",
+   "place": "Collesalvetti",
+   "provincia": "LI",
+   "reportedBy": "Carabinieri personnel",
+   "gloss": "A pale-blue elliptical beam of light wandered in varying directions at high altitude beneath a cloudy sky.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1993-007"
+  },
+  {
+   "date": "1993-11-14",
+   "time": "19:10",
+   "place": "Galatina",
+   "provincia": "LE",
+   "reportedBy": "Italian Air Force personnel",
+   "gloss": "A white circular light source sped from east to west at medium-low altitude in a clear sky.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1993-008"
+  },
+  {
+   "date": "1994-01-30",
+   "time": "19:00",
+   "place": "Castellerio di Pagnaccio",
+   "provincia": "UD",
+   "reportedBy": "private citizen",
+   "gloss": "A white circular light source moved slowly on a vertical path at very low altitude in a clear sky.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1994-001"
+  },
+  {
+   "date": "1994-02-09",
+   "time": "15:40",
+   "place": "Cisterna di Latina",
+   "provincia": "LT",
+   "reportedBy": "Italian Air Force personnel",
+   "gloss": "A lenticular object in brilliant green and grey moved with variable speed and direction at about 1,000 m.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1994-002"
+  },
+  {
+   "date": "1994-06-18",
+   "time": "22:00",
+   "place": "Presicce",
+   "provincia": "LE",
+   "reportedBy": "private citizen",
+   "gloss": "A white-and-blue oval flew fast toward the northeast at low altitude in a clear night sky.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1994-003"
+  },
+  {
+   "date": "1994-09-02",
+   "time": "21:00",
+   "place": "Bari",
+   "provincia": "",
+   "reportedBy": "private citizens",
+   "gloss": "A white luminous oval sped horizontally toward the southeast at low altitude.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1994-004"
+  },
+  {
+   "date": "1994-09-04",
+   "time": "18:45",
+   "place": "Cecina",
+   "provincia": "LI",
+   "reportedBy": "private citizens",
+   "gloss": "Eight white points of light traveled fast from east to west at extreme altitude in a clear sky.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1994-005"
+  },
+  {
+   "date": "1994-11-20",
+   "time": "05:30",
+   "place": "Castel Tesino",
+   "provincia": "TN",
+   "reportedBy": "private citizen and Army serviceman",
+   "gloss": "A triangular orange object with a luminous trail moved slowly on a vertical path near 1,600 m.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1994-006"
+  },
+  {
+   "date": "1994-11-20",
+   "time": "06:00",
+   "place": "Roma Est",
+   "provincia": "",
+   "reportedBy": "private citizen",
+   "gloss": "A luminous white cylinder crossed at constant speed from north to south at high altitude.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1994-007"
+  },
+  {
+   "date": "1994-11-20",
+   "time": "20:30",
+   "place": "Rovereto - Loc. Colsanto",
+   "provincia": "TN",
+   "reportedBy": "private citizen",
+   "gloss": "A stationary luminous body displaying white, red and green was watched in the evening.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1994-008"
+  },
+  {
+   "date": "1994-11-27",
+   "time": "05:00",
+   "place": "Bari",
+   "provincia": "",
+   "reportedBy": "Carabinieri and State Police personnel",
+   "gloss": "A dazzling pale sphere moved at moderate speed from south to north at high altitude before dawn.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1994-009"
+  },
+  {
+   "date": "1994-12-01",
+   "time": "05:00",
+   "place": "Oria",
+   "provincia": "BR",
+   "reportedBy": "Carabinieri personnel",
+   "gloss": "A luminous white half-sphere drifted slowly toward the south-southeast at about 4,000 m.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1994-010"
+  },
+  {
+   "date": "1994-12-18",
+   "time": "17:45",
+   "place": "Rizziconi",
+   "provincia": "RC",
+   "reportedBy": "private citizen",
+   "gloss": "A luminous yellow sphere moved fast along a changing course under a clear sky.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1994-011"
+  },
+  {
+   "date": "1994-12-24",
+   "time": "07:00",
+   "place": "Tiriolo",
+   "provincia": "CZ",
+   "reportedBy": "Guardia di Finanza personnel",
+   "gloss": "A dark ovoid with a trail hung static on a vertical axis in a clear, lightly hazy morning sky.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1994-012"
+  },
+  {
+   "date": "1995-01-02",
+   "time": "",
+   "place": "Ponza",
+   "provincia": "LT",
+   "reportedBy": "Italian Air Force personnel",
+   "gloss": "A motionless luminous body showing white, yellow and red was watched at roughly 500 m sometime between 05:00 and 06:00 in good weather.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1995-001"
+  },
+  {
+   "date": "1995-01-04",
+   "time": "06:20",
+   "place": "Salorno",
+   "provincia": "BZ",
+   "reportedBy": "private citizens",
+   "gloss": "Seven white-and-blue luminous spheres flew fast from north to south at high altitude.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1995-002"
+  },
+  {
+   "date": "1995-01-06",
+   "time": "04:30",
+   "place": "Capistrello",
+   "provincia": "AQ",
+   "reportedBy": "Carabinieri personnel",
+   "gloss": "A white circular object sped from north to south at about 1,000 m in a clear sky.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1995-003"
+  },
+  {
+   "date": "1995-01-19",
+   "time": "18:00",
+   "place": "Pereto",
+   "provincia": "AQ",
+   "reportedBy": "private citizen",
+   "gloss": "An incandescent body with a flaming trail raced from south to north at high altitude.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1995-004"
+  },
+  {
+   "date": "1995-01-19",
+   "time": "18:00",
+   "place": "Pianella",
+   "provincia": "PE",
+   "reportedBy": "private citizens",
+   "gloss": "A luminous sphere with a trail crossed fast from west to east around 1,000 m.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1995-005"
+  },
+  {
+   "date": "1995-01-23",
+   "time": "20:00",
+   "place": "Trapani",
+   "provincia": "",
+   "reportedBy": "Italian Air Force personnel",
+   "gloss": "Three white luminous spheres appeared at about 2,000 m, two of them circling around the third, which stayed still.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1995-006"
+  },
+  {
+   "date": "1995-02-08",
+   "time": "19:00",
+   "place": "Catania",
+   "provincia": "",
+   "reportedBy": "Italian Air Force personnel",
+   "gloss": "A slow circular light source moved from south to north in a clear evening sky.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1995-007"
+  },
+  {
+   "date": "1995-03-21",
+   "time": "08:15",
+   "place": "Gallipoli",
+   "provincia": "LE",
+   "reportedBy": "private citizens",
+   "gloss": "A brown cylinder at about 50 m started out motionless and then moved off toward the northeast at moderate speed.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1995-008"
+  },
+  {
+   "date": "1995-05-27",
+   "time": "22:00",
+   "place": "Naturno",
+   "provincia": "BZ",
+   "reportedBy": "private citizen",
+   "gloss": "A low-flying object was reported under a cloudy sky with no shape, color, speed or heading recorded.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1995-009"
+  },
+  {
+   "date": "1995-07-10",
+   "time": "07:00",
+   "place": "Monesiglio",
+   "provincia": "CN",
+   "reportedBy": "private citizens",
+   "gloss": "A grey sphere with appendages and a green light was seen about one meter off the ground moving from north toward the south-southeast.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1995-010"
+  },
+  {
+   "date": "1995-07-30",
+   "time": "01:00",
+   "place": "Asiago",
+   "provincia": "VI",
+   "reportedBy": "private citizens",
+   "gloss": "A green sphere with a luminous band advanced slowly from south to north at roughly 150 m, pausing at intervals under a cloudy sky.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1995-011"
+  },
+  {
+   "date": "1995-08-21",
+   "time": "00:30",
+   "place": "Capri",
+   "provincia": "NA",
+   "reportedBy": "private citizens via an Air Force unit",
+   "gloss": "Six to eight grey spheres with red and white lights and a luminous trail sped from north toward the south-southeast at 6,000 m.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1995-012"
+  },
+  {
+   "date": "1995-08-25",
+   "time": "23:30",
+   "place": "Gallipoli",
+   "provincia": "LE",
+   "reportedBy": "private citizens",
+   "gloss": "A luminous white circle emitting blue, yellow and red climbed with a circular motion from low to high altitude.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1995-013"
+  },
+  {
+   "date": "1995-08-29",
+   "time": "21:30",
+   "place": "Reggio Calabria",
+   "provincia": "",
+   "reportedBy": "private citizen",
+   "gloss": "A rhomboid showing white, red and green light descended through a clear night sky.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1995-014"
+  },
+  {
+   "date": "1995-09-12",
+   "time": "20:30",
+   "place": "Pofi",
+   "provincia": "FR",
+   "reportedBy": "private citizens",
+   "gloss": "A white circular object with a downward beam of light rotated at low altitude in cloudy, rainy weather.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1995-015"
+  },
+  {
+   "date": "1995-10-09",
+   "time": "10:30",
+   "place": "Ferrara",
+   "provincia": "",
+   "reportedBy": "private citizen",
+   "gloss": "A light-blue and red circular object descended along a shifting course during a clear morning.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1995-016"
+  },
+  {
+   "date": "1995-10-27",
+   "time": "03:00",
+   "place": "Comacchio",
+   "provincia": "FE",
+   "reportedBy": "Carabinieri personnel",
+   "gloss": "A luminous white ellipse with a red appendage sped toward the northeast at roughly 800 m.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1995-017"
+  },
+  {
+   "date": "1995-11-12",
+   "time": "16:37",
+   "place": "Tarquinia",
+   "provincia": "VT",
+   "reportedBy": "private citizen",
+   "gloss": "A yellow-and-red ovoid moved south at constant speed around 100 m under a cloudy sky.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1995-018"
+  },
+  {
+   "date": "1996-03-10",
+   "time": "21:00",
+   "place": "Genova",
+   "provincia": "",
+   "reportedBy": "private citizen",
+   "gloss": "A sphere of varying bluish-white brightness drifted slowly on a straight westward path at low altitude.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1996-001"
+  },
+  {
+   "date": "1996-03-11",
+   "time": "22:00",
+   "place": "Genova",
+   "provincia": "",
+   "reportedBy": "private citizen",
+   "gloss": "A sphere of varying bluish-white brightness again moved slowly westward in a straight line, this time at high altitude.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1996-002"
+  },
+  {
+   "date": "1996-04-15",
+   "time": "23:00",
+   "place": "Novara",
+   "provincia": "",
+   "reportedBy": "private citizens",
+   "gloss": "Over the night of 15-16 April a slow oval light source showing white, blue and red passed from the west toward the north at roughly 100 m.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1996-003"
+  },
+  {
+   "date": "1996-05-02",
+   "time": "23:30",
+   "place": "Loppiano",
+   "provincia": "FI",
+   "reportedBy": "private citizen",
+   "gloss": "An object of unrecorded shape and color was reported heading northwest.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1996-004"
+  },
+  {
+   "date": "1996-05-02",
+   "time": "23:30",
+   "place": "Rovereto - Monte Lenzima",
+   "provincia": "TN",
+   "reportedBy": "private citizen via an Air Force unit",
+   "gloss": "A flat, luminous white object hung stationary beneath a cloudy sky.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1996-005"
+  },
+  {
+   "date": "1996-05-03",
+   "time": "23:30",
+   "place": "Rovereto - Monte Stivo",
+   "provincia": "TN",
+   "reportedBy": "private citizen",
+   "gloss": "A luminous yellow sphere moved slowly on a changing course beneath a cloudy sky.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1996-006"
+  },
+  {
+   "date": "1996-07-05",
+   "time": "21:00",
+   "place": "Spoleto",
+   "provincia": "PG",
+   "reportedBy": "private citizen",
+   "gloss": "A luminous source of unspecified shape moved with varying speed toward the southeast.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1996-007"
+  },
+  {
+   "date": "1996-07-12",
+   "time": "21:00",
+   "place": "Saronno",
+   "provincia": "VA",
+   "reportedBy": "private citizens",
+   "gloss": "An elongated yellow, orange and green object moved slowly toward the southeast at high altitude under clouds.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1996-008"
+  },
+  {
+   "date": "1996-08",
+   "time": "16:30",
+   "place": "Livigno - Passo Forcola",
+   "provincia": "SO",
+   "reportedBy": "three private citizens via the Carabinieri of Tirano",
+   "gloss": "On an unrecorded August day a dark bell-shaped disc maneuvered on a shifting southward course at about 300 m.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1996-009"
+  },
+  {
+   "date": "1996-08-15",
+   "time": "16:00",
+   "place": "Livigno",
+   "provincia": "SO",
+   "reportedBy": "private citizens",
+   "gloss": "A dark ellipsoid crossed fast at 300-400 m in a mostly clear afternoon sky.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1996-010"
+  },
+  {
+   "date": "1996-08-17",
+   "time": "19:45",
+   "place": "Livigno - Val Federia",
+   "provincia": "SO",
+   "reportedBy": "private citizens",
+   "gloss": "A white humanoid figure moved slowly and erratically toward the west about two meters above the ground.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1996-011"
+  },
+  {
+   "date": "1996-09-25",
+   "time": "17:30",
+   "place": "Fermo",
+   "provincia": "AP",
+   "reportedBy": "private citizen",
+   "gloss": "A black polyhedral object was reported in a clear sky, and the ensuing inquiry recovered a meteorite fragment later given to the CNR.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1996-012"
+  },
+  {
+   "date": "1997-01-06",
+   "time": "18:20",
+   "place": "Fiumicino",
+   "provincia": "RM",
+   "reportedBy": "Italian Air Force personnel",
+   "gloss": "A green luminous trail shot vertically at high speed, with only a firework rocket launched from a Roman beach noted as concurrent.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1997-001"
+  },
+  {
+   "date": "1997-01-07",
+   "time": "17:30",
+   "place": "Arlena di Castro",
+   "provincia": "VT",
+   "reportedBy": "private citizens",
+   "gloss": "A luminous white sphere with a trail sped from north to south at about 500 m.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1997-002"
+  },
+  {
+   "date": "1997-01-11",
+   "time": "22:00",
+   "place": "Roma",
+   "provincia": "",
+   "reportedBy": "private citizen",
+   "gloss": "A light-blue circular object wrapped in a beam of light moved slowly on a vertical path at varying altitude beneath clouds.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1997-003"
+  },
+  {
+   "date": "1997-01-12",
+   "time": "22:20",
+   "place": "Chiampo",
+   "provincia": "VI",
+   "reportedBy": "private citizen",
+   "gloss": "An orange sphere trailing light sped northward at roughly 300 m.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1997-004"
+  },
+  {
+   "date": "1997-01-13",
+   "time": "21:15",
+   "place": "Fabriano (Loc. San Cristofaro Monte Legone)",
+   "provincia": "AN",
+   "reportedBy": "private citizen",
+   "gloss": "A circular light source hung stationary in a clear night sky.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1997-005"
+  },
+  {
+   "date": "1997-01-13",
+   "time": "11:00",
+   "place": "Maenza (Loc. Vaccara)",
+   "provincia": "LT",
+   "reportedBy": "private citizens",
+   "gloss": "A slow sphere of unrecorded color moved toward the northeast at low altitude in a clear sky.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1997-006"
+  },
+  {
+   "date": "1997-01-20",
+   "time": "23:15",
+   "place": "Bacoli (zona Lago Lucrino)",
+   "provincia": "NA",
+   "reportedBy": "private citizen",
+   "gloss": "A green sphere moved fast toward the southwest at about 500 m.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1997-007"
+  },
+  {
+   "date": "1997-02-02",
+   "time": "20:15",
+   "place": "Taranto",
+   "provincia": "",
+   "reportedBy": "private citizen",
+   "gloss": "Three white luminous bodies traveled fast toward the south in a clear sky.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1997-008"
+  },
+  {
+   "date": "1997-02-08",
+   "time": "17:45",
+   "place": "Fiumunata (Localita' Spinsoli)",
+   "provincia": "MC",
+   "reportedBy": "private citizen",
+   "gloss": "A luminous white circular object sped from the north toward the east at roughly 1,000 m.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1997-009"
+  },
+  {
+   "date": "1997-03-04",
+   "time": "20:10",
+   "place": "Sersale",
+   "provincia": "CZ",
+   "reportedBy": "private citizen",
+   "gloss": "A yellow-orange oval hovered in place with an undulating motion in a clear sky.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1997-010"
+  },
+  {
+   "date": "1997-03-11",
+   "time": "07:20",
+   "place": "Cervarezza di Busana",
+   "provincia": "RE",
+   "reportedBy": "private citizen",
+   "gloss": "A cylindrical light source sped toward the southwest at low altitude.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1997-011"
+  },
+  {
+   "date": "1997-04-02",
+   "time": "11:00",
+   "place": "Folgaria (Passo della Borcola)",
+   "provincia": "TN",
+   "reportedBy": "private citizens",
+   "gloss": "A light metallic cylinder descended slowly straight downward around 1,200 m in a clear sky.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1997-012"
+  },
+  {
+   "date": "1997-05-07",
+   "time": "24:00",
+   "place": "Porto Potenza Picena",
+   "provincia": "MC",
+   "reportedBy": "regional Marche representative of the CISU ufology group",
+   "gloss": "Around midnight an object was reported with no shape, color, speed, heading or altitude recorded.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1997-013"
+  },
+  {
+   "date": "1997-06-14",
+   "time": "22:30",
+   "place": "Isola d'Elba",
+   "provincia": "LI",
+   "reportedBy": "private citizen",
+   "gloss": "About twenty golden-yellow lights moved fast from northwest to southeast at roughly 200 m.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1997-014"
+  },
+  {
+   "date": "1997-09-07",
+   "time": "00:30",
+   "place": "Massa Marittima",
+   "provincia": "GR",
+   "reportedBy": "private citizen",
+   "gloss": "A dark triangle showing occasional green and violet glows moved horizontally at varying speed, also coinciding with the documented bolide.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1997-015"
+  },
+  {
+   "date": "1997-09-07",
+   "time": "00:30",
+   "place": "Siena e localita' varie Centro Italia",
+   "provincia": "",
+   "reportedBy": "private citizens",
+   "gloss": "Spherical yellow-orange objects with blue-red tinges crossed fast from the south toward the northeast at great height, coinciding with a documented unusually bright bolide.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1997-016"
+  },
+  {
+   "date": "1997-09-08",
+   "time": "",
+   "place": "Cinigiano",
+   "provincia": "GR",
+   "reportedBy": "private citizens",
+   "gloss": "Five dark rocky fragments about 3 cm across, attributed to a meteoritic body linked to the previous night's sighting, were found on the ground.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1997-017"
+  },
+  {
+   "date": "1997-09-28",
+   "time": "15:00",
+   "place": "Mezzoiuso",
+   "provincia": "PA",
+   "reportedBy": "private citizens",
+   "gloss": "A dark, flat ovoid moved vertically at 200-300 m in a clear afternoon sky.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1997-018"
+  },
+  {
+   "date": "1997-10-09",
+   "time": "21:00",
+   "place": "Tor San Lorenzo, Torvaianica, Anzio",
+   "provincia": "",
+   "reportedBy": "CUN (national UFO organization)",
+   "gloss": "A cylindrical object was reported over the coastal Lazio towns at 21:00 and again at 00:30 across two consecutive nights, with all other fields unrecorded.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1997-019"
+  },
+  {
+   "date": "1997-11-03",
+   "time": "17:10",
+   "place": "Trieste",
+   "provincia": "",
+   "reportedBy": "Carabinieri company of Trieste",
+   "gloss": "A missile-like green-blue object shot horizontally eastward at very high speed and low altitude.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1997-020"
+  },
+  {
+   "date": "1997-11-08",
+   "time": "23:10",
+   "place": "Busto Arsizio",
+   "provincia": "VA",
+   "reportedBy": "private citizen",
+   "gloss": "A white-and-red circular object flew horizontally at aircraft-like speed near 2,500 m.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1997-021"
+  },
+  {
+   "date": "1997-11-16",
+   "time": "17:00",
+   "place": "Palermo",
+   "provincia": "",
+   "reportedBy": "journalist of the Giornale di Sicilia newspaper",
+   "gloss": "A fast object of unrecorded shape climbed vertically at low altitude, and analysis of the submitted material suggested a resemblance to an Italian Navy military aircraft.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1997-022"
+  },
+  {
+   "date": "1998-01-15",
+   "time": "15:30",
+   "place": "Vietri sul Mare",
+   "provincia": "SA",
+   "reportedBy": "private citizen",
+   "gloss": "A black elongated ogive accelerated from low to very high speed on a straight northwest heading near 900 m under scattered clouds.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1998-001"
+  },
+  {
+   "date": "1998-02-11",
+   "time": "00:30",
+   "place": "Gubbio",
+   "provincia": "PG",
+   "reportedBy": "private citizen",
+   "gloss": "An object of unrecorded shape and color moved from east to west at about 50 km/h roughly 150 m up.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1998-002"
+  },
+  {
+   "date": "1998-02-11",
+   "time": "18:30",
+   "place": "Roccastrada",
+   "provincia": "GR",
+   "reportedBy": "private citizen",
+   "gloss": "A flat white circular object with red, green and blue lights and a yellow-and-pale-blue trail moved at airliner-like speed from northwest toward the east at 100-300 m; a military aircraft in the Grosseto control zone was the only correlation found.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1998-003"
+  },
+  {
+   "date": "1998-02-18",
+   "time": "20:15",
+   "place": "Posada",
+   "provincia": "NU",
+   "reportedBy": "private citizens",
+   "gloss": "A sphere of steady green, blue and yellow light descended steadily while heading from west to east at high altitude.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1998-004"
+  },
+  {
+   "date": "1998-02-18",
+   "time": "19:30",
+   "place": "Sassuolo",
+   "provincia": "MO",
+   "reportedBy": "private citizen",
+   "gloss": "A luminous source crossed from east to west at high altitude, and Air Force follow-up identified six similar simultaneous sightings across Italy.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1998-005"
+  },
+  {
+   "date": "1998-03-05",
+   "time": "23:20",
+   "place": "Candelo",
+   "provincia": "BI",
+   "reportedBy": "private citizen",
+   "gloss": "A meteorite-like phenomenon was reported with no other characteristics recorded.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1998-006"
+  },
+  {
+   "date": "1998-04-27",
+   "time": "20:55",
+   "place": "Monteiasi",
+   "provincia": "TA",
+   "reportedBy": "State Police personnel",
+   "gloss": "A luminous trail passed from east to west at low altitude.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1998-007"
+  },
+  {
+   "date": "1998-05-03",
+   "time": "07:30",
+   "place": "San Felice sul Panaro",
+   "provincia": "MO",
+   "reportedBy": "private citizen",
+   "gloss": "A red, black and silver sphere spun on itself while moving westward, its speed swinging from low to extremely high.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1998-008"
+  },
+  {
+   "date": "1998-05-10",
+   "time": "21:00",
+   "place": "Castelfranco di Sopra",
+   "provincia": "AR",
+   "reportedBy": "private citizen",
+   "gloss": "A slow spherical light source moved from the southeast toward the north in a clear sky.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1998-009"
+  },
+  {
+   "date": "1998-08-30",
+   "time": "00:30",
+   "place": "Scarlino di Follonica",
+   "provincia": "GR",
+   "reportedBy": "private citizen",
+   "gloss": "A luminous yellow sphere drifted slowly from southeast to northeast at about 100 m.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1998-010"
+  },
+  {
+   "date": "1998-09-13",
+   "time": "07:20",
+   "place": "Localita' Vaccariccia",
+   "provincia": "GR",
+   "reportedBy": "Carabinieri personnel",
+   "gloss": "A luminous white ellipsoid moved slowly on a vertical path at roughly 200 m.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1998-011"
+  },
+  {
+   "date": "1999-01-04",
+   "time": "18:00",
+   "place": "Piombino",
+   "provincia": "LI",
+   "reportedBy": "private citizens and Carabinieri personnel",
+   "gloss": "A slow sphere, red at the sides with a green-and-white center, moved horizontally and then sank until it vanished at low altitude.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1999-001"
+  },
+  {
+   "date": "1999-02-01",
+   "time": "07:50",
+   "place": "Salo' e Villanuova sul Clisi",
+   "provincia": "BS",
+   "reportedBy": "private citizen",
+   "gloss": "A dazzling oval light source shot from north to south on a horizontal track at extremely high speed and low altitude.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1999-002"
+  },
+  {
+   "date": "1999-02-23",
+   "time": "19:00",
+   "place": "Castelferro (AL) e Aviano (PN)",
+   "provincia": "AL",
+   "reportedBy": "private citizen and Italian Air Force personnel",
+   "gloss": "Two parallel white light sources of unequal brightness hung at very low speed near 1,500 m, with a concurrent Jupiter-Venus conjunction noted by investigators.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1999-003"
+  },
+  {
+   "date": "1999-07-19",
+   "time": "02:45",
+   "place": "Faeto",
+   "provincia": "FG",
+   "reportedBy": "private citizen",
+   "gloss": "A sphere with an intense orange trail traveled at constant speed on a straight line from northwest toward the southwest.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1999-004"
+  },
+  {
+   "date": "1999-10-28",
+   "time": "21:30",
+   "place": "Scarperia",
+   "provincia": "FI",
+   "reportedBy": "private citizen",
+   "gloss": "Seven or eight yellow and red lights arranged in a semicircle moved fast from north to south only 10-15 m above the ground.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1999-005"
+  },
+  {
+   "date": "1999-12-20",
+   "time": "17:05",
+   "place": "Forio di Ischia",
+   "provincia": "NA",
+   "reportedBy": "private citizen",
+   "gloss": "A green-and-red semi-cone flew fast and horizontally toward the northwest at very low altitude in a nearly cloudless sky.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1999-006"
+  },
+  {
+   "date": "1999-12-30",
+   "time": "21:00",
+   "place": "Champoluc",
+   "provincia": "AO",
+   "reportedBy": "Carabinieri of Saint-Vincent/Chatillon",
+   "gloss": "An intense orange sphere moved slowly both horizontally and vertically at extreme altitude before disappearing upward.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "1999-007"
+  },
+  {
+   "date": "2000-01-02",
+   "time": "18:00",
+   "place": "Trissino",
+   "provincia": "VI",
+   "reportedBy": "private citizens",
+   "gloss": "A red-orange sphere moved with changing speed and course toward the southwest at about 2,000 m.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "2000-001"
+  },
+  {
+   "date": "2000-02-03",
+   "time": "13:45",
+   "place": "San Marzanotto",
+   "provincia": "AT",
+   "reportedBy": "private citizens",
+   "gloss": "A silvery oblong object resembling a deflated balloon oscillated southward at varying speed near 1,000 m.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "2000-002"
+  },
+  {
+   "date": "2000-03-22",
+   "time": "22:15",
+   "place": "Lecco - Localita' Caviate",
+   "provincia": "LC",
+   "reportedBy": "private citizen",
+   "gloss": "A blue-and-white meteor-like body with a red trail grew from a point of light and climbed fast from west to east before leveling off at high altitude.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "2000-003"
+  },
+  {
+   "date": "2000-03-22",
+   "time": "22:20",
+   "place": "Mandello del Lario",
+   "provincia": "LC",
+   "reportedBy": "private citizen",
+   "gloss": "A yellow sphere with a trail sped horizontally from south to north in a clear night sky.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "2000-004"
+  },
+  {
+   "date": "2000-05-24",
+   "time": "23:50",
+   "place": "Crotone",
+   "provincia": "",
+   "reportedBy": "State Police and Penitentiary Police personnel",
+   "gloss": "A cylindrical green light source moved fast at low altitude and was seen at 23:50 and again at 00:40.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "2000-005"
+  },
+  {
+   "date": "2000-07-30",
+   "time": "02:30",
+   "place": "Santu Lussurgiu",
+   "provincia": "OR",
+   "reportedBy": "Carabinieri personnel",
+   "gloss": "A meteor-like luminous body sped horizontally toward the northwest at high altitude.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "2000-006"
+  },
+  {
+   "date": "2000-08-18",
+   "time": "19:30",
+   "place": "Nora",
+   "provincia": "PE",
+   "reportedBy": "private citizens",
+   "gloss": "A grey-brown circular object with red and green lights moved slowly and horizontally from north to south at about 100 m.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "2000-007"
+  },
+  {
+   "date": "2000-12-26",
+   "time": "18:35",
+   "place": "Rimini",
+   "provincia": "",
+   "reportedBy": "State Police personnel",
+   "gloss": "Two roundish white luminous objects flew fast from northwest toward the south in a clear sky.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "2000-008"
+  },
+  {
+   "date": "2000-12-28",
+   "time": "17:20",
+   "place": "Montalto Pavese",
+   "provincia": "PV",
+   "reportedBy": "private citizens",
+   "gloss": "An incandescent, irregularly shaped luminous white body with a trail spiraled downward through a clear sky.",
+   "sourcePdf": "Archivio_OVNI_periodo1991-2000.pdf",
+   "curatorId": "2000-009"
+  },
+  {
+   "date": "2001-03-14",
+   "time": "19:00",
+   "place": "Roma",
+   "provincia": "",
+   "gloss": "A luminous white circular object was seen at an estimated altitude of 1-2 km under a clear sky, with neither its speed nor its direction determined.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Avvistamenti_2001.pdf",
+   "curatorId": "2001-001"
+  },
+  {
+   "date": "2001-05-15",
+   "time": "21:30",
+   "place": "Pescia",
+   "provincia": "PT",
+   "gloss": "A red ball of fire crossed a clear sky moving from east toward the south, at an unspecified speed and altitude.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Avvistamenti_2001.pdf",
+   "curatorId": "2001-002"
+  },
+  {
+   "date": "2001-05-20",
+   "time": "21:00",
+   "place": "Gallipoli",
+   "provincia": "LE",
+   "gloss": "A black oval object emitting two beams of white light moved horizontally southward at high speed at about 50 m altitude under partly cloudy skies.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Avvistamenti_2001.pdf",
+   "curatorId": "2001-003"
+  },
+  {
+   "date": "2001-06-16",
+   "time": "",
+   "place": "Fivizzano",
+   "provincia": "MS",
+   "gloss": "In the morning under good weather, a silvery cylindrical object flew slowly and low, alternating horizontal travel with hovering and vertical descents.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Avvistamenti_2001.pdf",
+   "curatorId": "2001-004"
+  },
+  {
+   "date": "2001-06-22",
+   "time": "",
+   "place": "Licciana Nardi",
+   "provincia": "MS",
+   "gloss": "In the morning under a clear sky, a tubular object of silvery steel color hung motionless in the air for about 15 minutes and then flew off horizontally toward Bagnone, at unspecified speed and altitude.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Avvistamenti_2001.pdf",
+   "curatorId": "2001-005"
+  },
+  {
+   "date": "2001-06-22",
+   "time": "06:50",
+   "place": "Località Bradia",
+   "provincia": "SP",
+   "gloss": "A cylindrical object of unspecified color moved horizontally at high altitude toward Santo Stefano Magra under a clear sky, its speed undetermined.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Avvistamenti_2001.pdf",
+   "curatorId": "2001-006"
+  },
+  {
+   "date": "2001-08-03",
+   "time": "23:30",
+   "place": "Monselice",
+   "provincia": "PD",
+   "gloss": "A luminous circular object hovered at about 100 m while a second, parallelepiped-shaped object detached from it and moved vertically between roughly 100 m and 10 m, at unspecified speed.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "Avvistamenti_2001.pdf",
+   "curatorId": "2001-007"
+  },
+  {
+   "date": "2001-08-14",
+   "time": "01:20",
+   "place": "Firenze",
+   "provincia": "",
+   "gloss": "An object formed of two superimposed circular rings, the lower larger than the upper and glowing an intense phosphorescent green, moved obliquely at about 100 m altitude under a clear sky.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "Avvistamenti_2001.pdf",
+   "curatorId": "2001-008"
+  },
+  {
+   "date": "2001-08-24",
+   "time": "20:20",
+   "place": "Carpi",
+   "provincia": "MO",
+   "gloss": "A circular object with a convex upper section, showing a flashing opaque-white light, climbed vertically skyward at high speed from about 150 m under a clear sky.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Avvistamenti_2001.pdf",
+   "curatorId": "2001-009"
+  },
+  {
+   "date": "2001-10-10",
+   "time": "00:30",
+   "place": "Pozzonovo",
+   "provincia": "PD",
+   "gloss": "An intense light of unspecified color moved fast and low with a discontinuous, erratic path under a clear sky.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "Avvistamenti_2001.pdf",
+   "curatorId": "2001-010"
+  },
+  {
+   "date": "2001-10-31",
+   "time": "19:00",
+   "place": "Località Rio Marina",
+   "provincia": "LI",
+   "gloss": "Two red globes flew low and fast on parallel tracks heading south over the Isle of Elba in clear weather.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Avvistamenti_2001.pdf",
+   "curatorId": "2001-011"
+  },
+  {
+   "date": "2001-11-18",
+   "time": "01:20",
+   "place": "Poggio Ballone",
+   "provincia": "GR",
+   "gloss": "A dark object showing an intense car-headlight-like light with a bright white trail and a small flashing red light flew a straight horizontal course from west to east at about 100 knots at 3,000-4,000 ft under a clear sky.",
+   "reportedBy": "military",
+   "sourcePdf": "Avvistamenti_2001.pdf",
+   "curatorId": "2001-012"
+  },
+  {
+   "date": "2002-08-07",
+   "time": "19:30",
+   "place": "Porto Cesario",
+   "provincia": "LE",
+   "reportedBy": "private citizens",
+   "gloss": "A black semispherical object showing no light and making no noise tracked northwest in a straight line at constant speed and very high altitude under clear skies.",
+   "sourcePdf": "Avvistamenti_2002.pdf",
+   "curatorId": "2002-001"
+  },
+  {
+   "date": "2002-09-07",
+   "time": "02:30",
+   "place": "Cesana Brianza",
+   "provincia": "LC",
+   "reportedBy": "private citizen",
+   "gloss": "A round white object moved both horizontally and vertically at an undetermined speed and altitude in partly cloudy nighttime conditions.",
+   "sourcePdf": "Avvistamenti_2002.pdf",
+   "curatorId": "2002-002"
+  },
+  {
+   "date": "2002-09-29",
+   "time": "21:30",
+   "place": "Orbassano",
+   "provincia": "TO",
+   "reportedBy": "private citizen",
+   "gloss": "A white luminous disc roughly three meters across, giving off intense light and a faint hiss, hovered slowly at low altitude while rotating on its axis under cloudy skies, coinciding with the witness's TV signal dropping and an automatic gate opening.",
+   "sourcePdf": "Avvistamenti_2002.pdf",
+   "curatorId": "2002-003"
+  },
+  {
+   "date": "2002-10-18",
+   "time": "06:45",
+   "place": "Crotone",
+   "provincia": "KR",
+   "reportedBy": "private citizen",
+   "gloss": "A luminous cylindrical object trailing flames crossed west to east in a straight line at about 100 meters altitude at very high speed.",
+   "sourcePdf": "Avvistamenti_2002.pdf",
+   "curatorId": "2002-004"
+  },
+  {
+   "date": "2002-10-18",
+   "time": "13:30",
+   "place": "Trecate",
+   "provincia": "NO",
+   "reportedBy": "private citizens",
+   "gloss": "A black circular object projecting an amber beam of light moved slowly under clear skies at an altitude below that of airliners on approach to Malpensa airport.",
+   "sourcePdf": "Avvistamenti_2002.pdf",
+   "curatorId": "2002-005"
+  },
+  {
+   "date": "2002-12-11",
+   "time": "06:50",
+   "place": "Stradella",
+   "provincia": "PV",
+   "reportedBy": "private citizens",
+   "gloss": "An oval object emitting a dull orange glow hung silent and motionless about 2-10 meters above a provincial-road junction in clear early-morning weather.",
+   "sourcePdf": "Avvistamenti_2002.pdf",
+   "curatorId": "2002-006"
+  },
+  {
+   "date": "2003-02-07",
+   "place": "Castellazzo Novarese",
+   "provincia": "NO",
+   "time": "20:30",
+   "gloss": "A large green sphere trailing appendages at both front and rear was watched moving southwest at roughly 2,000 m altitude in clear skies with excellent visibility, its speed impossible to determine.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "Avvistamenti_2003.pdf",
+   "curatorId": "2003-001"
+  },
+  {
+   "date": "2003-03-18",
+   "place": "Golfo di La Spezia",
+   "provincia": "SP",
+   "time": "11:00",
+   "gloss": "A white circular object about one meter across flew rectangular circuits over the gulf at around 2,200 ft for some four to five minutes before disappearing behind the mountains to the west, under a limpid sky with visibility beyond 10 km.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Avvistamenti_2003.pdf",
+   "curatorId": "2003-002"
+  },
+  {
+   "date": "2003-06-17",
+   "place": "Agro Perosa Canavese",
+   "provincia": "TO",
+   "time": "11:00",
+   "gloss": "A geometric formation of three circles joined by a broken straight segment was discovered pressed uniformly into a wheat field, with no object, color, speed, or direction of motion observed.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Avvistamenti_2003.pdf",
+   "curatorId": "2003-003"
+  },
+  {
+   "date": "2003-06-25",
+   "place": "VOR Pomigliano d'Arco, radiale 176, distanza 24 NM",
+   "provincia": "",
+   "time": "20:17",
+   "gloss": "A cylindrical object between 1 and 10 m long, white with an orange-red forward tip, crossed at high speed in level flight on a straight 210-degree track at 11,000 ft in cloudless clear weather.",
+   "reportedBy": "civilian airline pilot",
+   "sourcePdf": "Avvistamenti_2003.pdf",
+   "curatorId": "2003-004"
+  },
+  {
+   "date": "2003-10-10",
+   "place": "Posizione 7 NM, radiale 310° dal VOR Sorrento",
+   "provincia": "NA",
+   "time": "19:50",
+   "gloss": "A dart-shaped object drawing a luminous blue-flame trail sped east on heading 090 at 4,000 ft, its color otherwise unspecified and weather conditions not recorded.",
+   "reportedBy": "military pilots",
+   "sourcePdf": "Avvistamenti_2003.pdf",
+   "curatorId": "2003-005"
+  },
+  {
+   "date": "2004-09-04",
+   "time": "04:00",
+   "place": "Budrio",
+   "provincia": "BO",
+   "reportedBy": "private citizens",
+   "gloss": "A spherical, star-like object, orange at first then white, was seen at extremely high altitude moving in a straight line from north toward north-east at variable speed under excellent weather conditions.",
+   "sourcePdf": "Avvistamenti_2004.pdf",
+   "curatorId": "2004-001"
+  },
+  {
+   "date": "2004-10-13",
+   "time": "21:00",
+   "place": "Vibo Valentia",
+   "provincia": "VV",
+   "reportedBy": "private citizens",
+   "gloss": "An oval object at very high altitude in clear skies shifted color from white through violet, yellow and orange while zig-zagging in all directions toward the west at a discontinuous speed.",
+   "sourcePdf": "Avvistamenti_2004.pdf",
+   "curatorId": "2004-002"
+  },
+  {
+   "date": "2005-02-08",
+   "time": "23:35",
+   "place": "Grazzanise",
+   "provincia": "CE",
+   "reportedBy": "military radar controller",
+   "gloss": "A military radar controller detected an object of unspecified shape and color moving slowly on a variable course at roughly 3,000 feet, and no known flight or radiosonde activity could account for it.",
+   "sourcePdf": "Avvistamenti_2005.pdf",
+   "curatorId": "2005-001"
+  },
+  {
+   "date": "2005-02-08",
+   "time": "23:45",
+   "place": "Grazzanise",
+   "provincia": "CE",
+   "reportedBy": "military radar controller",
+   "gloss": "Ten minutes after the first event, the same military radar station tracked another slow-moving, variable-direction object of unspecified shape and color between 1,000 and 3,000 feet, again unmatched to any known air or balloon activity.",
+   "sourcePdf": "Avvistamenti_2005.pdf",
+   "curatorId": "2005-002"
+  },
+  {
+   "date": "2005-07-25",
+   "time": "17:40",
+   "place": "Tratto di costa tra Pescara ed Ancona",
+   "provincia": "",
+   "reportedBy": "private citizens aboard a commercial airline flight",
+   "gloss": "Passengers on an airliner over the Adriatic coast saw a fast, high-flying missile-like object about 2 meters across, white with a red ogival nose and small fins at the tail, that moved horizontally and then turned to a vertical trajectory.",
+   "sourcePdf": "Avvistamenti_2005.pdf",
+   "curatorId": "2005-003"
+  },
+  {
+   "date": "2005-12-26",
+   "time": "16:00",
+   "place": "Monzuno, località Rabatta di Sotto",
+   "provincia": "BO",
+   "reportedBy": "private citizen",
+   "gloss": "In light mist, a private citizen watched a luminescent green rhomboidal object roughly 10 meters long speed horizontally only 10 to 20 meters above the ground.",
+   "sourcePdf": "Avvistamenti_2005.pdf",
+   "curatorId": "2005-004"
+  },
+  {
+   "date": "2006-05-03",
+   "time": "08:00",
+   "place": "Isola di Procida",
+   "provincia": "NA",
+   "reportedBy": "private citizens",
+   "gloss": "In clear morning weather over the island of Procida, witnesses observed a yellow elliptical object whose speed, direction of movement, and altitude were not determined.",
+   "sourcePdf": "Avvistamenti_2006.pdf",
+   "curatorId": "2006-001"
+  },
+  {
+   "date": "2006-09-03",
+   "time": "18:47",
+   "place": "1,3 km S-SW Aeroporto Civile Punta Raisi",
+   "provincia": "PA",
+   "reportedBy": "civilian pilot",
+   "gloss": "About 1.3 km south-southwest of Palermo's Punta Raisi civil airport, an early-evening object of unspecified shape and color was seen at an estimated altitude between 200 and 500 meters, with no speed or heading determined.",
+   "sourcePdf": "Avvistamenti_2006.pdf",
+   "curatorId": "2006-002"
+  },
+  {
+   "date": "2006-09-03",
+   "time": "21:15",
+   "place": "Tra Montagna Longa e Monte Saraceno",
+   "provincia": "PA",
+   "reportedBy": "private citizens",
+   "gloss": "On the same September night, a luminous object of undetermined shape was seen between Montagna Longa and Monte Saraceno moving in the direction of Carini, with speed and altitude unreported.",
+   "sourcePdf": "Avvistamenti_2006.pdf",
+   "curatorId": "2006-003"
+  },
+  {
+   "date": "2007-07-11",
+   "time": "10:10",
+   "place": "Sud di Bologna",
+   "provincia": "",
+   "reportedBy": "private citizens",
+   "gloss": "A white object of irregular, changing outline hung motionless at roughly 1 km altitude south of Bologna, slowly rotating on its own axis under a clear, windless morning sky.",
+   "sourcePdf": "Avvistamenti_2007.pdf",
+   "curatorId": "2007-001"
+  },
+  {
+   "date": "2007-08",
+   "time": "21:02",
+   "place": "Aeroporto di Punta Raisi (Palermo)",
+   "provincia": "PA",
+   "reportedBy": "private citizens",
+   "gloss": "Two white lights at an estimated 10,000 m altitude crossed the night sky over Punta Raisi airport at about Mach 1, travelling west to east in a mixed straight-line and zig-zag path under clear conditions.",
+   "sourcePdf": "Avvistamenti_2007.pdf",
+   "curatorId": "2007-002"
+  },
+  {
+   "date": "2007-09-06",
+   "time": "19:00",
+   "place": "Nettuno, zona Cretarossa",
+   "provincia": "RM",
+   "reportedBy": "private citizens",
+   "gloss": "White points of light over the Cretarossa area of Nettuno, invisible to the naked eye but captured by a camera shortly after a brief thunderstorm, appeared to be in motion though no direction, speed, or altitude could be determined.",
+   "sourcePdf": "Avvistamenti_2007.pdf",
+   "curatorId": "2007-003"
+  },
+  {
+   "date": "2008-03-02",
+   "time": "17:30",
+   "place": "Terrasini",
+   "provincia": "PA",
+   "reportedBy": "private citizens",
+   "gloss": "At sunset in partly cloudy weather, a white sphere of steady brightness ringed by a pinkish elliptical halo and leaving no trail was seen at roughly 200 m; the Air Force's photo analysis judged it a probable parhelion (sun-dog) optical effect.",
+   "sourcePdf": "Avvistamenti_2008_.pdf",
+   "curatorId": "2008-001"
+  },
+  {
+   "date": "2008-07-12",
+   "time": "08:50",
+   "place": "Firenze",
+   "provincia": "",
+   "reportedBy": "private citizen",
+   "gloss": "A grey, linear-shaped object was observed in a clear morning sky, with speed, heading, and altitude all left unestimated by the witness.",
+   "sourcePdf": "Avvistamenti_2008_.pdf",
+   "curatorId": "2008-002"
+  },
+  {
+   "date": "2008-07-28",
+   "time": "12:45",
+   "place": "Lungomare di Riccione",
+   "provincia": "RN",
+   "reportedBy": "private citizens",
+   "gloss": "For about three minutes at midday under a clear sky, an irregular object of unspecified color that seemed to stretch and shrink was watched hovering and fluttering in place at an unstated altitude.",
+   "sourcePdf": "Avvistamenti_2008_.pdf",
+   "curatorId": "2008-003"
+  },
+  {
+   "date": "2008-08-21",
+   "time": "21:30",
+   "place": "Riccione - Alba",
+   "provincia": "RN",
+   "reportedBy": "private citizens",
+   "gloss": "A fiery yellow-red sphere crossed the evening sky from south to north at an estimated 1500 m in clear to slightly cloudy conditions.",
+   "sourcePdf": "Avvistamenti_2008_.pdf",
+   "curatorId": "2008-004"
+  },
+  {
+   "date": "2008-09-29",
+   "time": "21:30",
+   "place": "Acerra",
+   "provincia": "NA",
+   "reportedBy": "private citizens",
+   "gloss": "On a clear evening a fiery yellow-red sphere, described as low over the horizon, tracked from south to north passing west of Vesuvius.",
+   "sourcePdf": "Avvistamenti_2008_.pdf",
+   "curatorId": "2008-005"
+  },
+  {
+   "date": "2008-10-04",
+   "time": "23:30",
+   "place": "Venezia",
+   "provincia": "",
+   "reportedBy": "private citizens",
+   "gloss": "In the half hour before midnight under a clear sky, five bright orange-red spheres drifted from northeast to southwest at roughly 500-1000 m.",
+   "sourcePdf": "Avvistamenti_2008_.pdf",
+   "curatorId": "2008-006"
+  },
+  {
+   "date": "2008-10-09",
+   "time": "22:20",
+   "place": "Dintorni di Acerra",
+   "provincia": "NA",
+   "reportedBy": "private citizens",
+   "gloss": "Around 22:20 on clear nights between 9 and 12 October, a fiery yellow-red sphere at varying altitude made abrupt darting movements, first dropping toward the ground and then climbing.",
+   "sourcePdf": "Avvistamenti_2008_.pdf",
+   "curatorId": "2008-007"
+  },
+  {
+   "date": "2008-10-15",
+   "time": "11:00",
+   "place": "Dintorni delle Isole Eolie",
+   "provincia": "ME",
+   "reportedBy": "airline pilots (civilian)",
+   "gloss": "Late one clear morning, a fire-colored flash trailing black smoke just above 8000 m was seen receding very rapidly northward for about a minute; the national geophysics institute confirmed no seismic activity in the area.",
+   "sourcePdf": "Avvistamenti_2008_.pdf",
+   "curatorId": "2008-008"
+  },
+  {
+   "date": "2008-11-18",
+   "time": "06:30",
+   "place": "Dintorni di Roma",
+   "provincia": "",
+   "reportedBy": "private citizen",
+   "gloss": "At dawn under clear skies, a white point of light of varying apparent size at an unstated altitude hung motionless at first and then moved off into the distance.",
+   "sourcePdf": "Avvistamenti_2008_.pdf",
+   "curatorId": "2008-009"
+  },
+  {
+   "date": "2009-01-25",
+   "time": "22:00",
+   "place": "Tenna",
+   "provincia": "TN",
+   "gloss": "A luminous red sphere hung motionless in a clear night sky at an estimated 200-300 m altitude.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Avvistamenti_2009.pdf",
+   "curatorId": "2009-001"
+  },
+  {
+   "date": "2009-03-06",
+   "time": "21:30",
+   "place": "Momtali di San Benedetto Val di Sambro",
+   "provincia": "BO",
+   "gloss": "A dark semispherical object bearing orange lights hovered just a few meters above the ground under a clear starry sky, projecting a blinding white beam downward.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Avvistamenti_2009.pdf",
+   "curatorId": "2009-002"
+  },
+  {
+   "date": "2009-03-06",
+   "time": "21:30",
+   "place": "San Benedetto Val di Sambro",
+   "provincia": "BO",
+   "reportedBy": "private citizens",
+   "gloss": "A dark semi-spherical object bearing orange lights hovered just a few metres above the ground and projected a dazzling white light onto the terrain beneath a clear starry sky, its speed and direction unspecified.",
+   "sourcePdf": "Avvistamenti_2009.pdf",
+   "curatorId": "2009-003"
+  },
+  {
+   "date": "2009-06-12",
+   "time": "20:25",
+   "place": "Conversano (BA) e diverse aree della Puglia, Basilicata e Calabria",
+   "provincia": "BA",
+   "reportedBy": "private citizens",
+   "gloss": "A fiery-red elongated rocket-like object descended along a straight line at notable speed in a clear sky, and the Air Force follow-up notes it may correspond to a meteorite fall.",
+   "sourcePdf": "OVNI-2013.pdf",
+   "curatorId": "2009-004"
+  },
+  {
+   "date": "2009-06-12",
+   "time": "20:25",
+   "place": "Conversano e diverse aree della Puglia, Basilicata e Calabria",
+   "provincia": "BA",
+   "gloss": "An elongated, rocket-like object glowing fiery red descended along a straight line at considerable speed under a clear sky over parts of Puglia, Basilicata and Calabria, and the Air Force noted it may have been a falling meteorite.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Avvistamenti_2009.pdf",
+   "curatorId": "2009-005"
+  },
+  {
+   "date": "2009-06-13",
+   "time": "21:45",
+   "place": "Milano - Via Mario Borsa",
+   "provincia": "",
+   "gloss": "A formation of nine to eleven luminescent spheres drifted slowly from west toward the east/south-east under a clear sky at an unreported altitude.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Avvistamenti_2009.pdf",
+   "curatorId": "2009-006"
+  },
+  {
+   "date": "2009-06-21",
+   "time": "21:30",
+   "place": "Varcatura - Giugliano in Campania",
+   "provincia": "NA",
+   "gloss": "Seven luminescent orange objects, each appearing at least three times the size of a star, advanced slowly in a straight line from the sea toward the inland under a clear sky.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Avvistamenti_2009.pdf",
+   "curatorId": "2009-007"
+  },
+  {
+   "date": "2009-07-30",
+   "time": "20:30",
+   "place": "Napoli - Quartiere Capodimonte",
+   "provincia": "",
+   "gloss": "A luminescent, color-shifting sphere moved slowly in the sky east of Vesuvius during a roughly two-hour evening window (20:30-22:30) under a clear sky.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Avvistamenti_2009.pdf",
+   "curatorId": "2009-008"
+  },
+  {
+   "date": "2009-08-09",
+   "time": "18:50",
+   "place": "Grosseto - Periferia Nord-Est",
+   "provincia": "",
+   "gloss": "A dark-grey object of undefined shape stayed stationary at about 200 m while rotating on itself, then disappeared toward the horizon after roughly fifteen minutes of clear-sky observation.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Avvistamenti_2009.pdf",
+   "curatorId": "2009-009"
+  },
+  {
+   "date": "2009-08-25",
+   "time": "",
+   "place": "Roma - Quartiere Casale Bertone",
+   "provincia": "",
+   "gloss": "Over several evenings between 25 and 28 August, a circular headlight-like luminescent object moved horizontally right to left and then back the opposite way, starting slowly before accelerating, under clear skies.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Avvistamenti_2009.pdf",
+   "curatorId": "2009-010"
+  },
+  {
+   "date": "2009-10-18",
+   "time": "21:30",
+   "place": "Bolzano - San Vito/Braies",
+   "provincia": "",
+   "gloss": "A triangular object with a round patch of luminosity crossed from south to north-west at low, constant speed at an estimated 1,500-2,000 m during a quarter-hour clear-sky sighting (21:30-21:45).",
+   "reportedBy": "local ecclesiastical authority and a private citizen",
+   "sourcePdf": "Avvistamenti_2009.pdf",
+   "curatorId": "2009-011"
+  },
+  {
+   "date": "2009-10-18",
+   "time": "21:45",
+   "place": "Grosseto - Periferia Nord-Est",
+   "provincia": "",
+   "gloss": "A red circular object crossed from east to west at moderate, constant speed at about 1,200 m above sea level during a seven-minute clear-sky sighting (21:45-21:52).",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Avvistamenti_2009.pdf",
+   "curatorId": "2009-012"
+  },
+  {
+   "date": "2009-10-20",
+   "time": "19:40",
+   "place": "Vaglio della Basilicata",
+   "provincia": "",
+   "gloss": "Three lights whose color varied between red and yellow remained completely motionless at low altitude for about five minutes in a clear sky (19:40-19:45).",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Avvistamenti_2009.pdf",
+   "curatorId": "2009-013"
+  },
+  {
+   "date": "2009-12-24",
+   "time": "19:30",
+   "place": "Avellino",
+   "provincia": "",
+   "gloss": "A circular, luminescent orange object traveled at constant speed from south-east to south-west at about 300 m altitude during a roughly two-minute clear-sky sighting (19:30-19:32).",
+   "reportedBy": "private citizens",
+   "sourcePdf": "Avvistamenti_2009.pdf",
+   "curatorId": "2009-014"
+  },
+  {
+   "date": "2010-02-18",
+   "time": "23:30",
+   "place": "Pineto",
+   "provincia": "TE",
+   "reportedBy": "private citizens",
+   "gloss": "A single luminous green spherical object was seen descending vertically at high speed under a clear sky, altitude not specified.",
+   "sourcePdf": "OVNI-2010.pdf",
+   "curatorId": "2010-001"
+  },
+  {
+   "date": "2010-03-14",
+   "time": "23:56",
+   "place": "Roma",
+   "provincia": "",
+   "reportedBy": "private citizens",
+   "gloss": "A formation of nine to ten round objects, white with a pink outline, drifted slowly northward on a clear night at an unspecified altitude.",
+   "sourcePdf": "OVNI-2010.pdf",
+   "curatorId": "2010-002"
+  },
+  {
+   "date": "2010-04-13",
+   "time": "",
+   "place": "Napoli",
+   "provincia": "",
+   "reportedBy": "private citizens",
+   "gloss": "A luminescent fire-red spherical object crossed at constant speed from west to north-east under a clear sky, altitude not specified.",
+   "sourcePdf": "OVNI-2010.pdf",
+   "curatorId": "2010-003"
+  },
+  {
+   "date": "2010-05-27",
+   "time": "02:00",
+   "place": "Crispano",
+   "provincia": "NA",
+   "reportedBy": "private citizens",
+   "gloss": "A formation of two circular yellow-red objects moved fast from north-east toward the south at roughly 500-800 m above the ground under a clear starry sky.",
+   "sourcePdf": "OVNI-2010.pdf",
+   "curatorId": "2010-004"
+  },
+  {
+   "date": "2010-05-29",
+   "time": "23:55",
+   "place": "Santa Venerina",
+   "provincia": "CT",
+   "reportedBy": "private citizens",
+   "gloss": "About thirty yellow-red luminous objects in a scattered formation climbed from low to high in a straight line at moderate speed, tracking from east toward south-east under a clear sky.",
+   "sourcePdf": "OVNI-2010.pdf",
+   "curatorId": "2010-005"
+  },
+  {
+   "date": "2010-06-02",
+   "time": "12:15",
+   "place": "Medesano",
+   "provincia": "PR",
+   "reportedBy": "private citizens",
+   "gloss": "A very large colorless disc-shaped object crossed the daytime sky at extremely high speed in a straight line under scattered clouds, altitude not determined.",
+   "sourcePdf": "OVNI-2010.pdf",
+   "curatorId": "2010-006"
+  },
+  {
+   "date": "2010-06-04",
+   "time": "23:10",
+   "place": "Lido di Camaiore",
+   "provincia": "LU",
+   "reportedBy": "private citizens",
+   "gloss": "Luminous orange spherical objects hung motionless for about ten minutes and then vanished, with speed and altitude undetermined under a clear sky.",
+   "sourcePdf": "OVNI-2010.pdf",
+   "curatorId": "2010-007"
+  },
+  {
+   "date": "2010-06-05",
+   "time": "21:20",
+   "place": "Busto Arsizio",
+   "provincia": "VA",
+   "reportedBy": "private citizens",
+   "gloss": "Six white spherical objects climbed vertically at moderate speed in optimal weather, altitude not specified.",
+   "sourcePdf": "OVNI-2010.pdf",
+   "curatorId": "2010-008"
+  },
+  {
+   "date": "2010-06-06",
+   "time": "04:00",
+   "place": "Roma",
+   "provincia": "",
+   "reportedBy": "private citizens",
+   "gloss": "Luminous points of undetermined color tracked horizontally in from the south-east, moving slowly at first and then accelerating and reversing course before dawn under a clear sky.",
+   "sourcePdf": "OVNI-2010.pdf",
+   "curatorId": "2010-009"
+  },
+  {
+   "date": "2010-06-10",
+   "time": "01:00",
+   "place": "Scandicci",
+   "provincia": "FI",
+   "reportedBy": "private citizen",
+   "gloss": "A red sphere showing a steady light rose vertically at high speed under a cloudy sky with moderate wind, altitude not specified.",
+   "sourcePdf": "OVNI-2010.pdf",
+   "curatorId": "2010-010"
+  },
+  {
+   "date": "2010-06-12",
+   "time": "21:45",
+   "place": "Napoli",
+   "provincia": "",
+   "reportedBy": "private citizen",
+   "gloss": "A red steady-light sphere at roughly 300-400 m moved horizontally west to east for about five minutes at moderate speed, then turned north for one minute under a limpid sky.",
+   "sourcePdf": "OVNI-2010.pdf",
+   "curatorId": "2010-011"
+  },
+  {
+   "date": "2010-06-19",
+   "time": "10:20",
+   "place": "Sant'Angelo a Lecore",
+   "provincia": "FI",
+   "reportedBy": "private citizens",
+   "gloss": "In daytime a single fire-red spherical object trailing black smoke shot in a straight line from south toward south-east at extremely high speed under a cloudy sky.",
+   "sourcePdf": "OVNI-2010.pdf",
+   "curatorId": "2010-012"
+  },
+  {
+   "date": "2010-06-22",
+   "time": "20:50",
+   "place": "Carmiano",
+   "provincia": "LE",
+   "reportedBy": "private citizens",
+   "gloss": "A white sphere above roughly 1,000 m tracked from the east toward the north-west under a clear sky, its speed not determined.",
+   "sourcePdf": "OVNI-2010.pdf",
+   "curatorId": "2010-013"
+  },
+  {
+   "date": "2010-06-23",
+   "time": "22:20",
+   "place": "Verona (airspace)",
+   "provincia": "",
+   "reportedBy": "civil pilot",
+   "gloss": "Three or four intermittently flashing lights were observed trailing a civilian aircraft in optimal conditions, at an unspecified altitude.",
+   "sourcePdf": "OVNI-2010.pdf",
+   "curatorId": "2010-014"
+  },
+  {
+   "date": "2010-06-27",
+   "time": "",
+   "place": "Monterrato (AL)",
+   "provincia": "AL",
+   "reportedBy": "private citizens",
+   "gloss": "Three luminous spheres with an intense blinking light were judged faster than an airplane, with direction and altitude undetermined, under a clear sky at an unrecorded hour.",
+   "sourcePdf": "OVNI-2010.pdf",
+   "curatorId": "2010-015"
+  },
+  {
+   "date": "2010-07-05",
+   "time": "21:40",
+   "place": "Lido di Camaiore",
+   "provincia": "LU",
+   "reportedBy": "private citizens",
+   "gloss": "A yellow-red sphere rose slowly from low toward higher altitude, estimated between 100 and 1,500 m, under a limpid sky.",
+   "sourcePdf": "OVNI-2010.pdf",
+   "curatorId": "2010-016"
+  },
+  {
+   "date": "2010-07-13",
+   "time": "23:12",
+   "place": "Castellammare di Stabia",
+   "provincia": "NA",
+   "reportedBy": "private citizens",
+   "gloss": "Two fire-red spherical objects at about 400 m moved slowly along straight paths, one heading north and the other west, in excellent visibility with scattered clouds.",
+   "sourcePdf": "OVNI-2010.pdf",
+   "curatorId": "2010-017"
+  },
+  {
+   "date": "2010-07-29",
+   "time": "22:00",
+   "place": "Leporano",
+   "provincia": "TA",
+   "reportedBy": "private citizens",
+   "gloss": "Seven to nine orange objects flew slowly and horizontally from the sea toward the inland at more than 300 m under a slightly cloudy sky.",
+   "sourcePdf": "OVNI-2010.pdf",
+   "curatorId": "2010-018"
+  },
+  {
+   "date": "2010-07-30",
+   "time": "22:00",
+   "place": "Rotondi (AV) / Paolisi (BN)",
+   "provincia": "AV",
+   "reportedBy": "private citizens",
+   "gloss": "An orange sphere moved slowly from north toward the east under a cloudy sky at an unspecified altitude.",
+   "sourcePdf": "OVNI-2010.pdf",
+   "curatorId": "2010-019"
+  },
+  {
+   "date": "2010-08-21",
+   "time": "02:00",
+   "place": "Agnone Bagni di Augusta",
+   "provincia": "SR",
+   "reportedBy": "private citizens",
+   "gloss": "Four luminescent fire-red spherical objects climbed from low to high at constant speed under a clear sky, altitude not specified.",
+   "sourcePdf": "OVNI-2010.pdf",
+   "curatorId": "2010-020"
+  },
+  {
+   "date": "2010-08-22",
+   "time": "20:45",
+   "place": "Milano (zona Barona)",
+   "provincia": "",
+   "reportedBy": "private citizens",
+   "gloss": "A single orange circular object crossed from west to east at moderate speed at roughly 2,000 m under a clear sky.",
+   "sourcePdf": "OVNI-2010.pdf",
+   "curatorId": "2010-021"
+  },
+  {
+   "date": "2010-08-28",
+   "time": "20:30",
+   "place": "Rivalta di Torino",
+   "provincia": "TO",
+   "reportedBy": "private citizens",
+   "gloss": "A formation of about ten circular objects glowing strongly white moved slowly in from the west at an estimated 1,000-1,500 m under a clear sky.",
+   "sourcePdf": "OVNI-2010.pdf",
+   "curatorId": "2010-022"
+  },
+  {
+   "date": "2010-09-11",
+   "time": "21:00",
+   "place": "Feltre",
+   "provincia": "BL",
+   "reportedBy": "private citizens",
+   "gloss": "A square object bearing a star-like central figure moved horizontally in a straight line from west to east under a limpid sky, with color, speed and altitude undetermined.",
+   "sourcePdf": "OVNI-2010.pdf",
+   "curatorId": "2010-023"
+  },
+  {
+   "date": "2010-09-25",
+   "time": "18:00",
+   "place": "Cecchina",
+   "provincia": "RM",
+   "reportedBy": "private citizens",
+   "gloss": "A single oval object was reported under a clear sky, with color, speed, direction and altitude all left undetermined.",
+   "sourcePdf": "OVNI-2010.pdf",
+   "curatorId": "2010-024"
+  },
+  {
+   "date": "2010-09-25",
+   "time": "24:00",
+   "place": "Frattocchie",
+   "provincia": "RM",
+   "reportedBy": "private citizens",
+   "gloss": "Four oval objects, red at the center and white at the rim, moved from the east toward the south-west between roughly 200 and 700 m, slowly at first and then accelerating, under a clear sky.",
+   "sourcePdf": "OVNI-2010.pdf",
+   "curatorId": "2010-025"
+  },
+  {
+   "date": "2010-09-29",
+   "time": "19:30",
+   "place": "Vetralla",
+   "provincia": "VT",
+   "reportedBy": "private citizen",
+   "gloss": "A silver-grey oval object streaked from west toward the south at extremely high speed at about 1,000 m under a limpid sky.",
+   "sourcePdf": "OVNI-2010.pdf",
+   "curatorId": "2010-026"
+  },
+  {
+   "date": "2010-12-30",
+   "time": "05:55",
+   "place": "Cordenons",
+   "provincia": "PN",
+   "reportedBy": "private citizens",
+   "gloss": "A flat white object was seen hanging motionless toward the south-east at roughly 600 m under a lightly veiled sky.",
+   "sourcePdf": "OVNI-2010.pdf",
+   "curatorId": "2010-027"
+  },
+  {
+   "date": "2011-01-23",
+   "time": "19:00",
+   "place": "Alfedena",
+   "provincia": "AQ",
+   "reportedBy": "private citizens",
+   "gloss": "A single intense-orange sphere crossed a clear sky in a straight line arriving from the east at high, steady speed at an estimated 2,000 m altitude.",
+   "sourcePdf": "OVNI-2011.pdf",
+   "curatorId": "2011-001"
+  },
+  {
+   "date": "2011-03-19",
+   "time": "13:00",
+   "place": "Mezzano",
+   "provincia": "RA",
+   "reportedBy": "private citizens",
+   "gloss": "A light-blue disc-shaped object was seen slowly descending under a clear midday sky, at an unspecified altitude.",
+   "sourcePdf": "OVNI-2011.pdf",
+   "curatorId": "2011-002"
+  },
+  {
+   "date": "2011-04-20",
+   "time": "21:15",
+   "place": "Burrida di Pordenone",
+   "provincia": "PN",
+   "reportedBy": "private citizens",
+   "gloss": "Three circular orange-and-amber objects passed at constant speed from northwest to southeast about 400 m from the witnesses, at roughly 300 m altitude under a clear sky.",
+   "sourcePdf": "OVNI-2011.pdf",
+   "curatorId": "2011-003"
+  },
+  {
+   "date": "2011-04-22",
+   "time": "22:30",
+   "place": "Cusumano di Cento",
+   "provincia": "FE",
+   "reportedBy": "private citizens",
+   "gloss": "One circular object showing red, green and blue moved slowly southward on a straight course in a clear sky, with altitude not available.",
+   "sourcePdf": "OVNI-2011.pdf",
+   "curatorId": "2011-004"
+  },
+  {
+   "date": "2011-04-23",
+   "time": "20:30",
+   "place": "Castel di Sangro",
+   "provincia": "AQ",
+   "reportedBy": "private citizens",
+   "gloss": "A single red sphere estimated above 10,000 m moved at low speed, zig-zagging downward from high to low under a clear sky.",
+   "sourcePdf": "OVNI-2011.pdf",
+   "curatorId": "2011-005"
+  },
+  {
+   "date": "2011-05-12",
+   "time": "22:15",
+   "place": "Casoria",
+   "provincia": "NA",
+   "reportedBy": "Italian Air Force servicemember",
+   "gloss": "Two fluorescent orange-red spherical objects flew from south to north at 100-200 m altitude about 1.5 km away, their speed undetermined, in a clear sky.",
+   "sourcePdf": "OVNI-2011.pdf",
+   "curatorId": "2011-006"
+  },
+  {
+   "date": "2011-05-18",
+   "time": "21:00",
+   "place": "Barletta",
+   "provincia": "BT",
+   "reportedBy": "private citizen",
+   "gloss": "A flat-shaped object glowing yellow-orange and red drifted from south to north in a clear sky, with neither speed nor altitude recorded.",
+   "sourcePdf": "OVNI-2011.pdf",
+   "curatorId": "2011-007"
+  },
+  {
+   "date": "2011-05-21",
+   "time": "21:00",
+   "place": "Pinzano",
+   "provincia": "PD",
+   "reportedBy": "private citizens",
+   "gloss": "One red-orange circular object flew fast on a straight southwest-to-east track at about 500 m altitude in a clear sky.",
+   "sourcePdf": "OVNI-2011.pdf",
+   "curatorId": "2011-008"
+  },
+  {
+   "date": "2011-05-21",
+   "time": "21:25",
+   "place": "Pordenone",
+   "provincia": "PD",
+   "reportedBy": "private citizens",
+   "gloss": "A red sphere raced from northwest to southwest at over 1,000 km/h at about 500 m altitude under a clear sky.",
+   "sourcePdf": "OVNI-2011.pdf",
+   "curatorId": "2011-009"
+  },
+  {
+   "date": "2011-05-29",
+   "time": "01:05",
+   "place": "Milano",
+   "provincia": "",
+   "reportedBy": "private citizen",
+   "gloss": "Ten intense-yellow spherical objects travelled in a straight line from northeast to southwest at moderate, constant speed in a clear night sky, altitude unavailable.",
+   "sourcePdf": "OVNI-2011.pdf",
+   "curatorId": "2011-010"
+  },
+  {
+   "date": "2011-06-15",
+   "time": "04:57",
+   "place": "Cesa",
+   "provincia": "CE",
+   "reportedBy": "private citizen",
+   "gloss": "A yellow-orange sphere hovered motionless about 10 cm off the ground just 2 m from the witness, then shot straight upward at extreme speed into a clear pre-dawn sky.",
+   "sourcePdf": "OVNI-2011.pdf",
+   "curatorId": "2011-011"
+  },
+  {
+   "date": "2011-06-24",
+   "time": "23:00",
+   "place": "Vigarano Maniarda",
+   "provincia": "FE",
+   "reportedBy": "private citizens",
+   "gloss": "A faintly luminous dark-pink elliptical object followed a slow linear course from west/northwest toward east/southeast at between 500 and 1,000 m altitude in a clear sky.",
+   "sourcePdf": "OVNI-2011.pdf",
+   "curatorId": "2011-012"
+  },
+  {
+   "date": "2011-06-26",
+   "time": "22:26",
+   "place": "Pordenone",
+   "provincia": "PN",
+   "reportedBy": "private citizens",
+   "gloss": "A slow spherical object whose glow shifted from orange to deep red moved from northwest to northeast at an estimated 8,000-9,000 m from the observers, altitude unavailable, under a clear sky.",
+   "sourcePdf": "OVNI-2011.pdf",
+   "curatorId": "2011-013"
+  },
+  {
+   "date": "2011-07-12",
+   "time": "21:55",
+   "place": "Firenze",
+   "provincia": "",
+   "reportedBy": "private citizen",
+   "gloss": "A luminous fluorescent-white sphere zig-zagged from the south toward the west at a steady, straight pace at roughly 10,000 m altitude in a clear sky.",
+   "sourcePdf": "OVNI-2011.pdf",
+   "curatorId": "2011-014"
+  },
+  {
+   "date": "2011-08-06",
+   "time": "00:00",
+   "place": "Sista Bassa e Cona",
+   "provincia": "VE",
+   "reportedBy": "private citizens",
+   "gloss": "A red oval object hung suspended in the air to the northeast, about 30 km from the observers at low altitude beneath a cloudy midnight sky.",
+   "sourcePdf": "OVNI-2011.pdf",
+   "curatorId": "2011-015"
+  },
+  {
+   "date": "2011-08-25",
+   "time": "02:00",
+   "place": "Vimodrome",
+   "provincia": "MI",
+   "reportedBy": "private citizens",
+   "gloss": "A yellow sphere passed at moderate speed from northwest to southeast about 500 m from the observer, at roughly 300 m altitude in a clear night sky.",
+   "sourcePdf": "OVNI-2011.pdf",
+   "curatorId": "2011-016"
+  },
+  {
+   "date": "2011-09-09",
+   "time": "22:15",
+   "place": "Cologno Monzese",
+   "provincia": "MI",
+   "reportedBy": "private citizens",
+   "gloss": "An orange sphere followed a straight-line trajectory from the east toward the northwest at moderate speed in a clear sky, altitude unavailable.",
+   "sourcePdf": "OVNI-2011.pdf",
+   "curatorId": "2011-017"
+  },
+  {
+   "date": "2012-01-07",
+   "time": "18:54",
+   "place": "Roma",
+   "provincia": "",
+   "gloss": "A single grey sphere-shaped object crossed a clear sky on a straight track from south-west to north at constant speed, with no altitude determined.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "OVNI-2012.pdf",
+   "curatorId": "2012-001"
+  },
+  {
+   "date": "2012-03-03",
+   "time": "19:50",
+   "place": "Sant'Anna di Chioggia",
+   "provincia": "VE",
+   "gloss": "A red semi-spherical object was watched floating in the air at about 300 m under a clear sky before slowly climbing away vertically.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "OVNI-2012.pdf",
+   "curatorId": "2012-002"
+  },
+  {
+   "date": "2012-04-15",
+   "time": "01:30",
+   "place": "Aprilia",
+   "provincia": "RM",
+   "gloss": "Fourteen orange spherical objects flew a straight line from north-west to south-east at roughly 150 km/h and about 700 m altitude in a partly cloudy night sky.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "OVNI-2012.pdf",
+   "curatorId": "2012-003"
+  },
+  {
+   "date": "2012-04-15",
+   "time": "18:12",
+   "place": "Copertino",
+   "provincia": "LE",
+   "gloss": "A black elongated object first hung motionless and then sped off toward the east in a straight-line movement at high speed under a clear sky.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "OVNI-2012.pdf",
+   "curatorId": "2012-004"
+  },
+  {
+   "date": "2012-04-23",
+   "time": "21:15",
+   "place": "Centobuchi - Monteprandone",
+   "provincia": "AP",
+   "gloss": "A single blue spherical object shot from east to west at extremely high speed in a clear sky, with no altitude available.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "OVNI-2012.pdf",
+   "curatorId": "2012-005"
+  },
+  {
+   "date": "2012-05-09",
+   "time": "11:40",
+   "place": "Bagolino",
+   "provincia": "BS",
+   "gloss": "In late morning a dark black/grey triangular object was observed about 1 km away at roughly 2,000 m, shifting from south-west to north-east with vertical displacements under a clear sky, its speed not determinable.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "OVNI-2012.pdf",
+   "curatorId": "2012-006"
+  },
+  {
+   "date": "2012-08-07",
+   "time": "22:30",
+   "place": "Chiesa in Valmalenco",
+   "provincia": "SO",
+   "gloss": "A yellow-red spherical object tracked in a straight line from north to south some 6-7 km from the observer at about 2,000 m altitude in a clear night sky.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "OVNI-2012.pdf",
+   "curatorId": "2012-007"
+  },
+  {
+   "date": "2012-08-15",
+   "time": "23:30",
+   "place": "Cava dei Selci, Marino",
+   "provincia": "RM",
+   "reportedBy": "private citizens",
+   "gloss": "A black triangular object carrying three red lights and one white light at its centre travelled from north toward west at constant speed in a clear sky, its altitude not determined.",
+   "sourcePdf": "OVNI-2013.pdf",
+   "curatorId": "2012-008"
+  },
+  {
+   "date": "2012-08-23",
+   "time": "21:00",
+   "place": "Montecchio",
+   "provincia": "BS",
+   "gloss": "A yellow/red spherical object rose vertically and then headed east at 200-300 m altitude under a clear sky, its speed not available.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "OVNI-2012.pdf",
+   "curatorId": "2012-009"
+  },
+  {
+   "date": "2012-08-30",
+   "time": "20:15",
+   "place": "Cerveteri",
+   "provincia": "RM",
+   "gloss": "A red circular object moved at high speed on a straight course from west toward north, with altitude not available and the sky clear.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "OVNI-2012.pdf",
+   "curatorId": "2012-010"
+  },
+  {
+   "date": "2012-08-31",
+   "time": "20:25",
+   "place": "Gonars",
+   "provincia": "UD",
+   "gloss": "A circular object shading from yellow into red followed a straight trajectory from south toward north-west in a clear evening sky, its speed not determined.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "OVNI-2012.pdf",
+   "curatorId": "2012-011"
+  },
+  {
+   "date": "2013-01-01",
+   "time": "00:05",
+   "place": "Roma",
+   "provincia": "",
+   "reportedBy": "private citizens",
+   "gloss": "Numerous ellipsoidal objects whose colour varied between red and pink drifted slowly in all directions over the northern, western and eastern sides of the city at assorted heights beneath a starry sky with the moon visible.",
+   "sourcePdf": "OVNI-2013.pdf",
+   "curatorId": "2013-001"
+  },
+  {
+   "date": "2013-05-12",
+   "time": "19:30",
+   "place": "San Giorgio Albanese",
+   "provincia": "CS",
+   "reportedBy": "private citizens",
+   "gloss": "A single dark rhomboid-shaped object was observed descending transversally toward the ground at constant speed at an altitude of about 50 m in good light and atmospheric conditions.",
+   "sourcePdf": "OVNI-2013.pdf",
+   "curatorId": "2013-002"
+  },
+  {
+   "date": "2013-05-25",
+   "time": "23:30",
+   "place": "Genova (quartiere Apparizione; printed locality cell garbled)",
+   "provincia": "GE",
+   "reportedBy": "private citizens",
+   "gloss": "Two roundish objects of a colour tending to orange moved diagonally downward from above under a partly cloudy sky, with their speed and altitude not recorded.",
+   "sourcePdf": "OVNI-2013.pdf",
+   "curatorId": "2013-003"
+  },
+  {
+   "date": "2013-07-01",
+   "time": "21:30",
+   "place": "Chiesa in Valmalenco",
+   "provincia": "SO",
+   "reportedBy": "private citizen",
+   "gloss": "One spherical object of a faint orange colour crossed the clear sky very fast with an undulating motion at roughly 500 m altitude.",
+   "sourcePdf": "OVNI-2013.pdf",
+   "curatorId": "2013-004"
+  },
+  {
+   "date": "2013-08-31",
+   "time": "21:15",
+   "place": "Spino d'Adda",
+   "provincia": "CR",
+   "reportedBy": "private citizens",
+   "gloss": "Eight luminescent orange spherical objects crossed a clear sky from east to west at differing speeds, at an altitude that could not be established.",
+   "sourcePdf": "OVNI-2013.pdf",
+   "curatorId": "2013-005"
+  },
+  {
+   "date": "2013-09-09",
+   "time": "23:50",
+   "place": "Soncino",
+   "provincia": "CR",
+   "reportedBy": "private citizens",
+   "gloss": "A single dark delta-shaped object passed on a straight trajectory at constant speed from the south toward the northwest at an estimated 100-200 m altitude.",
+   "sourcePdf": "OVNI-2013.pdf",
+   "curatorId": "2013-006"
+  },
+  {
+   "date": "2014-03-19",
+   "time": "20:40",
+   "place": "Cicciano",
+   "provincia": "NA",
+   "reportedBy": "private citizen",
+   "gloss": "Numerous orange spherical objects were seen moving at high speed in various directions at an unestimated altitude under good weather; a Carabinieri-reported witness described Chinese lanterns at a compatible time and place.",
+   "sourcePdf": "OVNI-2014.pdf",
+   "curatorId": "2014-001"
+  },
+  {
+   "date": "2014-04-05",
+   "time": "22:55",
+   "place": "Pariana",
+   "provincia": "MS",
+   "reportedBy": "private citizens",
+   "gloss": "A single circular object of intense electric-blue color was observed spinning counterclockwise at high speed only about 5 meters above the ground under a clear sky.",
+   "sourcePdf": "OVNI-2014.pdf",
+   "curatorId": "2014-002"
+  },
+  {
+   "date": "2014-04-14",
+   "time": "22:15",
+   "place": "Ortola",
+   "provincia": "MS",
+   "reportedBy": "private citizen",
+   "gloss": "A single white disc-shaped object with an undulating motion and undefined speed was seen twice in clear skies, at about 150 m altitude on 14 April (22:15) and about 250 m on 16 April (21:50).",
+   "sourcePdf": "OVNI-2014.pdf",
+   "curatorId": "2014-003"
+  },
+  {
+   "date": "2014-04-30",
+   "time": "20:00",
+   "place": "Santa Ninfa",
+   "provincia": "TP",
+   "reportedBy": "private citizens",
+   "gloss": "One spherical object shifting in color from yellowish to violet climbed vertically at low speed to about 800 meters above the ground under a clear sky.",
+   "sourcePdf": "OVNI-2014.pdf",
+   "curatorId": "2014-004"
+  },
+  {
+   "date": "2014-06-14",
+   "time": "18:15",
+   "place": "Forte dei Marmi",
+   "provincia": "LU",
+   "reportedBy": "private citizen",
+   "gloss": "A single white-to-pinkish oval object crossed from east to west at high speed at an estimated 4,000-5,000 meters altitude amid scattered clouds.",
+   "sourcePdf": "OVNI-2014.pdf",
+   "curatorId": "2014-005"
+  },
+  {
+   "date": "2014-07-15",
+   "time": "19:30",
+   "place": "Vigarana Mainarda",
+   "provincia": "FE",
+   "reportedBy": "private citizen",
+   "gloss": "One semi-circular object, dark on its underside and light on top, moved vertically at high speed about 40 meters above the ground in a clear sky.",
+   "sourcePdf": "OVNI-2014.pdf",
+   "curatorId": "2014-006"
+  },
+  {
+   "date": "2014-09-28",
+   "time": "21:30",
+   "place": "Corniolo",
+   "provincia": "PT",
+   "reportedBy": "private citizen",
+   "gloss": "Three spherical objects, orange-red with a darker core, descended from southeast toward northwest at an undefined speed around 500 meters above the ground under a clear sky.",
+   "sourcePdf": "OVNI-2014.pdf",
+   "curatorId": "2014-007"
+  },
+  {
+   "date": "2014-11-01",
+   "time": "16:58",
+   "place": "Vimercate",
+   "provincia": "MB",
+   "reportedBy": "private citizen",
+   "gloss": "A single dark point-like object traveled at high speed from northwest to southeast at roughly 500 meters altitude in a clear sky.",
+   "sourcePdf": "OVNI-2014.pdf",
+   "curatorId": "2014-008"
+  },
+  {
+   "date": "2015-04-15",
+   "time": "19:43",
+   "place": "Meolo",
+   "provincia": "VE",
+   "reportedBy": "private citizen",
+   "gloss": "At dusk under a clear sky, a single black oval object was seen moving in a straight line from north toward west at medium speed, with its altitude undetermined.",
+   "sourcePdf": "OVNI-2015.pdf",
+   "curatorId": "2015-001"
+  },
+  {
+   "date": "2015-07-16",
+   "time": "23:25",
+   "place": "Bacoli",
+   "provincia": "NA",
+   "reportedBy": "private citizen",
+   "gloss": "Late at night in clear conditions, one white circular object crossed the sky in a straight west-to-northeast track at moderate speed at an estimated 400-500 meters above the ground.",
+   "sourcePdf": "OVNI-2015.pdf",
+   "curatorId": "2015-002"
+  },
+  {
+   "date": "2016-02-08",
+   "time": "16:00",
+   "place": "Pieve d'Alpago",
+   "provincia": "BL",
+   "reportedBy": "private citizen",
+   "gloss": "A steady, brilliant white light with no discernible shape moved in a zig-zag at a constant, not especially fast pace some 2,000-2,500 m above the ground under a clear sky.",
+   "sourcePdf": "OVNI-2016.pdf",
+   "curatorId": "2016-001"
+  },
+  {
+   "date": "2016-08-15",
+   "time": "14:34",
+   "place": "Misano Adriatico, località Porto Verde",
+   "provincia": "RN",
+   "reportedBy": "private citizen",
+   "gloss": "Two clusters of objects — one all white, the other spheroidal in white and red-orange — traveled slower than 100 km/h at roughly 8,000 m altitude, moving both straight and with a rotating motion from south toward north-east in a clear, windy sky.",
+   "sourcePdf": "OVNI-2016.pdf",
+   "curatorId": "2016-002"
+  },
+  {
+   "date": "2016-09-23",
+   "time": "21:00",
+   "place": "Spinea",
+   "provincia": "VE",
+   "reportedBy": "private citizen",
+   "gloss": "Numerous circular objects appeared under a clear sky, the first body red-green-white and drifting slowly around 300 m up while a second warm-white light raced at high altitude, with movement in various directions both horizontally and vertically.",
+   "sourcePdf": "OVNI-2016.pdf",
+   "curatorId": "2016-003"
+  },
+  {
+   "date": "2016-12-04",
+   "time": "22:50",
+   "place": "Spinea",
+   "provincia": "VE",
+   "reportedBy": "private citizen",
+   "gloss": "Two objects headed from south to east through a cloudy, hazy night sky, one of unspecified shape and color and the other a dark grey circular body, with speed and altitude not determined.",
+   "sourcePdf": "OVNI-2016.pdf",
+   "curatorId": "2016-004"
+  },
+  {
+   "date": "2018-03-25",
+   "time": "03:25",
+   "place": "Atrani",
+   "provincia": "SA",
+   "reportedBy": "on-duty Carabinieri servicemember",
+   "gloss": "In the pre-dawn hours a blurred spherical object glowing intense red-orange moved at high speed without rotation from northwest toward southeast at over 2,000 m altitude under a clear, moonless, windless starry sky; open sources tied it to the Soyuz MS-08 third-stage re-entry but the Air Force could not confirm the link and catalogued it as unidentified.",
+   "sourcePdf": "OVNI2018.pdf",
+   "curatorId": "2018-001"
+  },
+  {
+   "date": "2018-06-06",
+   "time": "23:00",
+   "place": "Corio e Rocca Canavese",
+   "provincia": "TO",
+   "reportedBy": "private citizens",
+   "gloss": "Late at night under extensive cloud cover witnesses saw a circular pale white/light-blue shape whose speed, direction, and altitude went undetermined; air-defense radar data later showed a military aircraft on a training mission over the Corio area at about that hour.",
+   "sourcePdf": "OVNI2018.pdf",
+   "curatorId": "2018-002"
+  },
+  {
+   "date": "2018-06-30",
+   "time": "23:05",
+   "place": "Montello",
+   "provincia": "BG",
+   "reportedBy": "private citizen",
+   "gloss": "At night under a clear starry sky some 50-60 luminous white/light-blue points arranged in formation were seen heading south, with neither speed nor altitude determined.",
+   "sourcePdf": "OVNI2018.pdf",
+   "curatorId": "2018-003"
+  },
+  {
+   "date": "2018-07-15",
+   "time": "15:30",
+   "place": "Rollo, Comune di Andora Marina",
+   "provincia": "SV",
+   "reportedBy": "private citizen",
+   "gloss": "In mid-afternoon under a clear sky a light-colored object of undetermined shape was observed roughly 150 m from the observation point, with speed and direction of motion not established.",
+   "sourcePdf": "OVNI2018.pdf",
+   "curatorId": "2018-004"
+  },
+  {
+   "date": "2018-12-19",
+   "time": "10:27",
+   "place": "Canale di Sicilia",
+   "provincia": "",
+   "reportedBy": "Portuguese Air Force officer",
+   "gloss": "A single white/light-blue object of undetermined shape was sighted at 10,000 ft over the Sicilian Channel near position 36°13.3'N 017°52.3'E in clear skies, with its direction of motion not established.",
+   "sourcePdf": "OVNI2018.pdf",
+   "curatorId": "2018-005"
+  },
+  {
+   "date": "2019-01-05",
+   "time": "15:55",
+   "place": "Cremosano",
+   "provincia": "CR",
+   "reportedBy": "private citizen",
+   "gloss": "A spherical object, dark on top and lit on its underside, crossed at low altitude from south to north at a brisk sustained speed under a calm, mostly clear sky.",
+   "sourcePdf": "OVNI_2019_202001.pdf",
+   "curatorId": "2019-001"
+  },
+  {
+   "date": "2019-01-25",
+   "time": "16:57",
+   "place": "Maleo",
+   "provincia": "LO",
+   "reportedBy": "private citizen",
+   "gloss": "An elongated object with angular edges and undetermined color traveled from northwest to southeast at 500-1,000 m, moving low and steadily but with a fast horizontal shift to the left, in a clear sky with excellent visibility.",
+   "sourcePdf": "OVNI_2019_202001.pdf",
+   "curatorId": "2019-002"
+  },
+  {
+   "date": "2019-06-04",
+   "time": "11:16",
+   "place": "Passo della Futa",
+   "provincia": "FI",
+   "reportedBy": "private citizen",
+   "gloss": "A gray circular object was seen in sunny, windless weather with scattered clouds; its speed, heading, and altitude were not determined.",
+   "sourcePdf": "OVNI_2019_202001.pdf",
+   "curatorId": "2019-003"
+  },
+  {
+   "date": "2019-06-10",
+   "time": "00:50",
+   "place": "Soveria Mannelli",
+   "provincia": "CZ",
+   "reportedBy": "private citizen",
+   "gloss": "An elongated object, white shading to yellowish, descended slowly along a straight downward path toward the west at low altitude under a clear cloudless night sky.",
+   "sourcePdf": "OVNI_2019_202001.pdf",
+   "curatorId": "2019-004"
+  },
+  {
+   "date": "2019-08-16",
+   "time": "22:30",
+   "place": "Cornate d'Adda",
+   "provincia": "MI",
+   "reportedBy": "private citizen",
+   "gloss": "Two slow-moving spherical objects, orange and intense white, were observed toward the 11 o'clock position at roughly 50 m and 30 m altitude under a clear full-moon sky.",
+   "sourcePdf": "OVNI_2019_202001.pdf",
+   "curatorId": "2019-005"
+  },
+  {
+   "date": "2019-11-25",
+   "time": "13:05",
+   "place": "Castellone",
+   "provincia": "CR",
+   "reportedBy": "private citizen",
+   "gloss": "A colorless cigar-shaped object flew north at about 2,500 m at a constant speed comparable to a propeller aircraft, under scattered clouds with good visibility.",
+   "sourcePdf": "OVNI_2019_202001.pdf",
+   "curatorId": "2019-006"
+  },
+  {
+   "date": "2021-01-14",
+   "time": "07:58",
+   "place": "Bernareggio",
+   "provincia": "MB",
+   "gloss": "An irregular, obliquely oriented black-and-white object was seen at an undetermined high altitude moving from the east toward the south-east under a clear, cloudless sky, speed unspecified.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "OVNI_202112.pdf",
+   "curatorId": "2021-001"
+  },
+  {
+   "date": "2021-04-25",
+   "time": "06:12",
+   "place": "Montescudo-Monte Colombo",
+   "provincia": "RN",
+   "gloss": "A single dark-green circular object was observed just 10-15 meters above the ground heading north in windless, cloud-free conditions with excellent visibility.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "OVNI_202112.pdf",
+   "curatorId": "2021-002"
+  },
+  {
+   "date": "2021-05-06",
+   "time": "04:49",
+   "place": "Caltanissetta",
+   "provincia": "",
+   "gloss": "A spherical object showing an intense, steady white light moved south above airliner altitude in a mostly clear sky with moon and stars visible, also flagged by the Air Force as strongly resembling the Starlink effect.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "OVNI_202112.pdf",
+   "curatorId": "2021-003"
+  },
+  {
+   "date": "2021-05-06",
+   "time": "21:25",
+   "place": "Firenze",
+   "provincia": "",
+   "gloss": "Numerous small, luminous, slightly oval white bodies crossed the sky on a NNW-SSE track below airliner altitude in a clear sky with light haze, a sighting the Air Force noted strongly resembled the Starlink satellite-train effect.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "OVNI_202112.pdf",
+   "curatorId": "2021-004"
+  },
+  {
+   "date": "2021-05-27",
+   "time": "",
+   "place": "Posillipo",
+   "provincia": "NA",
+   "gloss": "Over a period from 27 May to 14 June an object of unspecified shape, appearing partly white and partly faded, was seen nightly between 21:00 and 05:00 in mostly clear skies, with speed, direction, and altitude all undetermined.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "OVNI_202112.pdf",
+   "curatorId": "2021-005"
+  },
+  {
+   "date": "2021-07-17",
+   "time": "13:24",
+   "place": "Casarile",
+   "provincia": "MI",
+   "gloss": "Two objects, one spherical and one disc-shaped with a dome, were spotted in daylight at roughly 10,000 meters in a mostly clear sky with scattered clouds, their color, speed, and direction unrecorded.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "OVNI_202112.pdf",
+   "curatorId": "2021-006"
+  },
+  {
+   "date": "2021-08-07",
+   "time": "23:19",
+   "place": "Firenze",
+   "provincia": "",
+   "gloss": "A luminous circular/disc-shaped object with green and red glints hovered motionless at about 150 meters for a few minutes before speeding away toward the south at high velocity under a mostly clear sky.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "OVNI_202112.pdf",
+   "curatorId": "2021-007"
+  },
+  {
+   "date": "2021-08-07",
+   "time": "21:47",
+   "place": "Sannicandro",
+   "provincia": "BA",
+   "gloss": "Circular blue-azure luminous sources crossed a clear sky at high speed heading from south to north, with their altitude not determined.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "OVNI_202112.pdf",
+   "curatorId": "2021-008"
+  },
+  {
+   "date": "2021-08-30",
+   "time": "20:27",
+   "place": "Paliano",
+   "provincia": "FR",
+   "gloss": "A luminous source of unspecified shape at medium altitude remained static at first and then withdrew rapidly, with direction and weather conditions not recorded.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "OVNI_202112.pdf",
+   "curatorId": "2021-009"
+  },
+  {
+   "date": "2021-09-24",
+   "time": "07:10",
+   "place": "Volterra",
+   "provincia": "PI",
+   "gloss": "A luminous white rectangular object traveled on a horizontal trajectory arriving from the north-west under a clear morning sky, with speed and altitude unrecorded.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "OVNI_202112.pdf",
+   "curatorId": "2021-010"
+  },
+  {
+   "date": "2021-10-07",
+   "time": "21:50",
+   "place": "Porto Valtravaglia",
+   "provincia": "VA",
+   "gloss": "A luminous source of unspecified shape moved slowly in a circular motion toward the west/south-west at roughly 2,000 meters under a partly cloudy sky.",
+   "reportedBy": "private citizens",
+   "sourcePdf": "OVNI_202112.pdf",
+   "curatorId": "2021-011"
+  },
+  {
+   "date": "2022-01-14",
+   "time": "10:48",
+   "place": "Bolognetta",
+   "provincia": "PA",
+   "gloss": "A luminous white oblong object resembling a comet, with fluctuating brightness, was seen at roughly 3000-4000 m altitude moving at variable speed in variable directions under slightly cloudy skies with excellent visibility.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "INTERCALARE-SEGNALAZIONI-2022_-DICEMBRE.pdf",
+   "curatorId": "2022-001"
+  },
+  {
+   "date": "2022-03-28",
+   "time": "22:10",
+   "place": "Perugia",
+   "provincia": "PG",
+   "gloss": "An object of unspecified shape and color crossed a clear sky at very high speed on a straight, steady south-to-north course at about 800 m altitude.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "INTERCALARE-SEGNALAZIONI-2022_-DICEMBRE.pdf",
+   "curatorId": "2022-002"
+  },
+  {
+   "date": "2022-07-11",
+   "time": "20:46",
+   "place": "Marina di Puolo (Massa Lubrense)",
+   "provincia": "NA",
+   "gloss": "Multiple spherical objects, orange and white, moved at high speed in varying directions at altitudes ranging from about 3 km up to very high, under clear skies with scattered clouds.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "INTERCALARE-SEGNALAZIONI-2022_-DICEMBRE.pdf",
+   "curatorId": "2022-003"
+  },
+  {
+   "date": "2022-07-12",
+   "time": "19:30",
+   "place": "Marina di Puolo (Massa Lubrense)",
+   "provincia": "NA",
+   "gloss": "Several spherical objects colored orange, red, and white traveled at variable speed in varying directions between roughly 500 m and 10,000 m altitude in a clear sky with scattered clouds.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "INTERCALARE-SEGNALAZIONI-2022_-DICEMBRE.pdf",
+   "curatorId": "2022-004"
+  },
+  {
+   "date": "2022-07-13",
+   "time": "19:00",
+   "place": "Marina di Puolo (Massa Lubrense)",
+   "provincia": "NA",
+   "gloss": "A group of orange-and-white spherical objects moved horizontally at high speed at about 500 m altitude under a clear sky with scattered clouds.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "INTERCALARE-SEGNALAZIONI-2022_-DICEMBRE.pdf",
+   "curatorId": "2022-005"
+  },
+  {
+   "date": "2022-07-14",
+   "time": "22:00",
+   "place": "Pineta (Massa Lubrense)",
+   "provincia": "NA",
+   "gloss": "Irregular, unidentified figures of unstated color made lateral shifting movements at only about 2 m above the ground under a clear night sky.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "INTERCALARE-SEGNALAZIONI-2022_-DICEMBRE.pdf",
+   "curatorId": "2022-006"
+  },
+  {
+   "date": "2022-07-15",
+   "time": "22:00",
+   "place": "Pineta (Massa Lubrense)",
+   "provincia": "NA",
+   "gloss": "On a second consecutive night, irregular unidentified figures were again observed shifting laterally at roughly 2 m altitude in clear weather.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "INTERCALARE-SEGNALAZIONI-2022_-DICEMBRE.pdf",
+   "curatorId": "2022-007"
+  },
+  {
+   "date": "2022-07-18",
+   "time": "22:00",
+   "place": "Pineta (Massa Lubrense)",
+   "provincia": "NA",
+   "gloss": "Irregular unidentified figures reappeared a third time at the same spot, moving sideways at about 2 m above ground under a clear sky.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "INTERCALARE-SEGNALAZIONI-2022_-DICEMBRE.pdf",
+   "curatorId": "2022-008"
+  },
+  {
+   "date": "2022-08-14",
+   "time": "22:10",
+   "place": "Ostia",
+   "provincia": "RM",
+   "gloss": "A luminous white circular object drifted slowly from north toward the east at very high altitude, at times with a rotating motion, in a clear sky.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "INTERCALARE-SEGNALAZIONI-2022_-DICEMBRE.pdf",
+   "curatorId": "2022-009"
+  },
+  {
+   "date": "2022-08-19",
+   "time": "21:50",
+   "place": "Chivasso",
+   "provincia": "TO",
+   "gloss": "A dark triangular object with light-colored circles at its vertices flew a straight east-to-west path at constant speed, lower than an airliner, under clear skies.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "INTERCALARE-SEGNALAZIONI-2022_-DICEMBRE.pdf",
+   "curatorId": "2022-010"
+  },
+  {
+   "date": "2022-09-05",
+   "time": "14:02",
+   "place": "Boscoreale",
+   "provincia": "NA",
+   "gloss": "Three dark-gray circular bodies moved slowly from east to west at about 10,000 m altitude in a clear daytime sky.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "INTERCALARE-SEGNALAZIONI-2022_-DICEMBRE.pdf",
+   "curatorId": "2022-011"
+  },
+  {
+   "date": "2022-09-26",
+   "time": "10:10",
+   "place": "Lonate Pozzolo",
+   "provincia": "VA",
+   "gloss": "A luminous gray elliptical object sped horizontally from north toward the west at very low altitude under a clear morning sky.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "INTERCALARE-SEGNALAZIONI-2022_-DICEMBRE.pdf",
+   "curatorId": "2022-012"
+  },
+  {
+   "date": "2022-11-14",
+   "time": "18:40",
+   "place": "Fonte Laurentina",
+   "provincia": "RM",
+   "gloss": "A dark disc-shaped object with luminous points hovered motionless to the south-east at about 200 m altitude in mostly clear weather.",
+   "reportedBy": "Air Force military personnel",
+   "sourcePdf": "INTERCALARE-SEGNALAZIONI-2022_-DICEMBRE.pdf",
+   "curatorId": "2022-013"
+  },
+  {
+   "date": "2022-12-02",
+   "time": "06:48",
+   "place": "Venturina Terme",
+   "provincia": "LI",
+   "gloss": "A stationary luminous white-yellow circle of light was observed at an unstated altitude through thin layers of low cloud in the early morning.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "INTERCALARE-SEGNALAZIONI-2022_-DICEMBRE.pdf",
+   "curatorId": "2022-014"
+  },
+  {
+   "date": "2023-02-02",
+   "time": "12:28",
+   "place": "Pesaro",
+   "provincia": "PU",
+   "gloss": "A bright-white balloon-like body with reflective parts drifted slowly west to east above 12,000 m under clear skies while rotating; the AM noted a radiosonde launched from San Pietro Capofiume around 12:00 but still logged the event as unidentified.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "AVVISTAMENTI_OVNI_LAST-2023-1.pdf",
+   "curatorId": "2023-001"
+  },
+  {
+   "date": "2023-05-14",
+   "time": "21:58",
+   "place": "Torricella in Sabina",
+   "provincia": "RI",
+   "gloss": "A luminous white cylinder resembling a fluorescent tube crossed horizontally from west to east at very high altitude, at unspecified speed, under scattered clouds with good visibility.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "AVVISTAMENTI_OVNI_LAST-2023-1.pdf",
+   "curatorId": "2023-002"
+  },
+  {
+   "date": "2023-12-31",
+   "time": "20:15",
+   "place": "Grosseto",
+   "provincia": "GR",
+   "gloss": "An orange-and-red oval object moved fast from south to north at roughly 3,000 ft beneath a mostly overcast sky.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "AVVISTAMENTI_OVNI_LAST-2023-1.pdf",
+   "curatorId": "2023-003"
+  },
+  {
+   "date": "2024-08-10",
+   "time": "21:30",
+   "place": "Cassine",
+   "provincia": "AL",
+   "gloss": "A triangular object with red lights on its underside moved slowly and horizontally in an unstated direction at an unreported altitude under a clear sky.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "OVNI_AVVISTAMENTI_022024.pdf",
+   "curatorId": "2024-001"
+  },
+  {
+   "date": "2024-08-10",
+   "time": "20:55",
+   "place": "Peccetto Torinese",
+   "provincia": "TO",
+   "gloss": "A dark-gray cylindrical object showing a yellow light and luminous trails was seen climbing from east toward south at roughly 400-500 km/h at an estimated 800-1000 m under a partly cloudy sky.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "OVNI_AVVISTAMENTI_022024.pdf",
+   "curatorId": "2024-002"
+  },
+  {
+   "date": "2024-09-14",
+   "time": "00:40",
+   "place": "Roma",
+   "provincia": "",
+   "gloss": "An irregularly shaped, transparent and faintly luminous object crossed a clear sky horizontally from northeast to northwest at high altitude, with no speed estimate given.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "OVNI_AVVISTAMENTI_022024.pdf",
+   "curatorId": "2024-003"
+  },
+  {
+   "date": "2024-11-26",
+   "time": "22:05",
+   "place": "Pomezia",
+   "provincia": "RM",
+   "gloss": "Numerous bright-orange objects trailing a luminous wake flew from south toward northwest at about 500 km/h and roughly 1000 m altitude under a partly cloudy sky.",
+   "reportedBy": "Italian Air Force personnel",
+   "sourcePdf": "OVNI_AVVISTAMENTI_022024.pdf",
+   "curatorId": "2024-004"
+  },
+  {
+   "date": "2025-02-15",
+   "time": "19:07",
+   "place": "Mazzarino",
+   "provincia": "CL",
+   "gloss": "A series of equidistant, aligned bright white luminous points was seen moving slowly on a horizontal track at roughly 3000-4000 m under partly cloudy skies.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "AVVISTAMENTI-2025.pdf",
+   "curatorId": "2025-001"
+  },
+  {
+   "date": "2025-09-28",
+   "time": "19:00",
+   "place": "Borgo Piave",
+   "provincia": "LT",
+   "gloss": "A dark, spindle-shaped object of undetermined speed was observed following a steady trajectory at about 70 m altitude in clear-sky conditions.",
+   "reportedBy": "Air Force personnel",
+   "sourcePdf": "AVVISTAMENTI-2025.pdf",
+   "curatorId": "2025-002"
+  },
+  {
+   "date": "2025-10-15",
+   "time": "19:15",
+   "place": "Pino Torinese",
+   "provincia": "TO",
+   "gloss": "A triangular object laid out on a horizontal plane, with no color or speed determined, was seen shifting in multiple directions at an indefinable altitude in clear air with maximum visibility.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "AVVISTAMENTI-2025.pdf",
+   "curatorId": "2025-003"
+  },
+  {
+   "date": "2025-11-12",
+   "time": "20:12",
+   "place": "Isola di Lampedusa",
+   "provincia": "",
+   "gloss": "A yellow light of indistinguishable shape was observed at about 300 m altitude tracking west to north-west under a clear sky with excellent visibility; this case was cataloged as unidentified.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "AVVISTAMENTI-2025.pdf",
+   "curatorId": "2025-004"
+  },
+  {
+   "date": "2026-04-03",
+   "time": "21:20",
+   "place": "Pisa",
+   "provincia": "PI",
+   "gloss": "At night a witness saw a circular object that appeared only as a white light, moving from west toward north with no speed or altitude estimated, under a clear sky.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "OVNI_AVVISTAMENTI_202606.pdf",
+   "curatorId": "2026-001"
+  },
+  {
+   "date": "2026-05-01",
+   "time": "22:02",
+   "place": "Seravalle Pistoiese",
+   "provincia": "PT",
+   "gloss": "An ice-white luminous point with a circular halo, trailed by several other luminous points, was seen heading southeast in a clear night sky with no speed or altitude given.",
+   "reportedBy": "private citizen",
+   "sourcePdf": "OVNI_AVVISTAMENTI_202606.pdf",
+   "curatorId": "2026-002"
+  }
+ ]
+}

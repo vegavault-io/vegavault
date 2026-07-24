@@ -1,0 +1,3 @@
+source-record-id,lat,lng,geo-precision,uap-domain,note
+# Manual coordinate overrides — win over geocache and gazetteer. precision 'none' suppresses the marker.
+State_Department_UAP_Cable_003_Tbilisi_Georgia_October_30_2001,42.0,43.5,country,,country of Georgia (Caucasus) not the US state — title says Tbilisi; summary is the Oct 2001 Kodori Gorge / Georgian Foreign Ministry incident; the zexiro geocache resolves bare "Georgia" to the US state centroid. Hand country-grade centroid (PIP-verified inside GE) per the gazetteer-supplement hand-centroid pattern (D-029); see dataSets/uap/geo/georgia-audit.md

@@ -1,0 +1,84 @@
+created: 20260607200000000
+modified: 20260607200000000
+tags: $:/tags/RawMarkup
+title: $:/custom/scroll-indicators
+type: text/vnd.tiddlywiki
+
+<script>
+(function() {
+    'use strict';
+
+    // Hovering scroll affordance for the story river.  The native scrollbar
+    // is hidden in CSS (it left an 8px gutter between the card and the iframe
+    // edge); these two chevron chips fade in at the top / bottom of the river
+    // viewport whenever there is more content to scroll to in that direction.
+    var CHEVRON_UP   = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>';
+    var CHEVRON_DOWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
+    var EPS = 3; // px tolerance so we don't flicker at the extremes
+
+    var topEl = null, botEl = null, river = null, rafPending = false;
+
+    function makeChip(cls, html) {
+        var el = document.createElement('div');
+        el.className = 'tc-scroll-indicator ' + cls;
+        el.innerHTML = html;
+        document.body.appendChild(el);
+        return el;
+    }
+
+    function update() {
+        rafPending = false;
+        if (!river || !river.isConnected) return;
+        var rect = river.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) {
+            topEl.classList.remove('is-visible');
+            botEl.classList.remove('is-visible');
+            return;
+        }
+        var centerX = rect.left + rect.width / 2;
+        var canUp   = river.scrollTop > EPS;
+        var canDown = river.scrollTop + river.clientHeight < river.scrollHeight - EPS;
+
+        topEl.style.left = centerX + 'px';
+        topEl.style.top  = (rect.top + 6) + 'px';
+        botEl.style.left = centerX + 'px';
+        botEl.style.top  = (rect.bottom - 24) + 'px';
+
+        topEl.classList.toggle('is-visible', canUp);
+        botEl.classList.toggle('is-visible', canDown);
+    }
+
+    function schedule() {
+        if (rafPending) return;
+        rafPending = true;
+        requestAnimationFrame(update);
+    }
+
+    function setup() {
+        river = document.querySelector('.tc-story-river');
+        if (!river) { setTimeout(setup, 500); return; }
+
+        topEl = makeChip('tc-scroll-indicator-top', CHEVRON_UP);
+        botEl = makeChip('tc-scroll-indicator-bottom', CHEVRON_DOWN);
+
+        river.addEventListener('scroll', schedule, { passive: true });
+        window.addEventListener('resize', schedule);
+
+        // Card heights change asynchronously (dashboards, finder dropdowns,
+        // story add/remove). ResizeObserver catches box changes; Mutation
+        // catches story add/remove; the interval is a cheap safety net for
+        // descendant iframes that resize without firing either.
+        try { new ResizeObserver(schedule).observe(river); } catch (e) {}
+        try { new MutationObserver(schedule).observe(river, { childList: true, subtree: true }); } catch (e) {}
+        setInterval(update, 700);
+
+        schedule();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function() { setTimeout(setup, 300); });
+    } else {
+        setTimeout(setup, 300);
+    }
+})();
+</script>

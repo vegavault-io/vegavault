@@ -1,0 +1,61 @@
+created: 20260119120000000
+modified: 20260119120000000
+tags: $:/tags/RawMarkup
+title: $:/custom/app-menu-handler
+type: text/vnd.tiddlywiki
+
+<script>
+(function() {
+    'use strict';
+
+    console.log('[App Menu Handler] Script loaded');
+
+    let waitingLogged = false;
+
+    // (The PWA install / Play Store / App Store handlers moved to the PARENT
+    //  frame's Get the App modal — beforeinstallprompt only fires on the
+    //  top-level window, never inside this iframe, so the old capture here
+    //  could never work. See index.html #getapp-modal.)
+
+    function initHandlers() {
+        // Wait for TiddlyWiki to be ready
+        if (typeof $tw === 'undefined' || !$tw.rootWidget) {
+            if (!waitingLogged) {
+                console.log('[App Menu Handler] Waiting for TiddlyWiki...');
+                waitingLogged = true;
+            }
+            setTimeout(initHandlers, 250);
+            return;
+        }
+
+        // Handle fullscreen message - send to parent frame
+        $tw.rootWidget.addEventListener('tm-fullscreen', function(event) {
+            console.log('[App Menu Handler] Fullscreen requested');
+            // Send message to parent frame to trigger Cesium fullscreen
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: 'toggle-fullscreen' }, '*');
+            } else {
+                // Not in iframe - try direct fullscreen
+                if (document.documentElement.requestFullscreen) {
+                    document.documentElement.requestFullscreen();
+                } else if (document.documentElement.webkitRequestFullscreen) {
+                    document.documentElement.webkitRequestFullscreen();
+                }
+            }
+        });
+
+        // Listen for fullscreen state changes from parent
+        window.addEventListener('message', function(event) {
+            if (event.data && event.data.type === 'fullscreen-state') {
+                console.log('[App Menu Handler] Fullscreen state:', event.data.isFullscreen);
+                $tw.wiki.setText('$:/state/fullscreen', 'text', null, event.data.isFullscreen ? 'yes' : 'no');
+            }
+        });
+
+        console.log('[App Menu Handler] Message handlers registered');
+    }
+
+    // Start initialization
+    initHandlers();
+})();
+</script>

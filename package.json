@@ -1,0 +1,14 @@
+{
+  "name": "vegavault",
+  "private": true,
+  "type": "module",
+  "description": "VegaVault tooling: build scripts, deploy, and the headless verification harness. The publish dir is git/ (see docs/ARCHITECTURE.md).",
+  "scripts": {
+    "serve": "node scripts/serve-git.mjs",
+    "verify:globe": "node scripts/verify-globe.mjs",
+    "verify:soak": "node scripts/verify-globe.mjs --soak"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.49.0"
+  }
+}

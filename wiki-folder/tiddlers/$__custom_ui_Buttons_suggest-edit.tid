@@ -1,0 +1,33 @@
+caption: Edit
+created: 20260615000000000
+description: Suggest a correction or addition for this card
+list-before: $:/core/ui/Buttons/close
+modified: 20260615000000000
+tags: $:/tags/ViewToolbar
+title: $:/custom/ui/Buttons/suggest-edit
+type: text/vnd.tiddlywiki
+
+\whitespace trim
+
+<!--
+Per-card "Edit" control: opens the Oracle chat in correction/addition mode,
+pre-loaded with THIS card's title + gislink so the assistant knows exactly
+which card the user is editing. Shown ONLY on the active (expanded) card —
+folded cards collapse to their title bar, where Edit would be noise. The
+parent shell (index.html) receives tm-open-edit-chat via the parent-action
+bridge and routes it to the chat with an account prompt.
+
+The button is always rendered; the stylesheet hides it (visibility:hidden,
+NOT display:none) on FOLDED cards so it keeps its box. Together with the
+Save/Share controls (same treatment) the title-bar control cluster keeps a
+constant width whether the card is folded or expanded, so the title stays
+centered identically on every card. The folded-state filter is intentionally
+NOT used here — removing the button from the DOM would shrink the cluster and
+shift the centered title on fold/unfold.
+-->
+<$list filter="[<currentTiddler>!title[$:/custom/SearchResults]]" variable="ignore">
+<$button class="tc-btn-invisible tc-suggest-edit-button" tooltip="Edit">
+<$action-sendmessage $message="tm-open-edit-chat" cardTitle=<<currentTiddler>> cardGislink={{!!gislink}}/>
+<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/><path d="M13 21h8"/></svg>
+</$button>
+</$list>

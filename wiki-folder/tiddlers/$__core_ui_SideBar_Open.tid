@@ -1,0 +1,13 @@
+caption: Active
+created: 20260103220000000
+list-before:
+modified: 20260103220000000
+tags: $:/tags/SideBar
+title: $:/core/ui/SideBar/Open
+type: text/vnd.tiddlywiki
+
+\whitespace trim
+<$list filter="[list[$:/StoryList]!title[Catalogue]]" template="$:/core/ui/ListItemTemplate" history="$:/HistoryList" storyview="pop"/>
+<$tiddler tiddler="">
+<$transclude mode="inline"/>
+</$tiddler>

@@ -1,0 +1,55 @@
+title: $:/custom/sidebar-tab-toggle
+tags: $:/tags/RawMarkup
+type: text/vnd.tiddlywiki
+
+<script>
+(function() {
+    'use strict';
+    console.log('Sidebar tab toggle: Loading...');
+
+    function init() {
+        if (!window.$tw || !$tw.wiki) {
+            setTimeout(init, 100);
+            return;
+        }
+
+        console.log('Sidebar tab toggle: Initialized');
+
+        // Listen for clicks on the sidebar tab buttons
+        document.addEventListener('click', function(e) {
+            // Find if we clicked on a sidebar tab button
+            var tabButton = e.target.closest('.tc-sidebar-lists .tc-tab-buttons button');
+            if (!tabButton) return;
+
+            // Check if this is the "Active" (Open) tab - it contains "Active" text or is for Open
+            var buttonText = tabButton.textContent.trim();
+            var isOpenTab = buttonText === 'Active' || buttonText.includes('Active');
+
+            if (!isOpenTab) return;
+
+            // Check if this tab is already selected (has tc-tab-selected class)
+            if (tabButton.classList.contains('tc-tab-selected')) {
+                console.log('Sidebar tab toggle: Open tab clicked while active, closing sidebar');
+
+                // In iframe mode, notify parent to close sidebar
+                if (window !== window.parent) {
+                    window.parent.postMessage({ type: 'sidebar-state', open: false }, '*');
+                    document.body.classList.remove('sidebar-open');
+                } else {
+                    // In standalone mode, hide the sidebar
+                    $tw.wiki.setText('$:/state/sidebar', 'text', null, 'no');
+                }
+
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        }, true);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+})();
+</script>

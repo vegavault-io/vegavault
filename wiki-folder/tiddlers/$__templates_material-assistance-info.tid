@@ -1,0 +1,12 @@
+title: $:/templates/material-assistance-info
+tags:
+type: text/vnd.tiddlywiki
+
+<div class="material-assistance-card-info">
+<$list filter="[all[current]has[program-type]]">
+<div class="program-type-badge">{{!!program-type}}</div>
+</$list>
+<$list filter="[all[current]has[dcs-region]]">
+<div class="dcs-region-info">DCS Region: {{!!dcs-region}}</div>
+</$list>
+</div>

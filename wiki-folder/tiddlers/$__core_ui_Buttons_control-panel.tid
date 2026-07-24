@@ -1,0 +1,23 @@
+caption: {{$:/core/images/options-button}} {{$:/language/Buttons/ControlPanel/Caption}}
+created: 20250928021713805
+description: {{$:/language/Buttons/ControlPanel/Hint}}
+modified: 20251011140938486
+tags: $:/tags/PageControls
+title: $:/core/ui/Buttons/control-panel
+
+\whitespace trim
+\procedure control-panel-button(class)
+\whitespace trim
+<$button to="$:/ControlPanel" tooltip={{$:/language/Buttons/ControlPanel/Hint}} aria-label={{$:/language/Buttons/ControlPanel/Caption}} class=`$(tv-config-toolbar-class)$ $(class)$`>
+<%if [<tv-config-toolbar-icons>match[yes]] %>
+{{$:/core/images/options-button}}
+<%endif%>
+<%if [<tv-config-toolbar-text>match[yes]] %>
+<span class="tc-btn-text"><$text text={{$:/language/Buttons/ControlPanel/Caption}}/></span>
+<%endif%>
+</$button>
+\end
+
+<$list filter="[list<tv-story-list>] +[field:title[$:/ControlPanel]]" emptyMessage=<<control-panel-button>>>
+<<control-panel-button "tc-selected">>
+</$list>

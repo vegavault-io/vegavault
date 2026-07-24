@@ -1,0 +1,83 @@
+title: $:/custom/language-selector
+tags: $:/tags/RawMarkup
+type: text/vnd.tiddlywiki
+
+<script>
+(function () {
+    'use strict';
+    // Topbar language selector (D-032). Sets the global card-body language
+    // preference (window.vvSetLang, defined in the parent-message-handler),
+    // which flips every open card's Source-text panel between English (default)
+    // and its original language. Only the languages we actually hold content
+    // for are offered: EN (default), plus FR (GEIPAN + French Canadian docs)
+    // and IT (Aeronautica Militare). Persisted in localStorage('vv-lang').
+    var LANGS = [
+        { code: 'en', label: 'EN', name: 'English' },
+        { code: 'fr', label: 'FR', name: 'Français' },
+        { code: 'it', label: 'IT', name: 'Italiano' }
+    ];
+    function getLang() {
+        try { return (window.vvGetLang && window.vvGetLang()) || localStorage.getItem('vv-lang') || 'en'; }
+        catch (e) { return 'en'; }
+    }
+    function setLang(code) {
+        if (window.vvSetLang) window.vvSetLang(code);
+        else { try { localStorage.setItem('vv-lang', code); } catch (e) {} }
+    }
+
+    function build(container) {
+        if (container.querySelector('.vv-lang-select')) return;
+        var wrap = document.createElement('div');
+        wrap.className = 'vv-lang-select';
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'vv-lang-btn';
+        btn.setAttribute('aria-haspopup', 'true');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.title = 'Display language';
+        var cur = getLang();
+        btn.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="vv-lang-cur">' + (LANGS.filter(function (l) { return l.code === cur; })[0] || LANGS[0]).label + '</span>';
+        var menu = document.createElement('div');
+        menu.className = 'vv-lang-menu';
+        menu.hidden = true;
+        LANGS.forEach(function (l) {
+            var item = document.createElement('button');
+            item.type = 'button';
+            item.className = 'vv-lang-item' + (l.code === cur ? ' is-active' : '');
+            item.setAttribute('data-code', l.code);
+            item.innerHTML = '<b>' + l.label + '</b> <span>' + l.name + '</span>';
+            item.addEventListener('click', function (e) {
+                e.stopPropagation();
+                setLang(l.code);
+                wrap.querySelector('.vv-lang-cur').textContent = l.label;
+                menu.querySelectorAll('.vv-lang-item').forEach(function (it) { it.classList.toggle('is-active', it === item); });
+                closeMenu();
+            });
+            menu.appendChild(item);
+        });
+        function openMenu() { menu.hidden = false; btn.setAttribute('aria-expanded', 'true'); }
+        function closeMenu() { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
+        btn.addEventListener('click', function (e) { e.stopPropagation(); menu.hidden ? openMenu() : closeMenu(); });
+        document.addEventListener('click', function () { closeMenu(); });
+        wrap.appendChild(btn);
+        wrap.appendChild(menu);
+        container.insertBefore(wrap, container.firstChild);
+    }
+
+    function tryInject() {
+        var right = document.querySelector('.tc-topbar-right');
+        if (right) { build(right); return true; }
+        return false;
+    }
+
+    function init() {
+        if (tryInject()) return;
+        var tries = 0;
+        var iv = setInterval(function () {
+            if (tryInject() || ++tries > 40) clearInterval(iv);
+        }, 250);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+})();
+</script>

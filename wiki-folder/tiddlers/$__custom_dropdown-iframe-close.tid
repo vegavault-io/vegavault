@@ -1,0 +1,25 @@
+title: $:/custom/dropdown-iframe-close
+tags: $:/tags/RawMarkup
+type: text/vnd.tiddlywiki
+
+<script>
+(function () {
+    'use strict';
+    // When the user clicks into a cross-origin iframe (an embedded Preset dashboard), the click
+    // never bubbles to the parent document, so the various tag-pill "close on outside click"
+    // handlers never fire and their dropdowns stay open. Detect the iframe gaining focus via the
+    // window 'blur' event and synthesize a click on document.body — every open dropdown's existing
+    // outside-click handler then closes it exactly as if the user had clicked anywhere else.
+    // (A body-targeted synthetic click also slips past handlers that ignore clicks inside
+    //  .tc-preset-mount/iframe, since document.body is neither.)
+    window.addEventListener('blur', function () {
+        setTimeout(function () {
+            var a = document.activeElement;
+            if (a && a.tagName === 'IFRAME') {
+                document.body.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+            }
+        }, 0);
+    }, true);
+    console.log('[Dropdown iframe-close] installed');
+})();
+</script>

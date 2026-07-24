@@ -1,0 +1,148 @@
+created: 20251231220000000
+modified: 20251231220000000
+tags: $:/tags/RawMarkup
+title: $:/custom/dev-reload
+type: text/vnd.tiddlywiki
+
+<script>
+(function() {
+    // Only run in development (localhost)
+    if (window.location.hostname !== '127.0.0.1' && window.location.hostname !== 'localhost') {
+        return;
+    }
+
+    const DEV_SERVER = 'http://127.0.0.1:3002/events';
+    let reconnectAttempts = 0;
+    const MAX_RECONNECT_ATTEMPTS = 10;
+
+    // Create notification element
+    function createNotification() {
+        const existing = document.getElementById('dev-reload-notification');
+        if (existing) return existing;
+
+        const notification = document.createElement('div');
+        notification.id = 'dev-reload-notification';
+        notification.style.cssText = `
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #002868, #6080B5);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 12px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            z-index: 99999;
+            box-shadow: 0 8px 32px rgba(60, 59, 110, 0.4);
+            display: none;
+            text-align: center;
+            min-width: 300px;
+        `;
+        document.body.appendChild(notification);
+        return notification;
+    }
+
+    // Show notification
+    function showNotification(message, duration = 2000) {
+        const notification = createNotification();
+        notification.innerHTML = message;
+        notification.style.display = 'block';
+
+        if (duration > 0) {
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, duration);
+        }
+    }
+
+    // Connect to dev server
+    function connect() {
+        console.log('[Dev Reload] Connecting to dev server...');
+
+        const eventSource = new EventSource(DEV_SERVER);
+
+        eventSource.onopen = function() {
+            console.log('[Dev Reload] Connected to dev server');
+            reconnectAttempts = 0;
+
+            // Show brief connected indicator
+            const indicator = document.createElement('div');
+            indicator.style.cssText = `
+                position: fixed;
+                bottom: 10px;
+                right: 10px;
+                background: #002868;
+                color: white;
+                padding: 6px 12px;
+                border-radius: 4px;
+                font-size: 11px;
+                font-family: sans-serif;
+                z-index: 99998;
+                opacity: 0.8;
+            `;
+            indicator.textContent = 'Hot Reload Active';
+            indicator.id = 'dev-reload-indicator';
+
+            const existing = document.getElementById('dev-reload-indicator');
+            if (existing) existing.remove();
+            document.body.appendChild(indicator);
+
+            // Fade out after 3 seconds
+            setTimeout(() => {
+                indicator.style.transition = 'opacity 1s';
+                indicator.style.opacity = '0';
+                setTimeout(() => indicator.remove(), 1000);
+            }, 3000);
+        };
+
+        eventSource.onmessage = function(event) {
+            try {
+                const data = JSON.parse(event.data);
+                console.log('[Dev Reload] Message:', data);
+
+                if (data.type === 'restarting') {
+                    showNotification(`
+                        <div style="margin-bottom: 8px;">Restarting...</div>
+                        <div style="font-size: 14px; opacity: 0.9;">${data.file}</div>
+                    `, 0);
+                } else if (data.type === 'reload') {
+                    showNotification(`
+                        <div style="margin-bottom: 8px;">Reloading!</div>
+                        <div style="font-size: 14px; opacity: 0.9;">${data.file}</div>
+                    `, 1500);
+
+                    // Reload after showing notification
+                    setTimeout(() => {
+                        window.location.reload(true);
+                    }, 800);
+                }
+            } catch (e) {
+                console.error('[Dev Reload] Parse error:', e);
+            }
+        };
+
+        eventSource.onerror = function() {
+            console.log('[Dev Reload] Connection lost');
+            eventSource.close();
+
+            reconnectAttempts++;
+            if (reconnectAttempts <= MAX_RECONNECT_ATTEMPTS) {
+                const delay = Math.min(1000 * reconnectAttempts, 5000);
+                console.log(`[Dev Reload] Reconnecting in ${delay}ms...`);
+                setTimeout(connect, delay);
+            } else {
+                console.log('[Dev Reload] Max reconnect attempts reached');
+            }
+        };
+    }
+
+    // Start connection when DOM is ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', connect);
+    } else {
+        connect();
+    }
+})();
+</script>

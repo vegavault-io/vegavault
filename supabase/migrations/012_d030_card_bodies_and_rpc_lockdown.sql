@@ -1,0 +1,42 @@
+-- 012_d030_card_bodies_and_rpc_lockdown.sql
+-- RECORD-ONLY (applied live via MCP; the database is the authority).
+--
+-- Two things happened here on 2026-07-17:
+--
+-- 1. D-030 body swap. Every source now carries the source's ACTUAL text in
+--    body_long (CARD_BODY_IMPLEMENTATION_HANDOFF; supersedes the Track-2
+--    generated stand-ins). 4,930 rows pushed via update_card_bodies:
+--      source-text-reserved 2,425  (geipan 1,120 + italy-am 459 + canada >1975 846)
+--      source-text-pd       2,053  (war-gov 222 + blue-book 320 + canada ≤1975 1,511)
+--      source-text-ogl        452  (uk-tna)
+--    body_long_source = 'vegavault-generated' is now RETIRED (0 rows).
+--    The 237 body-less rows are body-less BY DESIGN: 233 Blue Book cases with
+--    no matched NARA record card, + 4 UK marquee pins whose card text is our
+--    own gloss (not source text). No fabricated bodies.
+--
+-- 2. SECURITY FIX — update_card_bodies was callable by PUBLIC (=> anon).
+--    Postgres grants EXECUTE to PUBLIC by default when a function is created;
+--    migration 008 created update_card_bodies WITHOUT revoking that default,
+--    so its ACL held `=X/postgres` (PUBLIC) + an explicit `authenticated`
+--    grant. Because anon ∈ PUBLIC, ANYONE holding the public anon key (it ships
+--    in the site JS) could overwrite any card's body_long. The per-seed
+--    grant/revoke-to-anon dance was therefore a no-op: PUBLIC was the open
+--    door the whole time. The other four RPCs (seed_uap_records,
+--    update_record_geo, seed_regions, seed_institutions) did NOT have this hole
+--    — their ACLs were already {postgres, service_role} only.
+--
+-- Applied DDL (the lockdown):
+--   revoke execute on function public.update_card_bodies(jsonb) from public;
+--   revoke execute on function public.update_card_bodies(jsonb) from authenticated;
+--   revoke execute on function public.update_card_bodies(jsonb) from anon;
+--
+-- Post-state ACL (matches the other seed RPCs): {postgres=X/postgres,service_role=X/postgres}
+--   has_function_privilege('anon', ..., 'EXECUTE')          => false
+--   has_function_privilege('authenticated', ..., 'EXECUTE') => false
+--
+-- LESSON (see also the anon-lockdown security memory): any new SECURITY DEFINER
+-- write RPC must `revoke execute ... from public` at creation — a later
+-- `grant/revoke ... to anon` cycle is meaningless while PUBLIC still holds the
+-- default EXECUTE. Audit with:
+--   select proname, proacl from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+--   where n.nspname='public' and proacl::text like '%=X/%';   -- any '=X/' row = PUBLIC has EXECUTE

@@ -1,0 +1,124 @@
+created: 20260612120000000
+modified: 20260612120000000
+tags: $:/tags/RawMarkup
+title: $:/custom/dropdown-position-clamp
+type: text/vnd.tiddlywiki
+
+<script>
+(function () {
+    'use strict';
+
+    // Unified positioning for every tag-pill menu (finder dropdowns, the
+    // domain drill-down menu, the county selector). The finder handlers
+    // position menus at the pill's coordinates but never clamp, so on narrow
+    // / mobile screens they ran off-screen and looked misplaced. This anchors
+    // each menu to the pill that opened it — dropped from the pill's bottom
+    // edge, horizontally centered on the pill — then shifts it inward so it is
+    // always fully on-screen. One place, every menu, consistent feel.
+
+    var GAP = 1;   // touch the pill's edge
+    var M = 8;     // viewport margin
+    var SEL = '[class*="-dropdown-custom"], .tc-county-dropdown';
+    var PILL_SEL = '.tc-tags-wrapper .tc-tag-label, .tc-tags-wrapper [data-tag-title], .tc-tags-wrapper button, .tc-tag-list-item button';
+
+    var lastPill = null;
+    var lastPillRect = null; // snapshot — drill-down children detach on click
+
+    function snap(el) {
+        var b = el.getBoundingClientRect();
+        return { left: b.left, top: b.top, right: b.right, bottom: b.bottom, width: b.width, height: b.height };
+    }
+
+    // Record the pill that triggered the menu AND a rect snapshot, because
+    // drill-down child pills are re-rendered (detached) the instant they're
+    // clicked — by menu-open time the live element has a 0×0 rect.
+    document.addEventListener('click', function (e) {
+        var p = e.target && e.target.closest ? e.target.closest(PILL_SEL) : null;
+        if (p) { lastPill = p; lastPillRect = snap(p); }
+    }, true);
+
+    function place(dd) {
+        // Prefer the live pill rect; fall back to the click-time snapshot.
+        var pr = (lastPill && lastPill.isConnected) ? lastPill.getBoundingClientRect() : null;
+        if (!pr || (pr.width === 0 && pr.height === 0)) pr = lastPillRect;
+        if (!pr || (pr.width === 0 && pr.height === 0)) return;
+        var vw = window.innerWidth, vh = window.innerHeight;
+
+        dd.style.position = 'fixed';
+        dd.style.transform = 'none';
+        dd.style.margin = '0';
+        dd.style.right = 'auto';
+        dd.style.bottom = 'auto';
+        dd.style.overflowY = 'auto';
+
+        var w = dd.offsetWidth;
+
+        // Left-aligned to the pill's left edge (touching it), clamped on-screen.
+        var left = Math.max(M, Math.min(pr.left, vw - w - M));
+
+        // Attach to the pill's edge, then SIZE the menu to the space available
+        // there and let it scroll internally — so a tall menu (e.g. Provider
+        // Agencies) is never cut off below the fold; you can scroll to its end.
+        var below = vh - (pr.bottom + GAP) - M;
+        var above = (pr.top - GAP) - M;
+        var top, maxH;
+        if (below >= 140 || below >= above) {
+            top = pr.bottom + GAP;        // drop below, touching the pill
+            maxH = below;
+        } else {
+            maxH = above;                  // more room above: rise from the pill's top
+            var hh = Math.min(dd.scrollHeight, maxH);
+            top = Math.max(M, pr.top - GAP - hh);
+        }
+
+        dd.style.left = Math.round(left) + 'px';
+        dd.style.top = Math.round(top) + 'px';
+        // beat the stylesheet's !important max-height with a precise per-open value
+        dd.style.setProperty('max-height', Math.max(120, Math.floor(maxH)) + 'px', 'important');
+    }
+
+    function handle(dd) {
+        place(dd);
+        // Re-place across the lazy-fetch window so OUR pill-anchored position
+        // is the last word — several finder handlers re-set inline left/top
+        // after their async data fetch resolves (~1-3s), which would otherwise
+        // win the race and leave the menu left-aligned / off-centre.
+        requestAnimationFrame(function () { place(dd); });
+        [120, 350, 800, 1600, 2600].forEach(function (ms) {
+            setTimeout(function () { if (dd.isConnected) place(dd); }, ms);
+        });
+        try {
+            var ro = new ResizeObserver(function () { place(dd); });
+            ro.observe(dd);
+            setTimeout(function () { ro.disconnect(); }, 6000);
+        } catch (e) { /* ResizeObserver unsupported */ }
+    }
+
+    function scan(node) {
+        if (node.nodeType !== 1) return;
+        if (node.matches && node.matches(SEL)) { handle(node); return; }
+        if (node.querySelector) {
+            var inner = node.querySelector(SEL);
+            if (inner) handle(inner);
+        }
+    }
+
+    function start() {
+        var obs = new MutationObserver(function (muts) {
+            for (var i = 0; i < muts.length; i++) {
+                var added = muts[i].addedNodes;
+                for (var j = 0; j < added.length; j++) scan(added[j]);
+            }
+        });
+        obs.observe(document.body, { childList: true, subtree: true });
+        // Reposition open menus on resize / orientation change.
+        window.addEventListener('resize', function () {
+            var open = document.querySelectorAll(SEL);
+            for (var i = 0; i < open.length; i++) place(open[i]);
+        });
+    }
+
+    if (document.body) start();
+    else document.addEventListener('DOMContentLoaded', start);
+})();
+</script>

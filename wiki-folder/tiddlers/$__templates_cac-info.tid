@@ -1,0 +1,18 @@
+title: $:/templates/cac-info
+type: text/vnd.tiddlywiki
+tags: $:/tags/Template
+
+<!-- Address / Phone / Website now render in the entity dashboard (Contact & visit);
+     only the non-dashboard fields remain here. -->
+<div class="tc-cac-details">
+
+<$list filter="[<currentTiddler>has[counties-served]]" variable="ignore">
+|!Counties Served |{{!!counties-served}} |
+</$list>
+
+</div>
+
+---
+---
+
+''About Children's Advocacy Centers:'' CACs provide a child-friendly environment for forensic interviews and coordinate multidisciplinary response teams for child abuse cases.

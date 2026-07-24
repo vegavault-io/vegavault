@@ -1,0 +1,332 @@
+created: 20260717000000000
+modified: 20260717000000000
+tags: $:/tags/RawMarkup
+title: $:/custom/region-reports-table
+type: text/vnd.tiddlywiki
+
+<script>
+(function () {
+    'use strict';
+
+    // ------------------------------------------------------------------------
+    // Vega Vault — region reports table (native renderer).
+    // Watches the story river for <div class="vv-region-reports" data-geo="…">
+    // mounts (emitted by materialized region cards + the baked Catalogue card,
+    // beneath the stats dashboard) and hydrates each into a paginated,
+    // sortable/filterable "file-system" listing of the records in that region.
+    // The off-world cards' .vv-ow-list is the visual precedent; regions hold
+    // hundreds–thousands of records, so this pages against Supabase (PostgREST
+    // offset/limit + count=exact) rather than baking a static list.
+    //
+    // Data source is uap_records DIRECTLY (matching region-pills' recordFetcher,
+    // NOT visible_uap_records). If the GEIPAN hide-switchboard is ever re-armed
+    // this table would leak hidden rows — same pre-existing risk as the pills.
+    // ------------------------------------------------------------------------
+
+    var SUPABASE_URL = 'https://sdrueohedxvmagtrfmfd.supabase.co';
+    var ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNkcnVlb2hlZHh2bWFndHJmbWZkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM5MTU1NzYsImV4cCI6MjA5OTQ5MTU3Nn0.9p-uF8NSf7RVDE28dtb8zzNaF97sbRpR0drSYlW3U5A';
+
+    var PAGE = 25;
+
+    // Display names follow "Country | Agency" (D-022). war-gov + blue-book share
+    // one label — one US Department of War source, queried as a union. Prefer the
+    // dashboard's shared map when it's loaded; keep a local fallback in case this
+    // script's mount fires before vega-dashboard sets window.vvDash.
+    var SOURCE_LABELS = {
+        'war-gov': 'United States | Department of War',
+        'blue-book': 'United States | Department of War',
+        'geipan': 'France | Centre National d\'Études Spatiales',
+        'canada-lac': 'Canada | Library and Archives Canada',
+        'italy-am': 'Italy | Aeronautica Militare',
+        'uk-tna': 'United Kingdom | Ministry of Defence',
+    };
+    function labelFor(key) {
+        var m = (window.vvDash && window.vvDash.sourceLabels) || SOURCE_LABELS;
+        return m[key] || key;
+    }
+
+    // One option per DISPLAY source; value = comma-joined source keys (the US
+    // entry carries both war-gov and blue-book → source=in.(…)).
+    var SOURCE_OPTS = [
+        { val: '', label: 'All sources' },
+        { val: 'war-gov,blue-book', key: 'war-gov' },
+        { val: 'geipan', key: 'geipan' },
+        { val: 'canada-lac', key: 'canada-lac' },
+        { val: 'italy-am', key: 'italy-am' },
+        { val: 'uk-tna', key: 'uk-tna' },
+    ];
+    var TYPE_OPTS = ['', 'case', 'document', 'image', 'video', 'audio', 'file'];
+
+    // Columns — the fields densely populated across all six sources. gislink is
+    // the "File №" (typewritten). location_name is sparse (uk-tna files carry
+    // none) → renders "—". All map to real DB columns, so all sort server-side.
+    var COLS = [
+        { key: 'gislink',       label: 'File №',   cls: 'vv-rrt-id',   defDir: 'asc' },
+        { key: 'title',         label: 'Title',    cls: 'vv-rrt-ttl',  defDir: 'asc' },
+        { key: 'source',        label: 'Source',   cls: 'vv-rrt-src',  defDir: 'asc' },
+        { key: 'record_type',   label: 'Type',     cls: 'vv-rrt-typ',  defDir: 'asc' },
+        { key: 'event_date',    label: 'Date',     cls: 'vv-rrt-dat',  defDir: 'desc' },
+        { key: 'location_name', label: 'Location', cls: 'vv-rrt-loc',  defDir: 'asc' },
+    ];
+
+    var MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+    // Military date style, matching the record cards ("26 OCT 1966"). event_date
+    // is free-text, not a DATE column — pass anything unrecognized through.
+    function fmtMil(d) {
+        if (!d) return '—';
+        var s = String(d);
+        var full = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (full) return parseInt(full[3], 10) + ' ' + (MONTHS[parseInt(full[2], 10) - 1] || full[2]) + ' ' + full[1];
+        var ym = s.match(/^(\d{4})-(\d{2})$/);
+        if (ym) return (MONTHS[parseInt(ym[2], 10) - 1] || ym[2]) + ' ' + ym[1];
+        var y = s.match(/^(\d{4})$/);
+        if (y) return y[1];
+        return s;
+    }
+
+    // Same announce pattern as region-pills / vega-dashboard: the parent owns
+    // the fly + card. Off-world rows use the identical flyto-record loop.
+    function announce(gislink) {
+        try { if (gislink && window.top !== window) window.top.location.hash = 'flyto-record:' + encodeURIComponent(gislink); }
+        catch (e) { console.warn('[VegaVault] reports announce failed:', e); }
+    }
+
+    // Level inferred from the geo-code shape (avoids threading `level` through the
+    // mount): WORLD → no filter; XX → country; XX-YY → subregion. Mirrors
+    // region-pills' geoFilter. Country reaches card-only records (uk-tna files
+    // all carry iso_country); subregion (region_code) exists for US + FR only.
+    function geoFilterFor(geo) {
+        if (!geo || geo === 'WORLD') return '';
+        if (/^[A-Z]{2}$/.test(geo)) return '&iso_country=eq.' + encodeURIComponent(geo);
+        return '&region_code=eq.' + encodeURIComponent(geo);
+    }
+    function sourceFilterFor(val) {
+        if (!val) return '';
+        var keys = val.split(',');
+        return keys.length > 1 ? '&source=in.(' + keys.join(',') + ')' : '&source=eq.' + encodeURIComponent(keys[0]);
+    }
+    function typeFilterFor(val) { return val ? '&record_type=eq.' + encodeURIComponent(val) : ''; }
+    function searchFilterFor(q) {
+        var t = (q || '').trim();
+        if (!t) return '';
+        var e = encodeURIComponent(t);
+        return '&or=(title.ilike.*' + e + '*,gislink.ilike.*' + e + '*,location_name.ilike.*' + e + '*)';
+    }
+
+    // PostgREST page fetch: count=exact returns the total in the Content-Range
+    // header (the anon sb() helpers elsewhere discard headers, so read it here
+    // BEFORE .json()).
+    function fetchPage(st) {
+        var url = SUPABASE_URL + '/rest/v1/uap_records' +
+            '?select=gislink,title,event_date,source,record_type,location_name' +
+            geoFilterFor(st.geo) + sourceFilterFor(st.source) + typeFilterFor(st.type) + searchFilterFor(st.q) +
+            '&order=' + st.sort + '.' + st.dir + '.nullslast' +
+            '&limit=' + PAGE + '&offset=' + (st.page * PAGE);
+        return fetch(url, {
+            headers: { apikey: ANON_KEY, Authorization: 'Bearer ' + ANON_KEY, Prefer: 'count=exact' }
+        }).then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            var cr = r.headers.get('content-range') || '';
+            var total = parseInt(cr.split('/')[1], 10);
+            return r.json().then(function (rows) {
+                return { rows: rows || [], total: isNaN(total) ? (rows ? rows.length : 0) : total };
+            });
+        });
+    }
+
+    function el(tag, className, text) {
+        var e = document.createElement(tag);
+        if (className) e.className = className;
+        if (text != null) e.textContent = text;
+        return e;
+    }
+
+    var states = new WeakMap();
+
+    function buildShell(mount, st) {
+        mount.textContent = '';
+        var wrap = el('div', 'vv-rrt-wrap');
+
+        // Header: REPORTS label + filter controls.
+        var head = el('div', 'vv-rrt-head');
+        head.appendChild(el('span', 'vv-rrt-title', 'REPORTS'));
+        var filters = el('div', 'vv-rrt-filters');
+
+        var search = el('input', 'vv-rrt-search');
+        search.type = 'search';
+        search.placeholder = 'filter title · file № · place…';
+        search.setAttribute('aria-label', 'Filter reports');
+        var debounce;
+        search.addEventListener('input', function () {
+            clearTimeout(debounce);
+            debounce = setTimeout(function () { st.q = search.value; st.page = 0; refresh(mount); }, 250);
+        });
+        filters.appendChild(search);
+
+        var srcSel = el('select', 'vv-rrt-sel');
+        srcSel.setAttribute('aria-label', 'Filter by source');
+        SOURCE_OPTS.forEach(function (o) {
+            var opt = el('option', null, o.val ? labelFor(o.key) : o.label);
+            opt.value = o.val;
+            srcSel.appendChild(opt);
+        });
+        srcSel.addEventListener('change', function () { st.source = srcSel.value; st.page = 0; refresh(mount); });
+        filters.appendChild(srcSel);
+
+        var typeSel = el('select', 'vv-rrt-sel');
+        typeSel.setAttribute('aria-label', 'Filter by type');
+        TYPE_OPTS.forEach(function (t) {
+            var opt = el('option', null, t ? t : 'All types');
+            opt.value = t;
+            typeSel.appendChild(opt);
+        });
+        typeSel.addEventListener('change', function () { st.type = typeSel.value; st.page = 0; refresh(mount); });
+        filters.appendChild(typeSel);
+
+        head.appendChild(filters);
+        wrap.appendChild(head);
+
+        // Table.
+        var scroll = el('div', 'vv-rrt-scroll');
+        var table = el('table', 'vv-rrt');
+        var thead = el('thead');
+        var htr = el('tr');
+        st.ths = {};
+        COLS.forEach(function (c) {
+            var th = el('th', 'vv-rrt-th ' + c.cls);
+            th.appendChild(el('span', 'vv-rrt-th-lbl', c.label));
+            var arrow = el('span', 'vv-rrt-arrow');
+            th.appendChild(arrow);
+            th.setAttribute('role', 'button');
+            th.setAttribute('tabindex', '0');
+            function sortBy() {
+                if (st.sort === c.key) st.dir = (st.dir === 'asc' ? 'desc' : 'asc');
+                else { st.sort = c.key; st.dir = c.defDir; }
+                st.page = 0; refresh(mount);
+            }
+            th.addEventListener('click', sortBy);
+            th.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); sortBy(); } });
+            st.ths[c.key] = { th: th, arrow: arrow };
+            htr.appendChild(th);
+        });
+        thead.appendChild(htr);
+        table.appendChild(thead);
+        var tbody = el('tbody', 'vv-rrt-body');
+        // Delegated row navigation.
+        tbody.addEventListener('click', function (ev) {
+            var tr = ev.target.closest && ev.target.closest('tr[data-gislink]');
+            if (tr) announce(tr.getAttribute('data-gislink'));
+        });
+        tbody.addEventListener('keydown', function (ev) {
+            if (ev.key !== 'Enter') return;
+            var tr = ev.target.closest && ev.target.closest('tr[data-gislink]');
+            if (tr) { ev.preventDefault(); announce(tr.getAttribute('data-gislink')); }
+        });
+        table.appendChild(tbody);
+        st.tbody = tbody;
+        scroll.appendChild(table);
+        wrap.appendChild(scroll);
+
+        // Footer pager.
+        var foot = el('div', 'vv-rrt-foot');
+        st.prev = el('button', 'vv-rrt-pg', '« prev');
+        st.prev.type = 'button';
+        st.prev.addEventListener('click', function () { if (st.page > 0) { st.page--; refresh(mount); } });
+        st.info = el('span', 'vv-rrt-info', '');
+        st.next = el('button', 'vv-rrt-pg', 'next »');
+        st.next.type = 'button';
+        st.next.addEventListener('click', function () {
+            var pages = Math.max(1, Math.ceil(st.total / PAGE));
+            if (st.page < pages - 1) { st.page++; refresh(mount); }
+        });
+        foot.appendChild(st.prev);
+        foot.appendChild(st.info);
+        foot.appendChild(st.next);
+        wrap.appendChild(foot);
+
+        mount.appendChild(wrap);
+    }
+
+    function setStatusRow(st, msg) {
+        st.tbody.textContent = '';
+        var tr = el('tr', 'vv-rrt-status');
+        var td = el('td', null, msg);
+        td.colSpan = COLS.length;
+        tr.appendChild(td);
+        st.tbody.appendChild(tr);
+    }
+
+    function renderHeaders(st) {
+        COLS.forEach(function (c) {
+            var ref = st.ths[c.key];
+            var active = st.sort === c.key;
+            ref.th.classList.toggle('is-sorted', active);
+            ref.arrow.textContent = active ? (st.dir === 'asc' ? '▲' : '▼') : '';
+        });
+    }
+
+    function refresh(mount) {
+        var st = states.get(mount);
+        if (!st) return;
+        renderHeaders(st);
+        var token = ++st.token;   // drop stale responses when filters change fast
+        setStatusRow(st, 'Loading…');
+        st.prev.disabled = true; st.next.disabled = true;
+        fetchPage(st).then(function (res) {
+            if (token !== st.token) return;
+            st.total = res.total;
+            var pages = Math.max(1, Math.ceil(res.total / PAGE));
+            st.tbody.textContent = '';
+            if (!res.rows.length) {
+                setStatusRow(st, st.q || st.source || st.type ? 'No matching records.' : 'No records in this region.');
+            } else {
+                res.rows.forEach(function (r) {
+                    var tr = el('tr', 'vv-rrt-row');
+                    tr.setAttribute('data-gislink', r.gislink || '');
+                    tr.setAttribute('tabindex', '0');
+                    tr.appendChild(el('td', 'vv-rrt-id', r.gislink || '—'));
+                    var ttl = el('td', 'vv-rrt-ttl', r.title || '—');
+                    if (r.title) ttl.title = r.title;
+                    tr.appendChild(ttl);
+                    tr.appendChild(el('td', 'vv-rrt-src', labelFor(r.source)));
+                    tr.appendChild(el('td', 'vv-rrt-typ', r.record_type || '—'));
+                    tr.appendChild(el('td', 'vv-rrt-dat', fmtMil(r.event_date)));
+                    var loc = el('td', 'vv-rrt-loc', r.location_name || '—');
+                    if (r.location_name) loc.title = r.location_name;
+                    tr.appendChild(loc);
+                    st.tbody.appendChild(tr);
+                });
+            }
+            st.info.textContent = 'page ' + (st.page + 1) + ' / ' + pages +
+                ' · ' + res.total.toLocaleString() + ' file' + (res.total === 1 ? '' : 's');
+            st.prev.disabled = st.page <= 0;
+            st.next.disabled = st.page >= pages - 1;
+        }).catch(function (e) {
+            if (token !== st.token) return;
+            console.warn('[VegaVault] reports table failed:', st.geo, e);
+            setStatusRow(st, 'Records unavailable.');
+            st.info.textContent = '';
+        });
+    }
+
+    function scan() {
+        document.querySelectorAll('.vv-region-reports:not([data-vv-init])').forEach(function (mount) {
+            mount.setAttribute('data-vv-init', 'true');
+            var geo = mount.getAttribute('data-geo');
+            var st = { geo: geo, sort: 'event_date', dir: 'desc', page: 0, q: '', source: '', type: '', total: 0, token: 0 };
+            states.set(mount, st);
+            buildShell(mount, st);
+            refresh(mount);
+        });
+    }
+
+    function init() {
+        var river = document.querySelector('.tc-story-river') || document.body;
+        new MutationObserver(scan).observe(river, { childList: true, subtree: true });
+        scan();
+        console.log('[VegaVault] region reports table armed');
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else setTimeout(init, 250);
+})();
+</script>

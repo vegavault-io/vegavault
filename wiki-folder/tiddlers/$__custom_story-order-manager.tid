@@ -1,0 +1,299 @@
+title: $:/custom/story-order-manager
+tags: $:/tags/RawMarkup
+type: text/vnd.tiddlywiki
+
+<script>
+(function() {
+    'use strict';
+    console.log('Story order manager: Loading...');
+
+    // Flag to prevent recursive collapse calls
+    var isCollapsing = false;
+    // Track last navigated card
+    var lastNavigatedTo = null;
+    // Track previous story list to detect new cards
+    var previousStoryList = [];
+
+    // Tell the parent shell which locale card is now active, so an OPEN listing
+    // board (Jobs/Youth/Free Stuff/News/Volunteer/Research) re-scopes to follow
+    // the wiki. Only posts when the active locale actually changes (deduped), and
+    // only for locale cards (US / state / county) — courts, agencies, etc. are
+    // ignored so the board holds its current scope.
+    var lastReportedLocale = null;
+    function reportActiveLocale(title) {
+        if (!title || window.top === window || !window.$tw) return;
+        var t = $tw.wiki.getTiddler(title);
+        if (!t) return;
+        var f = t.fields || {};
+        var msg = null;
+        if (f['geo-code']) {
+            // Region cards (Catalogue / country / subregion) — international scopes.
+            msg = { scope: f.level || 'world', geoCode: f['geo-code'], regionName: title };
+        } else {
+            return; // not a locale card — leave the open board as-is
+        }
+        var key = msg.scope + '|' + msg.geoCode;
+        if (key === lastReportedLocale) return;
+        lastReportedLocale = key;
+        try { window.parent.postMessage(Object.assign({ type: 'active-locale-change' }, msg), '*'); } catch (e) {}
+    }
+
+    // Wait for TiddlyWiki to be ready
+    function init() {
+        if (!window.$tw || !$tw.wiki || !$tw.rootWidget) {
+            setTimeout(init, 100);
+            return;
+        }
+
+        console.log('Story order manager: Initialized');
+
+        // Get initial story list
+        previousStoryList = $tw.wiki.getTiddlerList('$:/StoryList').slice();
+
+        // Seed the always-present Catalogue card on first load.
+        // (Without this, a wiki opened with no US in $:/StoryList would render
+        // without it until the next StoryList change fires the enforcer.)
+        enforceStoryOrder(null);
+        previousStoryList = $tw.wiki.getTiddlerList('$:/StoryList').slice();
+
+        // Listen for navigation events - track the target and close sidebar
+        $tw.rootWidget.addEventListener('tm-navigate', function(event) {
+            var targetTitle = event.navigateTo;
+            console.log('Story order manager: Navigation to', targetTitle);
+            lastNavigatedTo = targetTitle;
+
+            // Close sidebar when navigating to a card
+            closeSidebar();
+        });
+
+        // Close sidebar when clicking on ANY card (including already-open cards)
+        document.addEventListener('click', function(event) {
+            // Check if click is on a tiddler frame or its title bar
+            var tiddlerFrame = event.target.closest('.tc-tiddler-frame');
+            if (tiddlerFrame) {
+                // Only close sidebar if clicking on title area or the card itself (not buttons)
+                var isButton = event.target.closest('button, a, .tc-btn-invisible, .tc-drop-down');
+                var isTitleArea = event.target.closest('.tc-tiddler-title, .tc-titlebar, .tc-titlebar-fold-area');
+
+                if (isTitleArea && !isButton) {
+                    closeSidebar();
+                }
+            }
+        }, true);
+
+        // Watch for story list changes - this is where we actually expand/collapse
+        $tw.wiki.addEventListener('change', function(changes) {
+            if (changes['$:/StoryList']) {
+                var currentStoryList = $tw.wiki.getTiddlerList('$:/StoryList');
+
+                // Find newly added cards
+                var newCards = currentStoryList.filter(function(title) {
+                    return previousStoryList.indexOf(title) === -1;
+                });
+
+                console.log('Story order manager: Story list changed, new cards:', newCards);
+
+                // Auto-home: if the user just closed the LAST non-US card (story shrank
+                // to Catalogue only), expand the US card and fly the globe home —
+                // exactly like clicking Home. Guarded on prevNonHome so it never fires on
+                // the first-load seed (enforceStoryOrder(null)). Uses the normal hash
+                // emit so the home view records a tagged Back/Forward history entry.
+                var nonHome = currentStoryList.filter(function(t){ return t !== 'Catalogue'; });
+                var prevNonHome = previousStoryList.filter(function(t){ return t !== 'Catalogue'; });
+                if (nonHome.length === 0 && prevNonHome.length > 0) {
+                    console.log('Story order manager: US is the only card left — auto-expanding + flying home');
+                    $tw.wiki.deleteTiddler('$:/state/folded/Catalogue');
+                    if (window.top !== window) {
+                        window.top.location.hash = 'flyto-record:GEO-WORLD';
+                    }
+                    reportActiveLocale('Catalogue');
+                }
+
+                // Hide new cards immediately to prevent flicker during repositioning
+                newCards.forEach(function(title) {
+                    var frame = document.querySelector('.tc-tiddler-frame[data-tiddler-title="' + title.replace(/"/g, '\\"') + '"]');
+                    if (frame) {
+                        frame.classList.add('tc-card-positioning');
+                    }
+                });
+
+                // Update previous list
+                previousStoryList = currentStoryList.slice();
+
+                setTimeout(function() {
+                    // Determine the focus card (the one to bring to the top + expand):
+                    // prefer an explicit navigation target, else the first newly-added card.
+                    var cardToExpand = null;
+                    if (lastNavigatedTo && currentStoryList.indexOf(lastNavigatedTo) !== -1) {
+                        cardToExpand = lastNavigatedTo;
+                    } else if (newCards.length > 0) {
+                        cardToExpand = newCards[0];
+                    }
+
+                    // Reorder with the focus card so it rises to the top and US sinks to the bottom
+                    enforceStoryOrder(cardToExpand);
+
+                    if (cardToExpand) {
+                        console.log('Story order manager: Expanding card:', cardToExpand);
+                        collapseOtherCards(cardToExpand);
+                        reportActiveLocale(cardToExpand);
+                    }
+
+                    // NOTE: do NOT force-expand Search Results here. It used to be
+                    // unconditionally un-folded on every StoryList change, but that delete
+                    // was later read by the fold-state watcher below as a deliberate
+                    // user-expansion, promoting Search Results back to the top and folding
+                    // the just-clicked result. Search Results now folds like any other card
+                    // once a result is opened (the topbar search-actions procedure already
+                    // expands it on open by making it the active/top card).
+
+                    // Show the new cards after positioning is complete (wait for collapse to finish)
+                    setTimeout(function() {
+                        newCards.forEach(function(title) {
+                            var frame = document.querySelector('.tc-tiddler-frame[data-tiddler-title="' + title.replace(/"/g, '\\"') + '"]');
+                            if (frame) {
+                                frame.classList.remove('tc-card-positioning');
+                            }
+                        });
+                    }, 300);
+
+                    // Clear navigation target after processing
+                    lastNavigatedTo = null;
+                }, 50);
+            }
+
+            // Watch for ANY card being unfolded (expanded by clicking the chevron)
+            // But only if we're not already in a collapse operation
+            if (!isCollapsing) {
+                Object.keys(changes).forEach(function(changedTiddler) {
+                    if (changedTiddler.startsWith('$:/state/folded/')) {
+                        var cardTitle = changedTiddler.replace('$:/state/folded/', '');
+                        var foldedState = $tw.wiki.getTiddlerText(changedTiddler);
+                        // If folded state is empty/deleted, the card is expanded (user clicked to expand)
+                        if (!foldedState && cardTitle !== '$:/custom/Home') {
+                            // Only trigger if this isn't from our own collapse operation
+                            setTimeout(function() {
+                                if (!isCollapsing) {
+                                    console.log('Story order manager: User expanded card:', cardTitle);
+                                    closeSidebar();
+                                    // Activating a card (clicking its collapsed title / chevron)
+                                    // promotes it to the active slot: bring it to the TOP
+                                    // (US-aware) AND collapse all others — not just collapse.
+                                    // Without the reorder the newly-expanded card would sit
+                                    // below a still-present card and the "active == storyList[0]"
+                                    // invariant would break (symptom 4).
+                                    lastNavigatedTo = cardTitle;
+                                    enforceStoryOrder(cardTitle);
+                                    collapseOtherCards(cardTitle);
+                                    reportActiveLocale(cardTitle);
+                                }
+                            }, 50);
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+    // Reversed story river: the ACTIVE card always sits at the TOP (index 0),
+    // INCLUDING the always-present "Catalogue" card. US is pinned LAST only
+    // when it is NOT the active card. (Previously US was pinned last even while
+    // active, which let the autofold module — it expands storyList[0] — fold the
+    // pinned-last US on Home; making US go to the top when active resolves that.)
+    function enforceStoryOrder(focusCard) {
+        var storyTiddler = '$:/StoryList';
+        var storyList = $tw.wiki.getTiddlerList(storyTiddler);
+        var original = storyList.slice();
+
+        // 1. Pull Catalogue out wherever it is; it is re-inserted below.
+        var homeIndex = storyList.indexOf('Catalogue');
+        if (homeIndex !== -1) {
+            storyList.splice(homeIndex, 1);
+        }
+
+        if (focusCard === 'Catalogue') {
+            // US is the active card → it goes to the TOP (index 0); others stay below.
+            storyList.unshift('Catalogue');
+        } else {
+            // 2. Bring the active / just-opened card to the TOP (index 0).
+            if (focusCard) {
+                var fochomeIndex = storyList.indexOf(focusCard);
+                if (fochomeIndex > 0) {
+                    storyList.splice(fochomeIndex, 1);
+                    storyList.unshift(focusCard);
+                }
+            }
+            // 3. Catalogue is pinned LAST when not active (re-injects if missing).
+            storyList.push('Catalogue');
+        }
+
+        // 4. Save only if the order actually changed (avoids change-event loops).
+        var changed = storyList.length !== original.length ||
+            storyList.some(function(t, i) { return t !== original[i]; });
+        if (changed) {
+            $tw.wiki.setText(storyTiddler, 'list', null, $tw.utils.stringifyList(storyList));
+            console.log('Story order manager: Reordered (active on top):', storyList);
+        }
+    }
+
+    function collapseOtherCards(expandedTitle) {
+        if (!expandedTitle) return;
+        if (isCollapsing) {
+            console.log('Story order manager: Already collapsing, skipping');
+            return;
+        }
+
+        var storyList = $tw.wiki.getTiddlerList('$:/StoryList');
+
+        // Check if card is in story list
+        if (storyList.indexOf(expandedTitle) === -1) {
+            console.log('Story order manager: Card not in story, skipping:', expandedTitle);
+            return;
+        }
+
+        console.log('Story order manager: Starting collapse operation for', expandedTitle);
+        console.log('Story order manager: Current story list:', storyList);
+
+        isCollapsing = true;
+
+        // Collect all fold state changes, then apply them in batch
+        var collapseTitles = [];
+        storyList.forEach(function(title) {
+            if (title !== expandedTitle && title !== '$:/custom/Home') {
+                collapseTitles.push(title);
+            }
+        });
+
+        console.log('Story order manager: Collapsing these cards:', collapseTitles);
+
+        // Collapse all other cards
+        collapseTitles.forEach(function(title) {
+            var foldedState = '$:/state/folded/' + title;
+            $tw.wiki.setText(foldedState, 'text', null, 'show');
+        });
+
+        // Expand the target card
+        var targetFoldedState = '$:/state/folded/' + expandedTitle;
+        $tw.wiki.deleteTiddler(targetFoldedState);
+        console.log('Story order manager: Expanded', expandedTitle);
+
+        // Reset flag after a delay - use longer delay to ensure all change events processed
+        setTimeout(function() {
+            isCollapsing = false;
+            console.log('Story order manager: Collapse operation complete');
+        }, 200);
+    }
+
+    function closeSidebar() {
+        // Close sidebar - update TiddlyWiki state (works in both iframe and standalone modes)
+        $tw.wiki.setText('$:/state/sidebar', 'text', null, 'no');
+        console.log('Story order manager: Closed sidebar');
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+})();
+</script>

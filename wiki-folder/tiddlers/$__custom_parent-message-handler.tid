@@ -1,0 +1,1231 @@
+created: 20260104000000000
+modified: 20260104000000000
+tags: $:/tags/RawMarkup
+title: $:/custom/parent-message-handler
+type: application/javascript
+
+<script>
+(function() {
+    'use strict';
+
+    // Detect if we're in an iframe
+    var isInIframe = window !== window.parent;
+
+    if (!isInIframe) {
+        console.log('[Parent Message Handler] Not in iframe, skipping');
+        return;
+    }
+
+    console.log('[Parent Message Handler] Running in iframe mode');
+
+    // Wait for DOM to be ready
+    function init() {
+        // Add in-iframe class to body
+        document.body.classList.add('in-iframe');
+        console.log('[Parent Message Handler] Added in-iframe class to body');
+
+        // Wait for TiddlyWiki to initialize
+        waitForTiddlyWiki(function() {
+            console.log('[Parent Message Handler] TiddlyWiki ready, setting up message listener');
+            setupMessageListener();
+            setupSidebarObserver();
+
+            // Deep-link handshake: tell the parent we can now receive
+            // navigate-by-gislink / navigate-to-tiddler messages (share links).
+            window.parent.postMessage({ type: 'wiki-ready' }, '*');
+        });
+    }
+
+    function waitForTiddlyWiki(callback) {
+        var attempts = 0;
+        var maxAttempts = 50;
+
+        function check() {
+            attempts++;
+            if (window.$tw && $tw.rootWidget) {
+                // Initial sidebar state: closed.  (Was 'yes' previously to
+                // force-render the sidebar; we now want the user to land on
+                // a clean view and open the menu themselves via the topbar
+                // hamburger / LOG-IN button.)
+                $tw.wiki.setText('$:/state/sidebar', 'text', null, 'no');
+                callback();
+            } else if (attempts < maxAttempts) {
+                setTimeout(check, 100);
+            } else {
+                console.error('[Parent Message Handler] TiddlyWiki did not initialize');
+            }
+        }
+        check();
+    }
+
+    function setupMessageListener() {
+        window.addEventListener('message', function(event) {
+            if (!event.data || !event.data.type) return;
+
+            console.log('[Parent Message Handler] Received:', event.data.type);
+
+            switch (event.data.type) {
+                case 'toggle-sidebar':
+                    toggleSidebar(event.data.open);
+                    break;
+
+                case 'open-search':
+                    openSearch();
+                    break;
+
+                case 'navigate-home':
+                    navigateHome();
+                    break;
+
+                case 'close-all':
+                    closeAllTiddlers();
+                    break;
+
+                case 'navigate-to-tiddler':
+                    // Navigate to a specific tiddler (from chat assistant)
+                    navigateToTiddler(event.data.title, event.data.fromHistory);
+                    break;
+
+                case 'navigate-by-gislink':
+                    // Navigate to tiddler matching gislink (from Cesium click)
+                    navigateByGislink(event.data.gislink, event.data.fromHistory);
+                    break;
+
+                case 'close-dropdowns':
+                    // Parent frame (e.g. the Cesium map) was tapped — dismiss any open
+                    // tag-pill menu, since the iframe's own listeners can't see a tap
+                    // on the parent's map. Two mechanisms: (1) fcCloseAllDropdowns
+                    // removes the finder dropdowns AND the state/county selector menus
+                    // directly; (2) a synthesized body click also fires each menu's OWN
+                    // outside-click handler (clean listener teardown + any future menu).
+                    if (window.fcCloseAllDropdowns) window.fcCloseAllDropdowns();
+                    try {
+                        document.body.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+                    } catch (e) {}
+                    break;
+
+                case 'mobile-pwa':
+                    // Parent reports whether we're an installed PWA on a mobile
+                    // device. When true, hide the topbar fullscreen button (the
+                    // app is already fullscreen). Desktop PWA keeps it.
+                    if (document.body) {
+                        document.body.classList.toggle('vv-mobile-pwa', !!event.data.active);
+                    }
+                    break;
+            }
+        });
+    }
+
+    // When the parent drives a Back/Forward navigation it has ALREADY flown the
+    // map, so the wiki must re-expand the card WITHOUT re-emitting the flyto hash
+    // (which would add a fresh history entry and loop). suppressFlyto() raises a
+    // global flag that every flyto-hash emitter (here + the $:/state/flyto-gislink
+    // watcher) checks and honors; it auto-clears after the async open settles.
+    function suppressFlyto() {
+        window.__fcSuppressFlyto = true;
+        setTimeout(function() { window.__fcSuppressFlyto = false; }, 400);
+    }
+
+    function navigateToTiddler(title, fromHistory) {
+        if (!title || !window.$tw || !$tw.wiki) return;
+        if (!$tw.wiki.getTiddler(title)) {
+            console.warn('[Parent Message Handler] navigate-to-tiddler: no such tiddler:', title);
+            return;
+        }
+        if (fromHistory) suppressFlyto();
+        // Reposition the card to the TOP of the story river — tm-navigate alone
+        // (dispatched on rootWidget) never reaches the story navigator, so the
+        // card would not actually open. Same recipe as navigateByGislink below;
+        // story-order-manager keeps United States pinned last and expands the card.
+        var storyList = $tw.wiki.getTiddlerList('$:/StoryList');
+        var index = storyList.indexOf(title);
+        if (index !== -1) {
+            storyList.splice(index, 1);
+        }
+        storyList.unshift(title);
+        $tw.wiki.setText('$:/StoryList', 'list', null, $tw.utils.stringifyList(storyList));
+
+        $tw.rootWidget.dispatchEvent({
+            type: 'tm-navigate',
+            navigateTo: title
+        });
+
+        // If the card is a mapped entity, fly the globe to it too — unless this is a
+        // Back/Forward replay (the parent already flew the map).
+        var tiddler = $tw.wiki.getTiddler(title);
+        var gislink = tiddler && tiddler.fields && tiddler.fields.gislink;
+        if (gislink && !fromHistory && window.top !== window) {
+            window.top.location.hash = 'flyto-record:' + encodeURIComponent(gislink);
+        }
+        console.log('[Parent Message Handler] Navigated to:', title);
+    }
+
+    function navigateByGislink(gislink, fromHistory) {
+        if (!gislink || !window.$tw || !$tw.wiki) return;
+        if (fromHistory) suppressFlyto();
+
+        // Find tiddler with matching gislink field
+        var tiddlers = $tw.wiki.filterTiddlers('[gislink[' + gislink + ']]');
+
+        if (tiddlers.length > 0) {
+            var tiddlerTitle = tiddlers[0];
+            console.log('[Parent Message Handler] Navigate by gislink:', gislink, '→', tiddlerTitle);
+
+            // ALWAYS reposition card to the TOP (active card on top; US stays pinned last).
+            // This triggers a story list change, which story-order-manager uses to expand cards.
+            // Without this, clicking the same state twice would leave the card collapsed.
+            var storyList = $tw.wiki.getTiddlerList('$:/StoryList');
+            var index = storyList.indexOf(tiddlerTitle);
+
+            // Remove from current position if exists
+            if (index !== -1) {
+                storyList.splice(index, 1);
+            }
+
+            // Add at the top (position 0); story-order-manager keeps United States last
+            storyList.unshift(tiddlerTitle);
+            $tw.wiki.setText('$:/StoryList', 'list', null, $tw.utils.stringifyList(storyList));
+            console.log('[Parent Message Handler] Repositioned to story list top');
+
+            // Navigate to tiddler (for scroll/focus behavior)
+            if ($tw.rootWidget) {
+                $tw.rootWidget.dispatchEvent({
+                    type: 'tm-navigate',
+                    navigateTo: tiddlerTitle
+                });
+            }
+
+            // Trigger Cesium flyto/asset load by setting parent hash
+            // This tells vegavault.js to load the appropriate map assets (state/county boundaries).
+            // Skipped on Back/Forward replay (fromHistory) — the parent already flew the map,
+            // and re-setting the hash here would add a spurious history entry.
+            if (!fromHistory && window.top !== window) {
+                window.top.location.hash = 'flyto-record:' + encodeURIComponent(gislink);
+                console.log('[Parent Message Handler] Triggered flyto hash:', gislink);
+            }
+        } else if (/^GEO-OW-(EO|LO|LS|OS)$/.test(gislink)) {
+            // OFF-WORLD REGION CARDS: Earth orbit / Lunar orbit / Lunar
+            // surface / Other space — built from the static wargov JSON
+            // (these regions have no Supabase rows or boundaries).
+            materializeOffworldRegionCard(gislink, fromHistory);
+        } else if (/^GEO-(WORLD|[A-Z]{2}(-[A-Z0-9]{1,3})?)$/.test(gislink)) {
+            // DYNAMIC REGION CARDS: world / country / subregion, from the
+            // regions table. Same materialize-then-navigate loop as records.
+            materializeRegionCard(gislink, fromHistory);
+        } else if (/^INST-\d{4}$/.test(gislink)) {
+            materializeInstitutionCard(gislink, fromHistory);
+        } else if (/^(WGV|BB|GEI|HAT|CAN|ITA|UK|CL)-\d+$/.test(gislink)) {
+            // DYNAMIC CARDS (all record sources): no tiddlers are baked into the
+            // wiki — every card is materialized on demand from the uap-atlas
+            // Supabase project (uap_records table, keyed by gislink) and cached
+            // for the session. This is the platform model: Supabase for per-entity
+            // data, lazy-cached static JSON for finder lists and globe pins.
+            materializeUapCard(gislink, fromHistory);
+        } else {
+            console.warn('[Parent Message Handler] No tiddler found for gislink:', gislink);
+        }
+    }
+
+    // ---- dynamic card store (Supabase, lazy-cached) -------------------------
+    var UAP_SUPABASE_URL = 'https://sdrueohedxvmagtrfmfd.supabase.co';
+    var UAP_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNkcnVlb2hlZHh2bWFndHJmbWZkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM5MTU1NzYsImV4cCI6MjA5OTQ5MTU3Nn0.9p-uF8NSf7RVDE28dtb8zzNaF97sbRpR0drSYlW3U5A';
+    var uapRecordPromises = {};   // gislink -> Promise<row|null>; materialized tiddler = the durable cache
+
+    var GEIPAN_CLASS_GLOSS = {
+        A: 'A — fully identified after investigation',
+        B: 'B — probably identified',
+        C: 'C — unidentified for lack of data',
+        D: 'D — unidentified after full investigation',
+    };
+    var GEIPAN_NOTICE = 'ce document est extrait du site Internet GEIPAN. Informations protégées - Tous droits réservés © CNES (2026)';
+
+    function fetchUapRecord(gislink) {
+        if (!uapRecordPromises[gislink]) {
+            uapRecordPromises[gislink] = fetch(
+                UAP_SUPABASE_URL + '/rest/v1/uap_records?gislink=eq.' + encodeURIComponent(gislink) + '&limit=1',
+                { headers: { apikey: UAP_ANON_KEY, Authorization: 'Bearer ' + UAP_ANON_KEY } }
+            ).then(function (r) {
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.json();
+            }).then(function (rows) {
+                return rows && rows.length ? rows[0] : null;
+            }).catch(function (e) {
+                delete uapRecordPromises[gislink];   // allow retry (offline etc.)
+                throw e;
+            });
+        }
+        return uapRecordPromises[gislink];
+    }
+
+    // ======================================================================
+    // NORMALIZED CARD (NORMALIZED_DASHBOARD_SPEC.md)
+    //
+    // ONE card body for every source. A reader should be able to scan a war.gov
+    // document, a Blue Book unknown, a GEIPAN case, a Hatch entry and an
+    // institution and find the same field in the same place every time. Sources
+    // differ only in WHICH fields they can fill and in their provenance footer —
+    // never in layout.
+    //
+    // Canonical fields: External ID · Title · Source(link) · Location · Incident
+    // date · Report date · Agency · Coordinates · Detail · Summary.
+    //
+    // There is NO air/sea/space/lunar field. Environment rides on `location`
+    // (display) plus a hidden `env` tag that drives the globe and the filters —
+    // an orbital record reads "Earth orbit", not a fake ground position.
+    //
+    // The card is DENSE by design: a spec-sheet grid, not prose. Everything above
+    // the summary is one scannable block.
+    // ======================================================================
+
+    // Display names follow the "Country | Agency" convention (Troy, 2026-07-16).
+    // war-gov and blue-book deliberately share one label: both are US Department
+    // of War records and present as ONE source in the UI. The consolidation is
+    // display/navigation-level only — source keys, gislink prefixes, crosswalks
+    // and per-collection provenance are unchanged (see DECISIONS D-022).
+    var SOURCE_META = {
+        'war-gov':   { label: 'United States | Department of War', cls: 'wargov' },
+        'blue-book': { label: 'United States | Department of War', cls: 'bluebook' },
+        'geipan':    { label: 'France | Centre National d\'Études Spatiales', cls: 'geipan' },
+        'canada-lac': { label: 'Canada | Library and Archives Canada', cls: 'canlac' },
+        'italy-am':  { label: 'Italy | Aeronautica Militare', cls: 'italyam' },
+        'uk-tna':    { label: 'United Kingdom | Ministry of Defence', cls: 'uktna' },
+        'chile-sefaa': { label: 'Chile | SEFAA / DGAC', cls: 'chilesefaa' },
+        'institution': { label: 'Institutions',      cls: 'inst' },
+    };
+
+    var INST_TYPE_LABELS = { gov: 'Government program', research: 'Research organization', academic: 'University program', observatory: 'Observatory / instrumented station', seti: 'SETI / technosignature organization', civilian: 'Civilian research organization', governance: 'Governance body', archive: 'Archive' };
+
+    // ---- lazy reference data (shared with the globe; see git/data/) ----------
+    var geoAliases = null, marineFeatures = null;
+    var refPromise = null;
+
+    // Region names (US-CA -> "California"), so a row that only carries an ISO code
+    // still shows a place a human recognizes instead of a two-letter stub.
+    var regionNames = null;
+
+    function loadRefData() {
+        if (refPromise) return refPromise;
+        refPromise = Promise.all([
+            fetch('data/geo-aliases.json')
+                .then(function (r) { return r.ok ? r.json() : { aliases: {} }; })
+                .then(function (j) { geoAliases = j.aliases || {}; })
+                .catch(function () { geoAliases = {}; }),
+            fetch(UAP_SUPABASE_URL + '/rest/v1/regions?select=geo_code,name', {
+                headers: { apikey: UAP_ANON_KEY, Authorization: 'Bearer ' + UAP_ANON_KEY }
+            })
+                .then(function (r) { return r.ok ? r.json() : []; })
+                .then(function (rows) {
+                    regionNames = {};
+                    (rows || []).forEach(function (r) { regionNames[r.geo_code] = r.name; });
+                })
+                .catch(function () { regionNames = {}; }),
+        ]);
+        return refPromise;
+    }
+
+    function placeName(regionCode, isoCountry) {
+        if (!regionNames) return regionCode || isoCountry || '—';
+        var sub = regionCode && regionNames[regionCode];
+        var country = isoCountry && regionNames[isoCountry];
+        if (sub && country) return sub + ', ' + country;
+        return sub || country || regionCode || isoCountry || '—';
+    }
+
+    // The marine gazetteer is ~1 MB, so it only loads if a sea record is opened.
+    var marinePromise = null;
+    function loadMarine() {
+        if (marinePromise) return marinePromise;
+        marinePromise = fetch('data/marine.geojson')
+            .then(function (r) { return r.ok ? r.json() : { features: [] }; })
+            .then(function (fc) { marineFeatures = fc.features || []; })
+            .catch(function () { marineFeatures = []; });
+        return marinePromise;
+    }
+
+    function inRing(lat, lng, ring) {
+        var inside = false;
+        for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+            var xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1];
+            if (((yi > lat) !== (yj > lat)) && (lng < ((xj - xi) * (lat - yi)) / (yj - yi + 1e-12) + xi)) inside = !inside;
+        }
+        return inside;
+    }
+    function inPoly(lat, lng, rings) {
+        if (!rings.length || !inRing(lat, lng, rings[0])) return false;
+        for (var h = 1; h < rings.length; h++) if (inRing(lat, lng, rings[h])) return false;
+        return true;
+    }
+    function marineName(lat, lng) {
+        if (!marineFeatures || lat == null || lng == null) return null;
+        for (var i = 0; i < marineFeatures.length; i++) {
+            var f = marineFeatures[i], g = f.geometry;
+            if (!g) continue;
+            var hit = false;
+            if (g.type === 'Polygon') hit = inPoly(lat, lng, g.coordinates);
+            else if (g.type === 'MultiPolygon') {
+                for (var p = 0; p < g.coordinates.length && !hit; p++) hit = inPoly(lat, lng, g.coordinates[p]);
+            }
+            if (hit) {
+                var n = f.properties && f.properties.name;
+                // Natural Earth shouts ocean names; smaller bodies are title case.
+                return (n && n === n.toUpperCase())
+                    ? n.toLowerCase().replace(/\b([a-z])/g, function (m, c) { return c.toUpperCase(); })
+                    : n;
+            }
+        }
+        return null;
+    }
+
+    // ---- normalize any source row into the canonical field set --------------
+    // Location resolution order matters: the alias table is consulted BEFORE the
+    // coordinate test, because tokens like CENTCOM DO carry a crude region
+    // centroid in the source data and would otherwise render as a bare, meaningless
+    // string sitting on a point that implies precision it does not have.
+    function normalizeRow(row) {
+        var isInst = !!row.inst_type;
+        var src = isInst ? 'institution' : row.source;
+        var domain = row.uap_domain || null;
+        var name = row.location_name || null;
+        var lat = (typeof row.lat === 'number') ? row.lat : null;
+        var lng = (typeof row.lng === 'number') ? row.lng : null;
+
+        var env, location, locNote = null;
+        if (domain === 'space')      { env = 'earth-orbit'; location = 'Earth orbit'; lat = lng = null; }
+        else if (domain === 'lunar') { env = 'lunar';       location = 'Lunar';       lat = lng = null; }
+        else {
+            var alias = name && geoAliases && geoAliases[name];
+            if (alias) {
+                // A combatant command or a time zone is not a coordinate.
+                env = 'non-geo'; location = alias.label; locNote = alias.note; lat = lng = null;
+            } else if (domain === 'sea') {
+                env = 'sea'; location = marineName(lat, lng) || name || 'Open water';
+            } else if (lat != null && name) { env = 'surface'; location = name; }
+            else if (lat != null)           { env = 'surface'; location = row.country || placeName(row.region_code, row.iso_country); }
+            else {
+                env = 'non-geo'; location = name || placeName(row.region_code, row.iso_country) || row.parent_org || row.agency || '-';
+                // Honest copy for the two sources that ship no location text at
+                // all (they stay unpinned by D-002 - never invent a coordinate).
+                if (!name && src === 'uk-tna' && row.record_type === 'file') {
+                    locNote = 'Ministry file covering multiple reports; no single incident location.';
+                } else if (!name && src === 'war-gov') {
+                    location = 'Not stated in release';
+                    locNote = 'The releasing agency did not state an incident location.';
+                }
+            }
+            // D-001: a region/country-precision pin sits at a centroid, and the
+            // Location row says so (the map highlights the region it refers to).
+            if (lat != null && !locNote && (row.geo_precision === 'region' || row.geo_precision === 'country')) {
+                locNote = 'Pin sits at a region-level centroid, not an exact incident position. The map highlights the region this record refers to.';
+            }
+        }
+
+        // External ID + Title: every source folds its own id into the title string.
+        var externalId = null, title = row.title || row.name || '';
+        if (src === 'war-gov') {
+            var q = title.match(/^(.*?),\s*"(.*)"\s*$/);
+            var pl = title.match(/^([A-Z]+-UAP-[A-Z0-9]+),\s*(.+)$/);
+            if (q)       { externalId = q[1].trim();  title = q[2].trim(); }
+            else if (pl) { externalId = pl[1].trim(); title = pl[2].trim(); }
+        } else if (src === 'blue-book') {
+            externalId = 'Blue Book #' + String(row.source_record_id || '').split(':').pop();
+            title = title.replace(/^USAF Blue Book case #\d+\s*—\s*/, '');
+        } else if (src === 'geipan') {
+            externalId = 'GEIPAN ' + row.source_record_id;
+            var stripped = title.replace(/^GEIPAN \S+\s*—\s*/, '');
+            // 43 cases are département-level with no commune in the title, so the
+            // strip is a no-op; fall back to the place rather than showing the id.
+            title = (!stripped || stripped === (row.title || '')) ? (name || row.departement || '—') : stripped;
+        } else if (src === 'canada-lac') {
+            // caseNumber carries the LAC file citation (e.g. "S-940-5")
+            externalId = row.case_number ? 'LAC ' + row.case_number : null;
+        } else if (src === 'uk-tna') {
+            externalId = row.case_number || null;   // TNA reference, e.g. DEFE 24/1948
+            title = title.replace(/^[A-Z]+ [\d/]+\s*—\s*/, '');
+        } else if (src === 'italy-am') {
+            externalId = row.source_record_id ? 'AM ' + row.source_record_id : null;
+        }
+
+        var detail = null;
+        // war-gov: no Detail row — `redaction` exists neither in uap_records nor
+        // in the built wargov JSON (0/222 records carry it). Resurrecting the
+        // flag is an upstream pipeline task, tracked in CHANGELOG Open.
+        if (src === 'blue-book')        detail = 'USAF conclusion: UNKNOWN';
+        else if (src === 'geipan')      detail = GEIPAN_CLASS_GLOSS[row.class_code] || (row.class_code ? 'class ' + row.class_code : null);
+        else if (src === 'canada-lac')  detail = row.release ? null : (row.license && /public domain/i.test(row.license) ? 'Crown copyright expired — public domain by age' : 'Crown copyright (Canada) — facts + our own gloss');
+        else if (src === 'uk-tna')      detail = row.record_type === 'file' ? 'MoD file of reports — see the covering dates' : 'MoD-documented case';
+        else if (src === 'italy-am')    detail = 'Aeronautica Militare: published as unidentified (OVNI)';
+        else if (src === 'chile-sefaa') detail = 'SEFAA/DGAC: closed as “Relato” (testimony, no determined explanation)';
+        else if (src === 'institution') detail = row.status ? (row.status.charAt(0).toUpperCase() + row.status.slice(1)) : null;
+
+        // The source PILL points at the source's canonical landing page, not
+        // the individual asset: war.gov records' source_url is often a DVIDS
+        // video or a raw PDF (that belongs on the file tile) — the pill should
+        // open the DoW's PURSUE UAP page. Only war-gov needs the override; the
+        // other sources' source_url already IS the record's catalogue entry.
+        var CANONICAL_SOURCE = { 'war-gov': 'https://www.war.gov/UFO/' };
+        var sourceUrl = CANONICAL_SOURCE[src] || row.source_url || row.url || null;
+
+        return {
+            gislink: row.gislink,
+            src: src,
+            externalId: externalId,
+            title: title || row.gislink,
+            sourceLabel: (SOURCE_META[src] || {}).label || src,
+            sourceCls: (SOURCE_META[src] || {}).cls || 'other',
+            sourceUrl: sourceUrl,
+            recordType: isInst ? 'institution' : (row.record_type || 'case'),
+            location: location,
+            locationNote: locNote,
+            env: env,
+            lat: lat, lng: lng,
+            geoPrecision: row.geo_precision || null,
+            incidentDate: row.event_date || null,
+            reportDate: row.release_date || null,     // war.gov only — never fabricated
+            agency: row.agency || row.parent_org || (src === 'geipan' ? 'GEIPAN / CNES (France)' : null),
+            detail: detail,
+            summary: row.summary || row.description || row.blurb || null,
+            raw: row,
+        };
+    }
+
+    function esc(s) {
+        return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // TiddlyWiki attribute values are RAW — parseStringLiteral never decodes
+    // entities — so esc() inside href="…" would ship a literal '&amp;' to the
+    // server and break any query string. The only character that can break a
+    // double-quoted TW attribute is the quote itself; for URLs, %-encode it.
+    function escUrlAttr(u) {
+        return String(u == null ? '' : u).replace(/"/g, '%22');
+    }
+
+    // Live favicon for any external URL (DuckDuckGo's icon service — no key,
+    // no referrer, hidden on error). Same helper the shell uses on board
+    // cards; here it emits an <img> into the esc()'d card HTML. Returns '' for
+    // non-http(s) or hostless URLs.
+    function faviconImg(u) {
+        var host;
+        try { var x = new URL(u); if (x.protocol !== 'http:' && x.protocol !== 'https:') return ''; host = x.hostname.replace(/^www\./i, ''); }
+        catch (e) { return ''; }
+        if (!host || host.indexOf('.') === -1) return '';
+        return '<img class="vv-favicon" src="https://icons.duckduckgo.com/ip3/' + esc(host) + '.ico" alt="" aria-hidden="true" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">';
+    }
+
+    // Dates display in international military style (26 OCT 1966); partial
+    // dates keep their precision (OCT 1966 / 1966). ISO and US M/D/YY inputs
+    // are normalized; free-text source strings ("Late 2025") pass through —
+    // rewriting them would fabricate precision the source never gave.
+    var VV_MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+    function fmtDate(s) {
+        if (!s) return s;
+        var iso = String(s).match(/^(\d{4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?$/);
+        if (iso) {
+            var out = iso[1];
+            if (iso[2] && VV_MONTHS[+iso[2] - 1]) out = VV_MONTHS[+iso[2] - 1] + ' ' + out;
+            if (iso[3]) out = (+iso[3]) + ' ' + out;
+            return out;
+        }
+        var us = String(s).match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+        if (us && VV_MONTHS[+us[1] - 1]) {
+            var y = us[3].length === 2 ? '20' + us[3] : us[3];
+            return (+us[2]) + ' ' + VV_MONTHS[+us[1] - 1] + ' ' + y;
+        }
+        return s;
+    }
+
+    // Provenance differs per source — this is the ONE place cards diverge.
+    function provenance(n) {
+        var r = n.raw;
+        if (n.src === 'war-gov')   return 'US Department of War PURSUE UAP release (' + esc(r.source_record_id) + '), as of ' + esc(r.source_as_of) + '. ' + esc(r.license) + '. Metadata via the zexiro/uap-disclosure-archive mirror.';
+        if (n.src === 'blue-book') return 'USAF Project Blue Book (1947–1969), case closed as UNKNOWN. ' + (r.nara_match === 'case' ? 'Source link opens this case’s digitized file' : 'Digitized case files live') + ' in the U.S. National Archives catalog, sanitized series NAID 597821. US Government records, public domain (17 U.S.C. §105); records courtesy of NARA. Index and geocoding: NICAP list via zexiro/uap-disclosure-archive (as of ' + esc(r.source_as_of) + ').';
+        if (n.src === 'geipan')    return 'Facts from the official GEIPAN bulk export of ' + esc(r.source_as_of) + '; the classification gloss is our own. Educational, non-commercial use.';
+        if (n.src === 'canada-lac') return 'Library and Archives Canada, "Canada’s UFOs: Search the Archives" database (mirrored ' + esc(r.source_as_of) + ', before its infrastructure is decommissioned). ' + esc(r.license || '') + '. Records courtesy of Library and Archives Canada. Facts + our own gloss; geocoding © OpenStreetMap contributors (Nominatim).';
+        if (n.src === 'uk-tna')    return 'UK Ministry of Defence UFO files at The National Archives, Kew (' + esc(r.case_number || '') + '). Contains public sector information licensed under the Open Government Licence v3.0. Record page images are not reproduced — the source link opens the file’s catalogue entry at TNA.';
+        if (n.src === 'italy-am')  return 'Italian Air Force (Aeronautica Militare) public OVNI reporting archive, as of ' + esc(r.source_as_of) + '; entries the AM published as unidentified. Facts + our own gloss; the source link opens the AM’s own PDF. Geocoding © OpenStreetMap contributors (Nominatim).';
+        if (n.src === 'chile-sefaa') return 'Chile’s SEFAA / DGAC anomalous-aerial-phenomena archive (sefaa.dgac.gob.cl), mirrored ' + esc(r.source_as_of) + '. Scope: cases SEFAA closed as “Relato” (testimony recorded without a determined explanation). Case text © SEFAA/DGAC, shown as attributed content; the source link opens the SEFAA case PDF. Facts + our own English gloss; geocoding © OpenStreetMap contributors (Nominatim).';
+        // NB: this prose only ever lands in a title attribute, which TiddlyWiki
+        // treats as a raw string — write '&', never '&amp;' (it would display
+        // literally in the tooltip).
+        if (n.src === 'institution') return 'UAP & SETI Organizations Master Catalog (verified edition, Jul 2026)' + (r.catalog_section ? ' — §' + esc(r.catalog_section) : '') + '.';
+        return '';
+    }
+
+    // Plain-text provenance for tooltip use (source pill on record cards, the
+    // institution footer). Tooltips are DOM title strings / TW raw attributes —
+    // entities would display literally, so undo the esc() on dynamic parts and
+    // swap double quotes for apostrophes. GEIPAN's mandatory educational-use
+    // notice (EN + the CNES French verbatim) rides here too: the on-card notice
+    // paragraph was retired 2026-07-16 — full terms live in the site terms, the
+    // notice on every GEIPAN card survives in this tooltip (see D-022).
+    function provTooltip(n) {
+        var t = provenance(n).replace(/<[^>]*>/g, '')
+            .replace(/&quot;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+            .replace(/"/g, "'");
+        if (n.src === 'geipan') {
+            t += ' This document is displayed for educational purposes and is taken from the GEIPAN website. Protected information — all rights reserved © CNES (2026). « ' + GEIPAN_NOTICE + ' »';
+        }
+        return t;
+    }
+
+    // ---- pseudo-thumbnail file tiles ----------------------------------------
+    // Real document previews are unavailable (war.gov blocks hotlinking — D-006
+    // — and none of the archives serve thumbnails), so each source file gets a
+    // stylized PLACEHOLDER tile (thumbnails/<kind>-<variant>.svg) instead. The
+    // tile art is an illustration of the file's KIND — document / report /
+    // video / photo — never a preview of its content, and the markup says so.
+    // Every RECORD card gets at least one tile: the primary source document.
+    // Institution cards get none — their link is an organization's website,
+    // not a source record, and document art on it would misstate what's there.
+    var THUMB_VARIANTS = ['320x180', '220x160', '400x250', '240x320', '300x300', '480x200'];
+    function thumbSeed(s) {
+        var h = 0;
+        s = String(s || '');
+        for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+        return h;
+    }
+    function fileTiles(n) {
+        var r = n.raw, tiles = [];
+        if (n.src === 'war-gov' && r.media && r.media.length) {
+            // war.gov ships the actual documents/videos/audio — one tile per file.
+            // Brand by ORIGINATING AGENCY, not the hosting platform: NASA films
+            // (Apollo tapes etc.) are distributed via DoD's DVIDS but are NASA
+            // records — say NASA + carry the NASA favicon, not "DVIDS". Non-NASA
+            // rows keep the platform label (DVIDS for video/audio, war.gov for docs).
+            var isNasa = n.agency === 'NASA' || String(r.sourceRecordId || '').toUpperCase().indexOf('NASA') === 0;
+            r.media.forEach(function (m) {
+                if (!m || !m.url) return;
+                var kind  = m.type === 'video' ? 'video' : m.type === 'image' ? 'photo' : m.type === 'audio' ? 'audio' : 'document';
+                var noun  = m.type === 'video' ? 'Video' : m.type === 'image' ? 'Imagery' : m.type === 'audio' ? 'Audio' : 'Document';
+                var verb  = m.type === 'video' ? 'watch the full video' : m.type === 'image' ? 'view the full image' : m.type === 'audio' ? 'listen to the full audio' : 'read the full document';
+                var brand = isNasa ? 'NASA' : (m.type === 'video' || m.type === 'audio' ? 'DVIDS' : 'war.gov');
+                var label = (!isNasa && m.type === 'image') ? 'Imagery' : noun + ' (' + brand + ')';
+                tiles.push({ kind: kind, label: label, url: m.url, tip: verb + ' at ' + brand, favHost: isNasa ? 'nasa.gov' : null });
+            });
+        } else if (n.src === 'blue-book' && n.sourceUrl) {
+            tiles.push(r.nara_match === 'case'
+                ? { kind: 'report', label: 'NARA case file', url: n.sourceUrl, tip: 'read the full case file at NARA' }
+                : { kind: 'report', label: 'Blue Book series (NARA)', url: n.sourceUrl, tip: 'browse the Blue Book series at NARA' });
+        } else if (n.src === 'geipan' && n.sourceUrl) {
+            tiles.push({ kind: 'report', label: 'Case file (GEIPAN)', url: n.sourceUrl, tip: 'read the full case file at GEIPAN' });
+        } else if (n.src === 'italy-am' && n.sourceUrl) {
+            tiles.push({ kind: 'document', label: 'Case PDF (AM)', url: n.sourceUrl, tip: 'read the full case PDF at Aeronautica Militare' });
+        } else if (n.src === 'chile-sefaa' && n.sourceUrl) {
+            tiles.push({ kind: 'document', label: 'Case PDF (SEFAA)', url: n.sourceUrl, tip: 'read the full case report at SEFAA / DGAC' });
+        } else if (n.src === 'uk-tna' && n.sourceUrl) {
+            tiles.push({ kind: 'document', label: (r.record_type === 'file' ? 'File' : 'Record') + ' at TNA', url: n.sourceUrl, tip: 'read the full catalogue entry at The National Archives' });
+        } else if (n.src === 'canada-lac') {
+            // One tile per digitized page, opening LAC's image VIEWER (the
+            // item page's "View image" link) — the scan itself, not the
+            // metadata landing page. Fallback: the item page.
+            if (r.media && r.media.length) {
+                r.media.forEach(function (m, i) {
+                    if (!m || !m.url) return;
+                    tiles.push({ kind: 'photo', label: r.media.length > 1 ? 'Document scan ' + (i + 1) + ' (LAC)' : 'Document scan (LAC)', url: m.url, tip: 'view the digitized page at Library and Archives Canada' });
+                });
+            } else if (n.sourceUrl) {
+                tiles.push({ kind: 'document', label: 'Document (LAC)', url: n.sourceUrl, tip: 'read the full document at Library and Archives Canada' });
+            }
+        } else if (n.src === 'institution') {
+            // No tile: an institution's link is its website, not a source record.
+            return tiles;
+        }
+        // Any RECORD source not handled above (a future source before it gets
+        // its own branch, a war.gov row with an empty media array) still gets
+        // its one guaranteed tile.
+        if (!tiles.length && n.sourceUrl) tiles.push({ kind: 'document', label: n.sourceLabel, url: n.sourceUrl, tip: 'open the source record' });
+        return tiles;
+    }
+    // Tooltip noun per tile art kind - "Open source record video." etc.
+    var TILE_TIP_NOUN = { document: 'document', report: 'case file', video: 'video', photo: 'imagery', audio: 'audio', radar: 'radar data' };
+    function fileTilesHtml(n, tiles) {
+        tiles = tiles || fileTiles(n);
+        if (!tiles.length) return '';
+        // Aspect variant cycles from a per-card seed: one card's single tile
+        // differs from its neighbours', and a multi-file card never repeats a
+        // shape — the shelf reads as distinct files, not wallpaper.
+        var seed = thumbSeed(n.gislink);
+        var h = ['<div class="vv-card-files">'];
+        tiles.forEach(function (t, i) {
+            var variant = THUMB_VARIANTS[(seed + i) % THUMB_VARIANTS.length];
+            // Optional per-agency favicon in the caption (e.g. the NASA icon on
+            // NASA records distributed via DVIDS) — streamed from DuckDuckGo's
+            // icon service, hidden if it fails to load.
+            var fav = t.favHost
+                ? '<img class="vv-tile-fav" src="https://icons.duckduckgo.com/ip3/' + esc(t.favHost) + '.ico" alt="" aria-hidden="true" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">'
+                : '';
+            h.push('<a class="vv-card-file" href="' + escUrlAttr(t.url) + '" target="_blank" rel="noopener noreferrer"' +
+                ' title="Open source record ' + esc(TILE_TIP_NOUN[t.kind] || 'files') + '.">' +
+                '<img src="thumbnails/' + esc(t.kind) + '-' + variant + '.svg" alt="" loading="lazy">' +
+                '<span class="vv-card-file-cap">' + fav + esc(t.label) + ' &#8599;</span></a>');
+        });
+        h.push('</div>');
+        return h.join('');
+    }
+
+    // ---- the dense card -----------------------------------------------------
+    function cardBody(row) {
+        var n = normalizeRow(row);
+        var h = [];
+
+        // The card is stored as text/vnd.tiddlywiki, so WITHOUT this pragma
+        // TiddlyWiki's inline wikitext rules fire inside the esc()'d HTML:
+        // a summary containing ,, or '' or {{…}} renders as subscript / bold /
+        // a transclusion instead of the source's literal text (seen live on
+        // BB-00417 / BB-00521, whose NICAP summaries contain ",,"). Restrict
+        // parsing to HTML elements + character entities; esc() handles the rest.
+        // Region cards build their own body and keep full wikitext on purpose.
+        h.push('\\rules only html entity\n');
+
+        h.push('<div class="vv-card">');
+        // (filled below; declared here so the institution branch can set it
+        // before the head renders)
+
+        // Spec grid — same fields, same order, every source. Empty fields are
+        // omitted rather than shown blank, so the grid stays tight. Records
+        // carry NO Source row: source identity + provenance moved to the source
+        // tag pill (region-pills injector; fields set in materializeUapCard).
+        // Institutions keep theirs — their card has no pills or tiles.
+        // Tiles are computed up front: the Case № links to the same source
+        // document the primary tile opens.
+        var tiles = fileTiles(n);
+        var f = [];
+        if (n.externalId) {
+            f.push(['Case &#8470;', tiles.length && tiles[0].url
+                ? '<a class="vv-card-eid" href="' + escUrlAttr(tiles[0].url) + '" target="_blank" rel="noopener noreferrer">' + esc(n.externalId) + ' &#8599;</a>'
+                : '<span class="vv-card-eid">' + esc(n.externalId) + '</span>']);
+        }
+        // Institutions read as business listings (fcATLAS entity-dashboard
+        // pattern): the org's own WEBSITE is the source of truth — rendered as
+        // the card's HEADER (enlarged favicon + host, no field label;
+        // Troy 2026-07-16) rather than a grid row. Address/phone/maps arrive
+        // from the Google Places enrichment when present.
+        var instSiteHeader = '';
+        if (n.src === 'institution' && n.sourceUrl) {
+            var instHost = String(n.sourceUrl).replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '');
+            instSiteHeader = '<a class="vv-inst-site" href="' + escUrlAttr(n.sourceUrl) + '" target="_blank" rel="noopener noreferrer" title="Open the organization\'s website">' +
+                '<img class="vv-inst-site-icon" src="https://icons.duckduckgo.com/ip3/' + esc(instHost) + '.ico" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">' +
+                '<span>' + esc(instHost) + '</span> &#8599;</a>';
+        }
+        if (n.src === 'institution' && n.raw.address) f.push(['Address', n.raw.maps_url
+            ? '<a class="vv-card-plain-link" href="' + escUrlAttr(n.raw.maps_url) + '" target="_blank" rel="noopener noreferrer" title="View on Google Maps">' + esc(n.raw.address) + ' &#8599;</a>'
+            : esc(n.raw.address)]);
+        if (n.src === 'institution' && n.raw.phone) f.push(['Phone', '<a class="vv-card-plain-link" href="tel:' + esc(String(n.raw.phone).replace(/[^0-9+]/g, '')) + '">' + esc(n.raw.phone) + '</a>']);
+        if (n.src === 'institution' && n.raw.inst_type) f.push(['Type', esc(INST_TYPE_LABELS[n.raw.inst_type] || n.raw.inst_type)]);
+        f.push(['Location', esc(n.location) + (n.locationNote ? ' <span class="vv-card-hint" title="' + esc(n.locationNote) + '">?</span>' : '')]);
+        if (n.incidentDate) f.push(['Incident', esc(fmtDate(n.incidentDate))]);
+        if (n.reportDate)   f.push(['Reported', esc(fmtDate(n.reportDate))]);
+        if (n.agency)       f.push(['Agency', esc(n.agency)]);
+        if (n.detail)       f.push(['Detail', esc(n.detail)]);
+        // (Coordinates row retired 2026-07-16 — the pin already shows the
+        // position; lat/lng still drive env/location resolution above.)
+        if (n.src === 'geipan' && n.raw.phenomenon) f.push(['Phenomenon', esc(n.raw.phenomenon)]);
+        if (n.src === 'blue-book' && n.raw.nara_naid) f.push(['NARA ID', esc(String(n.raw.nara_naid))]);
+        if (n.src === 'institution' && n.raw.years) f.push(['Years', esc(n.raw.years)]);
+
+        // Two-column head: spec grid + the source-file tile column side by side.
+        // Tiles sit BESIDE the bordered <dl> (a non-dt/dd child inside it would
+        // be invalid HTML and double-box the dark tile art). fileTilesHtml()
+        // returns '' for institutions, so their head degrades to grid-only.
+        if (instSiteHeader) h.push(instSiteHeader);
+        h.push('<div class="vv-card-head">');
+        h.push('<dl class="vv-card-grid">');
+        f.forEach(function (kv) {
+            h.push('<dt>' + kv[0] + '</dt><dd>' + kv[1] + '</dd>');
+        });
+        h.push('</dl>');
+        h.push(fileTilesHtml(n, tiles));
+        h.push('</div>');
+
+        // Body prose vs the collapsed document panel (CARD_BODY_FULLTEXT_SPEC;
+        // layout corrected per Troy 2026-07-16): the card's OPEN body prose is
+        // the most READABLE long-form text we may show. For Track-2 sources
+        // (GEIPAN, Italy) that is our own AI-assisted write-up, marked by the
+        // muted line under it. For every other source it is the record
+        // summary. The collapsed paper panel holds the SOURCE side: actual
+        // source text where it exists (Track 1, PD/OGL; short ones start
+        // open), or the terse source summary line for Track-2 sources - and
+        // on GEIPAN the educational notice + CNES French verbatim ride at the
+        // end of the panel (the source pill tooltip keeps its copy).
+        // Everything is esc()'d - OCR/source text is data, never markup.
+        // opts.origParagraphs + opts.origLang => the body has a VegaVault English
+        // translation (shown by default) alongside the original source text; a
+        // language toggle swaps them client-side (delegated handler, installed
+        // once). Without opts it renders a single-language panel as before.
+        function docPanel(label, paragraphs, extraNotesHtml, startOpen, opts) {
+            var paras = function (arr) { return arr.map(function (c) { return '<p>' + esc(String(c).trim()) + '</p>'; }).join(''); };
+            var hasTx = opts && opts.origParagraphs && opts.origParagraphs.length && opts.origLang && opts.origLang !== 'en';
+            var inner = [];
+            if (hasTx) {
+                var origName = LANG_NAMES[opts.origLang] || opts.origLang.toUpperCase();
+                var pref = (typeof window !== 'undefined' && window.vvGetLang && window.vvGetLang()) || 'en';
+                var showOrig = pref === opts.origLang; // global pref picks first shown
+                inner.push('<div class="vv-doc-langbar" role="group" aria-label="Body language">' +
+                    '<button type="button" class="vv-doc-langbtn' + (showOrig ? '' : ' is-active') + '" data-lang="en">English</button>' +
+                    '<button type="button" class="vv-doc-langbtn' + (showOrig ? ' is-active' : '') + '" data-lang="' + esc(opts.origLang) + '">' + esc(origName) + '</button></div>');
+                inner.push('<div class="vv-doc-text" data-lang="en"' + (showOrig ? ' hidden' : '') + '>' + paras(paragraphs) + '</div>');
+                inner.push('<div class="vv-doc-text" data-lang="' + esc(opts.origLang) + '"' + (showOrig ? '' : ' hidden') + '>' + paras(opts.origParagraphs) + '</div>');
+            } else {
+                inner.push(paras(paragraphs));
+            }
+            if (extraNotesHtml) inner.push(extraNotesHtml);
+            if (!inner.join('').trim()) return;
+            h.push('<details class="vv-card-doc"' + (startOpen ? ' open' : '') + '>');
+            // the expand/collapse indicator is CSS (summary::before/after) so it
+            // can swap with the [open] state
+            h.push('<summary>' + esc(label) + '</summary>');
+            h.push('<div class="vv-card-doc-body">' + inner.join('') + '</div>');
+            h.push('</details>');
+        }
+        var geipanNote = n.src === 'geipan'
+            ? '<p class="vv-card-doc-note">This document is displayed for educational purposes and is taken from the GEIPAN website. Protected information — all rights reserved © CNES (2026). « ' + esc(GEIPAN_NOTICE) + ' »</p>'
+            : '';
+        // D-030: every body is the source's actual text (or a clearly-marked
+        // VegaVault facts note where extraction failed) — the retired
+        // 'vegavault-generated' flowing-paragraph treatment is gone. Reserved
+        // sources get an attribution note alongside the GEIPAN CNES notice.
+        var sourceNote = '';
+        if (n.src === 'italy-am' && n.raw.body_long_source === 'source-text-reserved') {
+            sourceNote = '<p class="vv-card-doc-note">Source text © Aeronautica Militare (Italia), reproduced as attributed content from the linked archive document.</p>';
+        } else if (n.src === 'chile-sefaa' && n.raw.body_long) {
+            sourceNote = '<p class="vv-card-doc-note">Case text © SEFAA / DGAC (Chile), reproduced as attributed content from the linked case report.</p>';
+        } else if (n.src === 'canada-lac' && n.raw.body_long) {
+            sourceNote = '<p class="vv-card-doc-note">Transcribed from the digitized document; records courtesy of Library and Archives Canada.</p>';
+        }
+        // Every card's collapsed paper panel carries the SAME title (Troy
+        // 2026-07-16); licensing prose stays on the source pill tooltip.
+        var PANEL_LABEL = 'Source text';
+
+        {
+            if (n.summary) {
+                // Institution bodies prefer the Wikipedia-sourced description
+                // (see the summary fallback chain in normalizeRow); CC BY-SA
+                // requires the article + license to be named where it's used.
+                var wikiAttr = '';
+                if (n.src === 'institution' && n.raw.description && n.summary === n.raw.description && n.raw.description_source_url) {
+                    wikiAttr = ' <span class="vv-card-genmark">Description from the Wikipedia article <a href="' + escUrlAttr(n.raw.description_source_url) + '" target="_blank" rel="noopener noreferrer">' + esc(n.raw.description_source_title || 'Wikipedia') + '</a>, licensed ' + esc(n.raw.description_license || 'CC BY-SA 4.0') + '.</span>';
+                }
+                h.push('<p class="vv-card-summary">' + esc(n.summary) + wikiAttr + '</p>');
+            }
+            if (n.raw.body_long && n.raw.body_long !== n.summary) {
+                var CAP = 400; // bound the DOM on very long documents
+                // English translation (body_long_en) is the DEFAULT display where
+                // present; the original attributed source text (body_long) rides
+                // alongside under a language toggle (D-032). body_long_lang is the
+                // original's language; 'en' / null means no translation exists.
+                var origLang = n.raw.body_long_lang || 'en';
+                var hasEn = n.raw.body_long_en && origLang !== 'en';
+                var enText = hasEn ? String(n.raw.body_long_en) : String(n.raw.body_long);
+                var enChunks = enText.split(/\n{2,}/).filter(function (c) { return c.trim(); });
+                var origChunks = hasEn ? String(n.raw.body_long).split(/\n{2,}/).filter(function (c) { return c.trim(); }) : [];
+                var truncated = enChunks.length > CAP || origChunks.length > CAP;
+                var notes = (truncated ? '<p class="vv-card-doc-note">Text truncated for display — read the complete document at the source link above.</p>' : '') +
+                    (hasEn ? '<p class="vv-card-doc-note">English translation by VegaVault; the original ' + esc(LANG_NAMES[origLang] || origLang) + ' text is available above.</p>' : '') +
+                    geipanNote + sourceNote;
+                docPanel(PANEL_LABEL, enChunks.slice(0, CAP), notes, enText.length <= 900,
+                    hasEn ? { origParagraphs: origChunks.slice(0, CAP), origLang: origLang } : null);
+            } else if (geipanNote || sourceNote) {
+                docPanel(PANEL_LABEL, [], geipanNote + sourceNote, false);
+            }
+        }
+
+        // No provenance footer on any card: records carry their prose on the
+        // source pill's tooltip (provTooltip); institutions are business
+        // listings whose Website row IS the source (Troy, 2026-07-16).
+        h.push('</div>');
+        return h.join('');
+    }
+
+    var UAP_SOURCE_TAGS = { 'war-gov': 'WarGov', 'blue-book': 'BlueBook', 'geipan': 'GEIPAN', 'canada-lac': 'CanadaLAC', 'italy-am': 'ItalyAM', 'uk-tna': 'UKTNA', 'chile-sefaa': 'ChileSEFAA' };
+
+    // Card-body language (D-032): English is the default; the original source
+    // language rides under a per-card toggle. The topbar language selector sets
+    // a global preference (which language shows first) shared via localStorage.
+    var LANG_NAMES = { en: 'English', fr: 'Français', it: 'Italiano', es: 'Español', de: 'Deutsch' };
+
+    function safeCardTitle(raw, gislink) {
+        var title = String(raw || gislink).replace(/[\\/:*?"<>|[\]{}]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+        if ($tw.wiki.getTiddler(title)) title = title + ' (' + gislink + ')';
+        return title;
+    }
+
+    function sbFetchOne(path) {
+        return fetch(UAP_SUPABASE_URL + '/rest/v1/' + path, {
+            headers: { apikey: UAP_ANON_KEY, Authorization: 'Bearer ' + UAP_ANON_KEY }
+        }).then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+        }).then(function (rows) { return rows && rows.length ? rows[0] : null; });
+    }
+
+    var regionPromises = {};
+    function fetchRegionRow(geo) {
+        if (!regionPromises[geo]) {
+            regionPromises[geo] = sbFetchOne('regions?geo_code=eq.' + encodeURIComponent(geo) + '&limit=1')
+                .catch(function (e) { delete regionPromises[geo]; throw e; });
+        }
+        return regionPromises[geo];
+    }
+    // Subregion parents with boundary layers today; used only if the parent's
+    // regions row can't be fetched.
+    var REGION_PARENT_FALLBACK = { US: 'United States', FR: 'France' };
+    // Create (or find) a region card tiddler WITHOUT navigating. Returns a
+    // promise of the tiddler title (null when the region row is missing).
+    function ensureRegionTiddler(gislink) {
+        var geo = gislink.replace(/^GEO-/, '');
+        return fetchRegionRow(geo).then(function (row) {
+            if (!row) { console.warn('[Parent Message Handler] No region row for:', gislink); return null; }
+            // Subregion title bars read "Alaska | United States" (D-022's
+            // Country | Agency rhythm) - resolve the parent's display name.
+            var isSub = row.parent && row.parent !== 'WORLD';
+            var parentName = isSub
+                ? fetchRegionRow(row.parent)
+                    .then(function (p) { return (p && p.name) || REGION_PARENT_FALLBACK[row.parent] || row.parent; })
+                    .catch(function () { return REGION_PARENT_FALLBACK[row.parent] || row.parent; })
+                : Promise.resolve(null);
+            return parentName.then(function (pName) { return { row: row, displayTitle: isSub && pName ? row.name + ' | ' + pName : null }; });
+        }).then(function (r) {
+            if (!r) return null;
+            var row = r.row;
+            var geo2 = gislink.replace(/^GEO-/, '');
+            var existing = $tw.wiki.filterTiddlers('[gislink[' + gislink + ']]');
+            if (!existing.length) {
+                var title = safeCardTitle(row.name, gislink);
+                var body = [];
+                // Body = the stats dashboard, then the in-body reports table (a
+                // paginated, sortable/filterable file-system listing of this
+                // region's records, hydrated by $:/custom/region-reports-table).
+                // The region name lives in the title bar; the live record count
+                // is injected into it by the dashboard script.
+                body.push('<div class="vv-region-dash" data-geo="' + geo2 + '" style="background:rgba(51,53,57,0.22);border:1px solid #3B3E43;border-radius:3px;padding:10px;"></div>', '');
+                body.push('<div class="vv-region-reports" data-geo="' + geo2 + '"></div>', '');
+                var fields = {
+                    title: title,
+                    tags: 'Region' + (row.parent && row.parent !== 'WORLD' ? ' ' + row.parent : ''),
+                    gislink: gislink,
+                    'geo-code': geo2,
+                    level: row.level,
+                    parent: row.parent || '',
+                    'subdivision-term': row.subdivision_term || '',
+                    'transient-card': 'yes',
+                    type: 'text/vnd.tiddlywiki',
+                    text: body.join('\n'),
+                };
+                if (r.displayTitle) fields['custom-title'] = r.displayTitle;
+                $tw.wiki.addTiddler(new $tw.Tiddler(fields));
+                console.log('[Parent Message Handler] Materialized region card:', gislink, '→', title);
+                return title;
+            }
+            if (r.displayTitle) {
+                // Card already materialized this session - refresh the display
+                // title in place if the format changed.
+                var t = $tw.wiki.getTiddler(existing[0]);
+                if (t && t.fields['custom-title'] !== r.displayTitle) {
+                    $tw.wiki.addTiddler(new $tw.Tiddler(t, { 'custom-title': r.displayTitle }));
+                }
+            }
+            return existing[0];
+        });
+    }
+    function materializeRegionCard(gislink, fromHistory) {
+        ensureRegionTiddler(gislink).then(function (title) {
+            if (title) navigateByGislink(gislink, fromHistory);
+        }).catch(function (e) {
+            console.warn('[Parent Message Handler] Region fetch failed:', gislink, e);
+        });
+    }
+    // Dashboard Governments rows (2026-07-16): the source AGENCY's institution
+    // card opens on top while the associated COUNTRY card joins the river
+    // COLLAPSED beneath it. '$:/state/folded/<title>' text 'show' = folded
+    // (see the fold-actions toggle in the custom-title template).
+    window.vvOpenRegionCollapsed = function (gislink) {
+        ensureRegionTiddler(gislink).then(function (title) {
+            if (!title) return;
+            $tw.wiki.setText('$:/state/folded/' + title, 'text', null, 'show');
+            var storyList = $tw.wiki.getTiddlerList('$:/StoryList');
+            if (storyList.indexOf(title) === -1) {
+                storyList.splice(Math.min(1, storyList.length), 0, title);
+                $tw.wiki.setText('$:/StoryList', 'list', null, $tw.utils.stringifyList(storyList));
+            }
+        }).catch(function () {});
+    };
+
+
+    // ---- Off-world region cards ------------------------------------------
+    // Four display regions bucket the 20 orbital/lunar war.gov records.
+    // KEEP THE CLASSIFIER IN SYNC with region-picker.tid (owBucket there).
+    // The lunar split is a display judgement: the -VM imagery series carries
+    // landing-site coordinates (surface); "Cislunar Space" is neither orbit
+    // nor surface; the remaining lunar transcripts/debriefings read as
+    // lunar-operations observations (orbit).
+    var OW_REGIONS = {
+        'OW-EO': { name: 'Earth Orbit',   blurb: 'Orbital mission records — selecting a record draws its illustrative mission orbit on the globe.' },
+        'OW-LO': { name: 'Lunar Orbit',   blurb: 'Mission transcripts and debriefings from lunar operations — selecting a record flies the globe to the Moon.' },
+        'OW-LS': { name: 'Lunar Surface', blurb: 'Lunar-surface imagery records from the Apollo landing sites.' },
+        'OW-OS': { name: 'Other Space',   blurb: 'Records from cislunar and other deep space — beyond Earth orbit, short of the Moon.' },
+    };
+    function owBucket(r) {
+        if (r.domain === 'space') return 'OW-EO';
+        if (r.domain !== 'lunar') return null;
+        if (/cislunar/i.test(r.locationName || '')) return 'OW-OS';
+        if (/-VM\d/i.test(String(r.sourceRecordId || ''))) return 'OW-LS';
+        return 'OW-LO';
+    }
+    var owWargovPromise = null;
+    function getOwWargov() {
+        if (!owWargovPromise) {
+            owWargovPromise = fetch('data/uap-wargov.json')
+                .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+                .catch(function (e) { owWargovPromise = null; throw e; });
+        }
+        return owWargovPromise;
+    }
+    function materializeOffworldRegionCard(gislink, fromHistory) {
+        var code = gislink.replace(/^GEO-/, '');
+        var meta = OW_REGIONS[code];
+        if (!meta) return;
+        getOwWargov().then(function (data) {
+            if (!$tw.wiki.filterTiddlers('[gislink[' + gislink + ']]').length) {
+                var recs = Object.values(data.records || {}).filter(function (r) { return owBucket(r) === code; });
+                recs.sort(function (a, b) { return String(a.eventDate || '').localeCompare(String(b.eventDate || '')); });
+                var h = ['\\rules only html entity\n'];
+                h.push('<div class="vv-card vv-ow-card">');
+                h.push('<p class="vv-card-summary">' + recs.length + ' declassified record' + (recs.length === 1 ? '' : 's') + ' &middot; ' + esc(meta.blurb) + '</p>');
+                h.push('<div class="vv-ow-list">');
+                recs.forEach(function (r) {
+                    h.push('<button type="button" class="vv-ow-rec" data-gislink="' + esc(r.gislink) + '">' +
+                        '<span class="vv-ow-rec-title">' + esc(r.title) + '</span>' +
+                        '<span class="vv-ow-rec-date">' + esc(fmtDate(r.eventDate || '')) + '</span></button>');
+                });
+                h.push('</div></div>');
+                // NB: no geo-code field — the custom-title template's flag
+                // branch keys on it and would request a flag-OW-*.svg that
+                // doesn't exist.
+                $tw.wiki.addTiddler(new $tw.Tiddler({
+                    title: safeCardTitle(meta.name, gislink),
+                    tags: 'OffWorldRegion',
+                    gislink: gislink,
+                    'custom-title': meta.name,
+                    env: 'non-geo',
+                    'transient-card': 'yes',
+                    type: 'text/vnd.tiddlywiki',
+                    text: h.join(''),
+                }));
+                console.log('[Parent Message Handler] Materialized off-world region card:', gislink);
+            }
+            navigateByGislink(gislink, fromHistory);
+        }).catch(function (e) {
+            console.warn('[Parent Message Handler] Off-world region fetch failed:', gislink, e);
+        });
+    }
+    // Record rows inside off-world region cards announce through the standard
+    // flyto loop (globe flies the orbit/Moon, the record card opens).
+    document.addEventListener('click', function (ev) {
+        var b = ev.target.closest && ev.target.closest('.vv-ow-rec');
+        if (!b) return;
+        ev.preventDefault();
+        var g = b.getAttribute('data-gislink');
+        try { if (g && window.top !== window) window.top.location.hash = 'flyto-record:' + encodeURIComponent(g); }
+        catch (e) { console.warn('[Parent Message Handler] off-world announce failed:', e); }
+    });
+
+    // ---- card-body language preference (D-032) ------------------------------
+    // Global default language, shared with the topbar selector via localStorage.
+    // 'en' shows English everywhere; any other code shows that language on cards
+    // whose ORIGINAL is that language (English elsewhere).
+    window.vvGetLang = function () {
+        try { return localStorage.getItem('vv-lang') || 'en'; } catch (e) { return 'en'; }
+    };
+    window.vvSetLang = function (lang) {
+        try { localStorage.setItem('vv-lang', lang); } catch (e) {}
+        // Re-apply to every open card's doc panel without a reload.
+        document.querySelectorAll('.vv-card-doc').forEach(function (panel) { applyDocLang(panel, lang); });
+        document.dispatchEvent(new CustomEvent('vv-lang-changed', { detail: { lang: lang } }));
+    };
+    function applyDocLang(panel, lang) {
+        var texts = panel.querySelectorAll('.vv-doc-text');
+        if (!texts.length) return;
+        var avail = {}; texts.forEach(function (t) { avail[t.getAttribute('data-lang')] = t; });
+        var pick = avail[lang] ? lang : 'en';           // fall back to English
+        texts.forEach(function (t) { t.hidden = t.getAttribute('data-lang') !== pick; });
+        panel.querySelectorAll('.vv-doc-langbtn').forEach(function (btn) {
+            btn.classList.toggle('is-active', btn.getAttribute('data-lang') === pick);
+        });
+    }
+    // Per-card toggle: clicking a language pill overrides just that card AND
+    // updates the global preference so other cards follow.
+    document.addEventListener('click', function (ev) {
+        var btn = ev.target.closest && ev.target.closest('.vv-doc-langbtn');
+        if (!btn) return;
+        ev.preventDefault();
+        var lang = btn.getAttribute('data-lang');
+        var panel = btn.closest('.vv-card-doc');
+        if (panel) applyDocLang(panel, lang);
+        try { localStorage.setItem('vv-lang', lang); } catch (e) {}
+    });
+
+    // Institutions and records take the SAME path: fetch the row, normalize it,
+    // render the one dense template. Only the table and the tags differ.
+    function materializeInstitutionCard(gislink, fromHistory) {
+        if (!uapRecordPromises[gislink]) {
+            uapRecordPromises[gislink] = sbFetchOne('institutions?gislink=eq.' + encodeURIComponent(gislink) + '&limit=1')
+                .catch(function (e) { delete uapRecordPromises[gislink]; throw e; });
+        }
+        Promise.all([uapRecordPromises[gislink], loadRefData()]).then(function (out) {
+            var row = out[0];
+            if (!row) { console.warn('[Parent Message Handler] No institution row for:', gislink); return; }
+            if (!$tw.wiki.filterTiddlers('[gislink[' + gislink + ']]').length) {
+                var title = safeCardTitle(row.name, gislink);
+                $tw.wiki.addTiddler(new $tw.Tiddler({
+                    title: title,
+                    tags: 'Institution' + (row.iso_country ? ' ' + row.iso_country : ''),
+                    gislink: gislink,
+                    'inst-type': row.inst_type || '',
+                    status: row.status || '',
+                    'iso-country': row.iso_country || '',
+                    'region-code': row.region_code || '',
+                    'source-url': row.url || '',
+                    env: (typeof row.lat === 'number') ? 'surface' : 'non-geo',
+                    'transient-card': 'yes',
+                    type: 'text/vnd.tiddlywiki',
+                    text: cardBody(row),
+                }));
+                console.log('[Parent Message Handler] Materialized institution card:', gislink, '→', title);
+            }
+            navigateByGislink(gislink, fromHistory);
+        }).catch(function (e) {
+            console.warn('[Parent Message Handler] Institution fetch failed:', gislink, e);
+        });
+    }
+
+    function materializeUapCard(gislink, fromHistory) {
+        fetchUapRecord(gislink).then(function (row) {
+            if (!row) { console.warn('[Parent Message Handler] No Supabase record for gislink:', gislink); return; }
+            // The alias table is needed before we can resolve Location; the marine
+            // gazetteer only for sea records (it is ~1 MB — never load it otherwise).
+            var deps = [loadRefData()];
+            if (row.uap_domain === 'sea') deps.push(loadMarine());
+            return Promise.all(deps).then(function () {
+                if (!$tw.wiki.filterTiddlers('[gislink[' + gislink + ']]').length) {
+                    var n = normalizeRow(row);
+                    var title = safeCardTitle(n.title, gislink);
+                    // Incident-region pill data: label like "Oregon, United
+                    // States" and the GEO code its click navigates to. Only
+                    // US/FR have subregion cards; everyone else gets the
+                    // country card. No iso_country → no region pill.
+                    var regionGeo = '', regionLabel = '';
+                    if (row.iso_country) {
+                        regionGeo = (row.region_code && /^(US|FR)-/.test(row.region_code)) ? row.region_code : row.iso_country;
+                        regionLabel = placeName(row.region_code, row.iso_country);
+                    }
+                    $tw.wiki.addTiddler(new $tw.Tiddler({
+                        title: title,
+                        tags: 'UAPRecord ' + (UAP_SOURCE_TAGS[row.source] || '') + ' ' + (row.uap_domain || ''),
+                        gislink: gislink,
+                        'external-id': n.externalId || '',
+                        agency: n.agency || '',
+                        'record-type': row.record_type || 'case',
+                        'event-date': row.event_date || '',
+                        'report-date': row.release_date || '',
+                        'location-name': n.location || '',
+                        'geo-precision': row.geo_precision || 'none',
+                        'uap-domain': row.uap_domain || 'air',
+                        env: n.env,                       // hidden: drives globe + filters, never displayed
+                        source: row.source,
+                        'source-record-id': row.source_record_id,
+                        'source-url': n.sourceUrl || '',
+                        'source-as-of': row.source_as_of || '',
+                        license: row.license || '',
+                        'iso-country': row.iso_country || '',      // reporting country (pills, search)
+                        'record-format': row.record_type || 'document',   // title-bar folder glyph (custom-title template)
+                        'region-geo': regionGeo,                   // incident-region pill target (region-pills)
+                        'region-label': regionLabel,               // incident-region pill label
+                        'source-label': n.sourceLabel,             // source pill label (Country | Agency)
+                        'source-prov': provTooltip(n),             // source pill tooltip (provenance + GEIPAN notice)
+                        'transient-card': 'yes',
+                        type: 'text/vnd.tiddlywiki',
+                        text: cardBody(row),
+                    }));
+                    console.log('[Parent Message Handler] Materialized card from Supabase:', gislink, '→', title);
+                }
+                navigateByGislink(gislink, fromHistory);
+            });
+        }).catch(function (e) {
+            console.warn('[Parent Message Handler] Supabase record fetch failed:', gislink, e);
+        });
+    }
+
+    function toggleSidebar(open) {
+        // Toggle sidebar-open class on body for CSS visibility control
+        if (open) {
+            document.body.classList.add('sidebar-open');
+        } else {
+            document.body.classList.remove('sidebar-open');
+        }
+        // Note: $:/state/sidebar stays 'yes' so sidebar DOM is always rendered
+        // Visibility is controlled purely via CSS based on body.sidebar-open class
+
+        // Report height to parent after a short delay
+        setTimeout(reportSidebarHeight, 100);
+    }
+
+    function openSearch() {
+        // Open TiddlyWiki search popup
+        $tw.wiki.setText('$:/state/topbar-search-visible', 'text', null, 'yes');
+    }
+
+    function navigateHome() {
+        // Navigate to Home tiddler
+        $tw.rootWidget.dispatchEvent({
+            type: 'tm-navigate',
+            navigateTo: '$:/custom/Home'
+        });
+    }
+
+    function closeAllTiddlers() {
+        // Close all tiddlers
+        $tw.rootWidget.dispatchEvent({
+            type: 'tm-close-all-tiddlers'
+        });
+    }
+
+    function reportSidebarHeight() {
+        var sidebar = document.querySelector('.tc-sidebar-scrollable');
+        if (sidebar && sidebar.offsetHeight > 0) {
+            window.parent.postMessage({
+                type: 'sidebar-height',
+                height: sidebar.offsetHeight
+            }, '*');
+        }
+    }
+
+    function setupSidebarObserver() {
+        // Observe sidebar for size changes
+        var sidebar = document.querySelector('.tc-sidebar-scrollable');
+        if (!sidebar) {
+            console.log('[Parent Message Handler] Sidebar not found, retrying...');
+            setTimeout(setupSidebarObserver, 500);
+            return;
+        }
+
+        var resizeObserver = new ResizeObserver(function(entries) {
+            for (var entry of entries) {
+                if (entry.contentRect.height > 0) {
+                    reportSidebarHeight();
+                }
+            }
+        });
+
+        resizeObserver.observe(sidebar);
+        console.log('[Parent Message Handler] Sidebar observer attached');
+    }
+
+    // Initialize when DOM is ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+})();
+</script>

@@ -1,0 +1,75 @@
+caption: Install
+created: 20260101000000000
+list-after: $:/core/ui/SideBar/More
+modified: 20260101000000000
+tags: $:/tags/SideBar
+title: $:/custom/SideBar/Install
+type: text/vnd.tiddlywiki
+
+<div class="tc-install-tab">
+
+<$button class="tc-sidebar-btn tc-sidebar-btn-navy tc-sidebar-btn-big">
+<$action-sendmessage $message="tm-custom-install-pwa"/>
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+<polyline points="7 10 12 15 17 10"/>
+<line x1="12" y1="15" x2="12" y2="3"/>
+</svg>
+Install App
+</$button>
+
+<div class="tc-install-description">
+Install Vega Vault to your device for the best experience:
+* Full screen immersive view
+* Works offline
+* Quick access from home screen
+</div>
+
+</div>
+
+<style>
+.tc-install-tab {
+    padding: 4px;
+}
+
+.tc-install-button {
+    width: 100%;
+    padding: 14px 20px !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    background: linear-gradient(135deg, #002868 0%, #1A4A8C 100%) !important;
+    color: white !important;
+    border: none !important;
+    border-radius: 8px !important;
+    cursor: pointer !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.tc-install-button:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 4px 12px rgba(60, 59, 110, 0.4) !important;
+}
+
+.tc-install-button:active {
+    transform: translateY(0) !important;
+}
+
+.tc-install-description {
+    margin-top: 16px;
+    font-size: 14px;
+    color: var(--cp-neutral-dark, #6B6E78);
+    line-height: 1.5;
+}
+
+.tc-install-description ul {
+    margin: 8px 0 0 0;
+    padding-left: 20px;
+}
+
+.tc-install-description li {
+    margin: 4px 0;
+}
+</style>

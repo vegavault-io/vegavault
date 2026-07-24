@@ -1,0 +1,31 @@
+-- ============================================================================
+-- GEIPAN record scope: C+D only (2026-07-15).
+-- RECORD ONLY: applied to the live project (sdrueohedxvmagtrfmfd) via the
+-- Supabase MCP apply_migration as `geipan_scope_cd_only`. The live database
+-- is the authority; this file documents it.
+--
+-- Context: RECORD_SCOPE_FILTER_SPEC.md codifies the atlas's record-scope rule
+-- (standing policy in dataSets/SOURCES.md): show only records whose
+-- disposition is unexplained/unidentified (GEIPAN class D) or insufficient
+-- data (class C); exclude identified/probably-identified (A/B). GEIPAN was the
+-- only live source out of scope. build-geipan-data.mjs now emits C+D only;
+-- this migration brings the DB into agreement with the rebuilt git/data files.
+--
+-- - DELETEd the 2,248 explained rows (A 942 + B 1,306); 1,120 remain
+--   (C 1,014 + D 106). Deleted rows are re-seedable from the repo's source
+--   export (dataSets/sources/geipan) — their GEI-#### ids stay reserved in the
+--   append-only crosswalk (dataSets/uap/crosswalk/geipan.json), so a case
+--   GEIPAN later reclassifies to C/D resurfaces under its original gislink.
+-- - Retained C/D rows untouched: no renumbering, newMints 0. Deep links to
+--   dropped A/B ids 404 by design (deliberate removal).
+-- - Compliance note: extraction drops to ~33% of the GEIPAN catalog,
+--   materially shrinking EU database-right "substantial part" exposure
+--   (COMPLIANCE.md).
+--
+-- Applied DML:
+-- delete from public.uap_records where source = 'geipan' and class_code in ('A', 'B');
+--
+-- Verified after apply: geipan_total 1,120; geipan A/B remaining 0;
+-- visible_total 1,895 = war-gov 222 + blue-book 553 + geipan 1,120
+-- (visible_uap_records reads all of uap_records since migration 006).
+-- ============================================================================

@@ -1,0 +1,28 @@
+-- ============================================================================
+-- Remove Hatch *U*; hide GEIPAN (2026-07-14).
+-- RECORD ONLY: applied to the live project (sdrueohedxvmagtrfmfd) via the
+-- Supabase MCP apply_migration as `remove_hatch_hide_geipan`. The live
+-- database is the authority; this file documents it.
+--
+-- - DELETEd all 18,123 hatch-u rows from uap_records (re-seedable from the
+--   repo's dataSets mirror + append-only crosswalk if the source returns).
+-- - GEIPAN rows KEPT but hidden from every aggregate/list surface via the new
+--   `visible_uap_records` view (single switchboard: edit its WHERE to
+--   re-enable). vw_region_dashboard now reads through it, so totals,
+--   by_source/by_domain/by_decade and mappable counts all exclude GEIPAN.
+--   Deep-linked GEI-#### cards still resolve (uap_records itself unchanged).
+-- - chat-agent v10 queries visible_uap_records for search/count.
+--
+-- World totals after: 775 = war-gov 222 + blue-book 553 (GEIPAN 3,368 hidden,
+-- Hatch 0).
+-- ============================================================================
+-- (See the applied migration for the full view DDL; summary:)
+-- delete from public.uap_records where source = 'hatch-u';
+-- create or replace view public.visible_uap_records
+--   with (security_invoker = true) as
+--   select * from public.uap_records where source <> 'geipan';
+-- grant select on public.visible_uap_records to anon, authenticated;
+-- revoke insert, update, delete, truncate, references, trigger
+--   on public.visible_uap_records from public, anon, authenticated;
+-- create or replace view public.vw_region_dashboard as ... (reads
+--   visible_uap_records in all four lateral aggregates)

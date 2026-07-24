@@ -1,0 +1,20 @@
+created: 20260612120000000
+modified: 20260713120000000
+title: $:/config/vegavault/social-handles
+type: text/vnd.tiddlywiki
+
+Vega Vault social account handles, read by the share buttons
+($:/custom/ui/Buttons/share-tiddler and the topbar share popup).
+
+Add these fields once the accounts exist (leave absent until then —
+mention/follow features stay hidden automatically):
+
+|!Field |!Value format |!Powers |
+|`x` |handle without @ (e.g. `VegaVault`) |X `via=` mention + `related=` follow prompt + email footer |
+|`bluesky` |full handle (e.g. `vegavault.io`) |@mention in Bluesky posts + email footer |
+|`facebook` |page slug (e.g. `vegavault`) |email follow footer |
+|`linkedin` |company slug (e.g. `vegavault`) |email follow footer (linkedin.com/company/<slug>) |
+|`instagram` |username (e.g. `vegavault.io`) |email follow footer (instagram.com/<username>) |
+
+Also add a `twitter:site` meta in `git/index.html` when the X handle
+lands, then rebuild + redeploy.

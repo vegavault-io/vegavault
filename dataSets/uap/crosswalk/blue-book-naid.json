@@ -1,0 +1,1619 @@
+{
+ "_meta": {
+  "built": "2026-07-14",
+  "catalogSeries": 597821,
+  "catalogUnits": 10622,
+  "ourRecords": 553,
+  "matched": 320,
+  "tiers": {
+   "place-month": 274,
+   "fuzzy": 23,
+   "city-month": 16,
+   "manual": 7
+  },
+  "ambiguous": 26,
+  "unmatched": 207
+ },
+ "matches": {
+  "BB-00001": {
+   "naId": 28929223,
+   "tier": "place-month",
+   "title": "Portland, Oregon, June 1947"
+  },
+  "BB-00007": {
+   "naId": 28929913,
+   "tier": "place-month",
+   "title": "Oswego, Ore., September 1947 - Incident Number: 51"
+  },
+  "BB-00008": {
+   "naId": 28929967,
+   "tier": "fuzzy",
+   "title": "Dodgville, Wisc., October 1947"
+  },
+  "BB-00013": {
+   "naId": 28931354,
+   "tier": "fuzzy",
+   "title": "Marian, Va., July 1948"
+  },
+  "BB-00021": {
+   "naId": 28934377,
+   "tier": "fuzzy",
+   "title": "Tuscon, Arizona, April 1949 - Incident Number: 332"
+  },
+  "BB-00023": {
+   "naId": 28934661,
+   "tier": "place-month",
+   "title": "Livermore, California, May 1949"
+  },
+  "BB-00024": {
+   "naId": 28934749,
+   "tier": "place-month",
+   "title": "Tucson, Arizona, May 1949 - Incident Number: 337"
+  },
+  "BB-00027": {
+   "naId": 28936116,
+   "tier": "place-month",
+   "title": "Mt. Hood, Oregon, July 1949 - Incident Number: 416"
+  },
+  "BB-00029": {
+   "naId": 28937454,
+   "tier": "place-month",
+   "title": "Los Alamos, N.M., February 1950"
+  },
+  "BB-00033": {
+   "naId": 28937685,
+   "tier": "place-month",
+   "title": "Santiago, Chile, March 1950"
+  },
+  "BB-00034": {
+   "naId": 28937705,
+   "tier": "fuzzy",
+   "title": "Marrowbore Lake, Tenn., March 1950"
+  },
+  "BB-00035": {
+   "naId": 28937787,
+   "tier": "place-month",
+   "title": "Kokomo, Indiana, April 1950"
+  },
+  "BB-00036": {
+   "naId": 28937831,
+   "tier": "place-month",
+   "title": "Ft. Monmouth, N.J., April 1950"
+  },
+  "BB-00037": {
+   "naId": 28937878,
+   "tier": "place-month",
+   "title": "East Ely, Nev., May 1950"
+  },
+  "BB-00038": {
+   "naId": 28937948,
+   "tier": "place-month",
+   "title": "Texarkana, Texas, June 1950"
+  },
+  "BB-00044": {
+   "naId": 28938326,
+   "tier": "place-month",
+   "title": "Spokane, Washington, September 1950"
+  },
+  "BB-00045": {
+   "naId": 28938398,
+   "tier": "place-month",
+   "title": "Kit Carson, Colo., September 1950"
+  },
+  "BB-00046": {
+   "naId": 28938410,
+   "tier": "place-month",
+   "title": "Provincetown, Mass., September 1950"
+  },
+  "BB-00047": {
+   "naId": 28938520,
+   "tier": "place-month",
+   "title": "Knoxville, Tenn (Oak Ridge), October 1950"
+  },
+  "BB-00048": {
+   "naId": 28938477,
+   "tier": "place-month",
+   "title": "Pope AFB, North Carolina, October 1950"
+  },
+  "BB-00050": {
+   "naId": 28938581,
+   "tier": "place-month",
+   "title": "Oak Ridge, Tenn, November 1950"
+  },
+  "BB-00052": {
+   "naId": 28938771,
+   "tier": "fuzzy",
+   "title": "Ft. Myers, Fla., December 1950"
+  },
+  "BB-00056": {
+   "naId": 28939038,
+   "tier": "place-month",
+   "title": "Johnson AB, Japan, February 1951"
+  },
+  "BB-00057": {
+   "naId": 28939100,
+   "tier": "city-month",
+   "title": "Durban, S. Africa, February 1951"
+  },
+  "BB-00058": {
+   "naId": 28939106,
+   "tier": "place-month",
+   "title": "Ladd AFB, Alaska, February 1951"
+  },
+  "BB-00059": {
+   "naId": 28939161,
+   "tier": "place-month",
+   "title": "McClellan AFB, California, March 1951"
+  },
+  "BB-00060": {
+   "naId": 28939165,
+   "tier": "place-month",
+   "title": "New Delhi,India, March 1951"
+  },
+  "BB-00061": {
+   "naId": 28939253,
+   "tier": "place-month",
+   "title": "Niagara Falls, N.Y., May 1951"
+  },
+  "BB-00062": {
+   "naId": 28939320,
+   "tier": "place-month",
+   "title": "Portsmouth, N.H., July 1951"
+  },
+  "BB-00063": {
+   "naId": 28939405,
+   "tier": "place-month",
+   "title": "Albuquerque, New Mexico, August 1951"
+  },
+  "BB-00064": {
+   "naId": 28939485,
+   "tier": "place-month",
+   "title": "Matador, Texas, August 1951"
+  },
+  "BB-00065": {
+   "naId": 28939517,
+   "tier": "place-month",
+   "title": "Claremont, California, September 1951"
+  },
+  "BB-00066": {
+   "naId": 28939635,
+   "tier": "place-month",
+   "title": "Goose AFB, Labrador, September 1951"
+  },
+  "BB-00067": {
+   "naId": 28939958,
+   "tier": "place-month",
+   "title": "Columbus, Ohio, October 1951"
+  },
+  "BB-00069": {
+   "naId": 28940072,
+   "tier": "place-month",
+   "title": "Terre Haute, Indiana, October 1951"
+  },
+  "BB-00070": {
+   "naId": 28940120,
+   "tier": "place-month",
+   "title": "Minneapolis, Minnesota, October 1951"
+  },
+  "BB-00073": {
+   "naId": 28940391,
+   "tier": "place-month",
+   "title": "Oak Ridge, Tenn, December 1951"
+  },
+  "BB-00074": {
+   "naId": 28940402,
+   "tier": "place-month",
+   "title": "Sunbury, Ohio, December 1951"
+  },
+  "BB-00075": {
+   "naId": 28940661,
+   "tier": "place-month",
+   "title": "ARTESIA, NEW MEXICO, January 1952"
+  },
+  "BB-00076": {
+   "naId": 28940555,
+   "tier": "place-month",
+   "title": "PITTSBURGH, PENNSYLVANIA, February 1952"
+  },
+  "BB-00083": {
+   "naId": 28941135,
+   "tier": "place-month",
+   "title": "Miami, Florida, April 1952"
+  },
+  "BB-00084": {
+   "naId": 28941027,
+   "tier": "place-month",
+   "title": "Temple, Texas, April 1952"
+  },
+  "BB-00086": {
+   "naId": 28941330,
+   "tier": "place-month",
+   "title": "Memphis, Tenn, April 1952"
+  },
+  "BB-00087": {
+   "naId": 28941334,
+   "tier": "fuzzy",
+   "title": "LaCrosse, Wisconsin, April 1952"
+  },
+  "BB-00088": {
+   "naId": 28941342,
+   "tier": "place-month",
+   "title": "Santa Cruz, Calif., April 1952"
+  },
+  "BB-00089": {
+   "naId": 28941394,
+   "tier": "place-month",
+   "title": "Longmeadow, Mass., April 1952"
+  },
+  "BB-00091": {
+   "naId": 28941435,
+   "tier": "place-month",
+   "title": "Bethesda, Maryland, April 1952"
+  },
+  "BB-00093": {
+   "naId": 28941452,
+   "tier": "place-month",
+   "title": "JAPAN, April 1952"
+  },
+  "BB-00095": {
+   "naId": 28941517,
+   "tier": "place-month",
+   "title": "OKINAWA, April 1952"
+  },
+  "BB-00096": {
+   "naId": 28941533,
+   "tier": "place-month",
+   "title": "Bellevue Hill, Vermont, April 1952"
+  },
+  "BB-00097": {
+   "naId": 28941546,
+   "tier": "place-month",
+   "title": "Milton, Mass, April 1952"
+  },
+  "BB-00098": {
+   "naId": 28941582,
+   "tier": "place-month",
+   "title": "Clovis, New Mexico, April 1952"
+  },
+  "BB-00099": {
+   "naId": 28941618,
+   "tier": "place-month",
+   "title": "Roseville, Michigan, April 1952"
+  },
+  "BB-00100": {
+   "naId": 28941423,
+   "tier": "place-month",
+   "title": "Yuma, Arizona, April 1952"
+  },
+  "BB-00101": {
+   "naId": 28941666,
+   "tier": "place-month",
+   "title": "Marshall, Texas, April 1952"
+  },
+  "BB-00103": {
+   "naId": 28941693,
+   "tier": "place-month",
+   "title": "MOSES LAKE, WASHINGTON, May 1952"
+  },
+  "BB-00106": {
+   "naId": 28941818,
+   "tier": "place-month",
+   "title": "Keesler AFB, Mississippi, May 1952"
+  },
+  "BB-00108": {
+   "naId": 28942031,
+   "tier": "place-month",
+   "title": "Ellenton, South Carolina, May 1952"
+  },
+  "BB-00110": {
+   "naId": 28942198,
+   "tier": "place-month",
+   "title": "Houston, Texas, May 1952"
+  },
+  "BB-00112": {
+   "naId": 28942348,
+   "tier": "city-month",
+   "title": "Saigon, Indo-China, May 1952"
+  },
+  "BB-00113": {
+   "naId": 28942353,
+   "tier": "place-month",
+   "title": "Albuquerque, New Mexico, May 1952"
+  },
+  "BB-00114": {
+   "naId": 28942365,
+   "tier": "place-month",
+   "title": "San Antonio, Texas, May 1952"
+  },
+  "BB-00134": {
+   "naId": 28942886,
+   "tier": "manual",
+   "title": "YUMA, ARIZONA, June [ILLEGIBLE]"
+  },
+  "BB-00143": {
+   "naId": 28942579,
+   "tier": "place-month",
+   "title": "Chicago, Illinois, June 1952"
+  },
+  "BB-00152": {
+   "naId": 28946587,
+   "tier": "place-month",
+   "title": "CHICAGO, ILL., July 1952 - Incident Number: [ILLEGIBLE]"
+  },
+  "BB-00164": {
+   "naId": 28946531,
+   "tier": "place-month",
+   "title": "MIAMI, FLA., July 1952 - Incident Number: [ILLEGIBLE]"
+  },
+  "BB-00186": {
+   "naId": 28947009,
+   "tier": "place-month",
+   "title": "KIRTLAND AFB, NEW MEXICO, July 1952"
+  },
+  "BB-00195": {
+   "naId": 28946679,
+   "tier": "fuzzy",
+   "title": "OSCEALA, WISCONSIN, July 1952"
+  },
+  "BB-00200": {
+   "naId": 28946758,
+   "tier": "place-month",
+   "title": "ALBUQUERQUE, NEW MEXICO, July 1952"
+  },
+  "BB-00202": {
+   "naId": 28947201,
+   "tier": "place-month",
+   "title": "LANCASTER, CALIF., August 1952"
+  },
+  "BB-00205": {
+   "naId": 28947533,
+   "tier": "place-month",
+   "title": "MOUNT VERNON, N.Y., August 1952"
+  },
+  "BB-00206": {
+   "naId": 28947614,
+   "tier": "place-month",
+   "title": "Haneda AFB, Japan, August 1952"
+  },
+  "BB-00207": {
+   "naId": 28947246,
+   "tier": "city-month",
+   "title": "TOKYO, JAPAN, August 1952"
+  },
+  "BB-00209": {
+   "naId": 28947702,
+   "tier": "fuzzy",
+   "title": "PORT AUSTIN, MICH., August 1952"
+  },
+  "BB-00210": {
+   "naId": 28947797,
+   "tier": "place-month",
+   "title": "SAN ANTONIO, TEXAS, August 1952"
+  },
+  "BB-00211": {
+   "naId": 28947925,
+   "tier": "place-month",
+   "title": "Lake Charles, AFB, La., August 1952"
+  },
+  "BB-00215": {
+   "naId": 28947564,
+   "tier": "place-month",
+   "title": "RED BLUFF, CALIF, August 1952"
+  },
+  "BB-00217": {
+   "naId": 28948290,
+   "tier": "place-month",
+   "title": "Dallas, Texas, August 1952"
+  },
+  "BB-00219": {
+   "naId": 28948839,
+   "tier": "place-month",
+   "title": "Hermanas, New Mexico, August 1952"
+  },
+  "BB-00220": {
+   "naId": 28947743,
+   "tier": "place-month",
+   "title": "Tucson, Arizona, August 1952"
+  },
+  "BB-00221": {
+   "naId": 28948936,
+   "tier": "place-month",
+   "title": "Leveland, Texas, August 1952"
+  },
+  "BB-00213": {
+   "naId": 28949015,
+   "tier": "place-month",
+   "title": "Delaware, Ohio, August 1952"
+  },
+  "BB-00223": {
+   "naId": 28949054,
+   "tier": "place-month",
+   "title": "Holloman AFB, New Mexico, August 1952"
+  },
+  "BB-00224": {
+   "naId": 28949101,
+   "tier": "place-month",
+   "title": "Lathrop Wells, Nev., August 1952"
+  },
+  "BB-00225": {
+   "naId": 28949107,
+   "tier": "place-month",
+   "title": "Biloxi, Miss., August 1952"
+  },
+  "BB-00226": {
+   "naId": 28949269,
+   "tier": "place-month",
+   "title": "Chickasaw, Ala., August 1952"
+  },
+  "BB-00227": {
+   "naId": 28950535,
+   "tier": "manual",
+   "title": "Colorado Springs, Colo., [ILLEGIBLE]"
+  },
+  "BB-00228": {
+   "naId": 28949494,
+   "tier": "place-month",
+   "title": "Marietta, Georgia, September 1952"
+  },
+  "BB-00229": {
+   "naId": 28950542,
+   "tier": "manual",
+   "title": "Yaak, Montana, [ILLEGIBLE]"
+  },
+  "BB-00231": {
+   "naId": 28949580,
+   "tier": "place-month",
+   "title": "Lake Charles, AFB, La., September 1952"
+  },
+  "BB-00235": {
+   "naId": 28949709,
+   "tier": "place-month",
+   "title": "Rabat, French Morocco, September 1952"
+  },
+  "BB-00236": {
+   "naId": 28949831,
+   "tier": "place-month",
+   "title": "Allen, Maryland, September 1952"
+  },
+  "BB-00237": {
+   "naId": 28949890,
+   "tier": "place-month",
+   "title": "ALLENTOWN, PA., September 1952"
+  },
+  "BB-00238": {
+   "naId": 28949897,
+   "tier": "place-month",
+   "title": "Santa Barbara, California, September 1952"
+  },
+  "BB-00240": {
+   "naId": 28949904,
+   "tier": "place-month",
+   "title": "WHITE LAKE, S. DAK., September 1952"
+  },
+  "BB-00241": {
+   "naId": 28949935,
+   "tier": "place-month",
+   "title": "EL PASO, TEXAS, September 1952"
+  },
+  "BB-00242": {
+   "naId": 28949447,
+   "tier": "manual",
+   "title": "Olmsted AFB, Pa., [ILLEGIBLE] 1952"
+  },
+  "BB-00243": {
+   "naId": 28949976,
+   "tier": "place-month",
+   "title": "Portland, Maine, September 1952"
+  },
+  "BB-00244": {
+   "naId": 28950721,
+   "tier": "manual",
+   "title": "Warner Robins, Georgia, [ILLEGIBLE]"
+  },
+  "BB-00250": {
+   "naId": 28950194,
+   "tier": "place-month",
+   "title": "ENGLAND, September 1952"
+  },
+  "BB-00251": {
+   "naId": 28950203,
+   "tier": "city-month",
+   "title": "Denver, Colorado, September 1952"
+  },
+  "BB-00252": {
+   "naId": 28950786,
+   "tier": "manual",
+   "title": "Southern Pines, N.C., [ILLEGIBLE]"
+  },
+  "BB-00253": {
+   "naId": 28950217,
+   "tier": "place-month",
+   "title": "SHAW AFB, S.C., October 1952"
+  },
+  "BB-00255": {
+   "naId": 28950312,
+   "tier": "fuzzy",
+   "title": "ALOMOGORDO, N. MEX., October 1952"
+  },
+  "BB-00256": {
+   "naId": 28950383,
+   "tier": "place-month",
+   "title": "OTIS AFB, MASSACHUSETTS, October 1952"
+  },
+  "BB-00262": {
+   "naId": 28950891,
+   "tier": "place-month",
+   "title": "KNOXVILLE, TENNESSEE, October 1952"
+  },
+  "BB-00265": {
+   "naId": 28951178,
+   "tier": "fuzzy",
+   "title": "FAYETTVILLE, GEORGIA, October 1952"
+  },
+  "BB-00267": {
+   "naId": 28951252,
+   "tier": "place-month",
+   "title": "VINELAND, NEW JERSEY, November 1952"
+  },
+  "BB-00273": {
+   "naId": 28951332,
+   "tier": "place-month",
+   "title": "WASHINGTON, D.C., November 1952"
+  },
+  "BB-00274": {
+   "naId": 28951902,
+   "tier": "place-month",
+   "title": "LADD AFB, ALASKA, December 1952"
+  },
+  "BB-00275": {
+   "naId": 28951927,
+   "tier": "place-month",
+   "title": "MADISON, WISCONSIN, December 1952"
+  },
+  "BB-00277": {
+   "naId": 28952493,
+   "tier": "place-month",
+   "title": "Craig, Montana, January 1953"
+  },
+  "BB-00279": {
+   "naId": 28952581,
+   "tier": "place-month",
+   "title": "Sonoma, California, January 1953"
+  },
+  "BB-00280": {
+   "naId": 28952659,
+   "tier": "place-month",
+   "title": "Guatemala, January 1953"
+  },
+  "BB-00281": {
+   "naId": 28952888,
+   "tier": "fuzzy",
+   "title": "Point Mugu, California, January 1953"
+  },
+  "BB-00282": {
+   "naId": 28952942,
+   "tier": "place-month",
+   "title": "Corona, California, January 1953"
+  },
+  "BB-00283": {
+   "naId": 28952946,
+   "tier": "city-month",
+   "title": "Albany, Ga, January 1953"
+  },
+  "BB-00284": {
+   "naId": 28953470,
+   "tier": "place-month",
+   "title": "Iceland, February 1953"
+  },
+  "BB-00286": {
+   "naId": 28953415,
+   "tier": "place-month",
+   "title": "Port Austin, Mich., February 1953"
+  },
+  "BB-00297": {
+   "naId": 28953708,
+   "tier": "place-month",
+   "title": "Shreveport, La., February 1953"
+  },
+  "BB-00291": {
+   "naId": 28953942,
+   "tier": "place-month",
+   "title": "Elmira, New York, March 1953"
+  },
+  "BB-00292": {
+   "naId": 28954052,
+   "tier": "place-month",
+   "title": "San Antonio, Texas, March 1953"
+  },
+  "BB-00293": {
+   "naId": 28954132,
+   "tier": "place-month",
+   "title": "Mt Taylor, New Mexico, March 1953"
+  },
+  "BB-00294": {
+   "naId": 28954142,
+   "tier": "place-month",
+   "title": "Spooner, Wisconsin, March 1953"
+  },
+  "BB-00295": {
+   "naId": 28954223,
+   "tier": "place-month",
+   "title": "Fukuoka, Japan, April 1953"
+  },
+  "BB-00296": {
+   "naId": 28954296,
+   "tier": "place-month",
+   "title": "Tucson, Arizona, April 1953"
+  },
+  "BB-00298": {
+   "naId": 28954430,
+   "tier": "place-month",
+   "title": "Goose AFB, Labrador, May 1953"
+  },
+  "BB-00299": {
+   "naId": 28954452,
+   "tier": "place-month",
+   "title": "San Antonio, Texas, May 1953"
+  },
+  "BB-00300": {
+   "naId": 28954912,
+   "tier": "place-month",
+   "title": "Goose AFB, Labrador, June 1953"
+  },
+  "BB-00301": {
+   "naId": 28955103,
+   "tier": "place-month",
+   "title": "Iwo Jima, June 1953"
+  },
+  "BB-00302": {
+   "naId": 28955174,
+   "tier": "place-month",
+   "title": "Simiutak, Greenland, June 1953"
+  },
+  "BB-00303": {
+   "naId": 28955863,
+   "tier": "place-month",
+   "title": "Amarillo, Texas, August 1953"
+  },
+  "BB-00304": {
+   "naId": 28956087,
+   "tier": "place-month",
+   "title": "California Area, August 1953"
+  },
+  "BB-00305": {
+   "naId": 28956134,
+   "tier": "city-month",
+   "title": "Greenville, Mississippix, August 1953"
+  },
+  "BB-00306": {
+   "naId": 28957114,
+   "tier": "place-month",
+   "title": "HASSLEHOLM, SWEDEN, December 1953"
+  },
+  "BB-00307": {
+   "naId": 28957127,
+   "tier": "place-month",
+   "title": "El CAJON, CALIFORNIA, December 1953"
+  },
+  "BB-00309": {
+   "naId": 28957624,
+   "tier": "place-month",
+   "title": "Newburyport, Massachusetts, February 1954"
+  },
+  "BB-00313": {
+   "naId": 28958002,
+   "tier": "place-month",
+   "title": "Chicago, Illinois, April 1954"
+  },
+  "BB-00314": {
+   "naId": 28958068,
+   "tier": "place-month",
+   "title": "Pittsfield, Maine, April 1954"
+  },
+  "BB-00315": {
+   "naId": 28958077,
+   "tier": "place-month",
+   "title": "Hartland, Maine, April 1954"
+  },
+  "BB-00316": {
+   "naId": 28958107,
+   "tier": "place-month",
+   "title": "Athens, Georgia, April 1954"
+  },
+  "BB-00317": {
+   "naId": 28958175,
+   "tier": "place-month",
+   "title": "Elsinore, California, May 1954"
+  },
+  "BB-00319": {
+   "naId": 28958266,
+   "tier": "place-month",
+   "title": "La Porte, Indiana, May 1954"
+  },
+  "BB-00320": {
+   "naId": 28958320,
+   "tier": "place-month",
+   "title": "Concord, New Hampshire, May 1954"
+  },
+  "BB-00322": {
+   "naId": 28958527,
+   "tier": "place-month",
+   "title": "Estacado, Texas, June 1954"
+  },
+  "BB-00323": {
+   "naId": 28958641,
+   "tier": "place-month",
+   "title": "Miami Beach, Florida, June 1954"
+  },
+  "BB-00324": {
+   "naId": 28958689,
+   "tier": "place-month",
+   "title": "Danvers, Mass, June 1954"
+  },
+  "BB-00325": {
+   "naId": 28958723,
+   "tier": "place-month",
+   "title": "Indian Lake, Ohio, June 1954"
+  },
+  "BB-00326": {
+   "naId": 28959041,
+   "tier": "place-month",
+   "title": "Normandy, Missouri, July 1954"
+  },
+  "BB-00327": {
+   "naId": 28959164,
+   "tier": "place-month",
+   "title": "Los Angeles, California, July 1954"
+  },
+  "BB-00328": {
+   "naId": 28959241,
+   "tier": "place-month",
+   "title": "Westlake, Ohio, August 1954"
+  },
+  "BB-00329": {
+   "naId": 28959263,
+   "tier": "place-month",
+   "title": "San Antonio, Texas, August 1954"
+  },
+  "BB-00330": {
+   "naId": 28959297,
+   "tier": "place-month",
+   "title": "Pacific Ocean, August 1954"
+  },
+  "BB-00331": {
+   "naId": 28959324,
+   "tier": "place-month",
+   "title": "San Marcos, Texas, August 1954"
+  },
+  "BB-00332": {
+   "naId": 28959390,
+   "tier": "fuzzy",
+   "title": "Lagarfljot River, Iceland, August 1954"
+  },
+  "BB-00333": {
+   "naId": 28959400,
+   "tier": "place-month",
+   "title": "Danville, Virginia, August 1954"
+  },
+  "BB-00334": {
+   "naId": 28959410,
+   "tier": "place-month",
+   "title": "Dorchester, Mass, August 1954"
+  },
+  "BB-00335": {
+   "naId": 28959429,
+   "tier": "place-month",
+   "title": "Prince Christian, Greenland, August 1954"
+  },
+  "BB-00338": {
+   "naId": 28959559,
+   "tier": "place-month",
+   "title": "Kimpo, AB, Korea, September 1954"
+  },
+  "BB-00339": {
+   "naId": 28959618,
+   "tier": "place-month",
+   "title": "Barstow, California, September 1954"
+  },
+  "BB-00340": {
+   "naId": 28959629,
+   "tier": "place-month",
+   "title": "Santa Maria Airport, Azores, September 1954"
+  },
+  "BB-00341": {
+   "naId": 28959649,
+   "tier": "place-month",
+   "title": "Marshfield, Missouri, September 1954"
+  },
+  "BB-00342": {
+   "naId": 28959689,
+   "tier": "place-month",
+   "title": "Gatlinburg, Tennessee, September 1954"
+  },
+  "BB-00343": {
+   "naId": 28959855,
+   "tier": "city-month",
+   "title": "NOUASSEUR, FRENCH MORROCCO, October 1954"
+  },
+  "BB-00344": {
+   "naId": 28959990,
+   "tier": "place-month",
+   "title": "MIHO AB, JAPAN, October 1954"
+  },
+  "BB-00347": {
+   "naId": 28960321,
+   "tier": "place-month",
+   "title": "CORVALLIS, OREGON, November 1954"
+  },
+  "BB-00349": {
+   "naId": 28960599,
+   "tier": "place-month",
+   "title": "Gulfport, Mississippi, December 1954"
+  },
+  "BB-00350": {
+   "naId": 28960637,
+   "tier": "place-month",
+   "title": "Cape Province, South Africa, December 1954"
+  },
+  "BB-00352": {
+   "naId": 28960936,
+   "tier": "place-month",
+   "title": "Lakeland, Florida, January 1955"
+  },
+  "BB-00353": {
+   "naId": 28961031,
+   "tier": "city-month",
+   "title": "Cochise, Mew Mexico, February 1955"
+  },
+  "BB-00354": {
+   "naId": 28961045,
+   "tier": "place-month",
+   "title": "Miramar NAS, California, February 1955"
+  },
+  "BB-00355": {
+   "naId": 28961207,
+   "tier": "place-month",
+   "title": "Bethesda, Maryland, February 1955"
+  },
+  "BB-00356": {
+   "naId": 28961866,
+   "tier": "place-month",
+   "title": "Travis County, Texas, April 1955"
+  },
+  "BB-00357": {
+   "naId": 28961904,
+   "tier": "fuzzy",
+   "title": "Keflavic Airport, Iceland, May 1955"
+  },
+  "BB-00358": {
+   "naId": 28962204,
+   "tier": "place-month",
+   "title": "Cheyenne, Wyoming, May 1955"
+  },
+  "BB-00359": {
+   "naId": 28962974,
+   "tier": "place-month",
+   "title": "Columbus, Nebraska, July 1955"
+  },
+  "BB-00360": {
+   "naId": 28963134,
+   "tier": "place-month",
+   "title": "Iceland, August 1955"
+  },
+  "BB-00361": {
+   "naId": 28963241,
+   "tier": "place-month",
+   "title": "Arlington, Va, August 1955"
+  },
+  "BB-00362": {
+   "naId": 28963501,
+   "tier": "place-month",
+   "title": "Bellingham, Wash, September 1955"
+  },
+  "BB-00363": {
+   "naId": 28963574,
+   "tier": "place-month",
+   "title": "Washington, D C, September 1955"
+  },
+  "BB-00364": {
+   "naId": 28963620,
+   "tier": "place-month",
+   "title": "Rock Garden, Tenn, September 1955"
+  },
+  "BB-00365": {
+   "naId": 28963863,
+   "tier": "place-month",
+   "title": "Loogootee, Indiana, October 1955"
+  },
+  "BB-00366": {
+   "naId": 28963905,
+   "tier": "place-month",
+   "title": "Point Lookout, Maryland, October 1955"
+  },
+  "BB-00367": {
+   "naId": 28964203,
+   "tier": "place-month",
+   "title": "St Louis, Missouri, November 1955"
+  },
+  "BB-00368": {
+   "naId": 28964211,
+   "tier": "place-month",
+   "title": "Lake City, Tenn, November 1955"
+  },
+  "BB-00369": {
+   "naId": 28964265,
+   "tier": "place-month",
+   "title": "Laveta, Colorado, November 1955"
+  },
+  "BB-00372": {
+   "naId": 28964413,
+   "tier": "place-month",
+   "title": "CARIBOU, MAINE, December 1955"
+  },
+  "BB-00370": {
+   "naId": 28964853,
+   "tier": "place-month",
+   "title": "Goose Bay, Labrador, February 1956"
+  },
+  "BB-00371": {
+   "naId": 28964892,
+   "tier": "place-month",
+   "title": "Houston, Texas, February 1956"
+  },
+  "BB-00373": {
+   "naId": 28965298,
+   "tier": "place-month",
+   "title": "McKinney, Texas, April 1956"
+  },
+  "BB-00374": {
+   "naId": 28965810,
+   "tier": "place-month",
+   "title": "Banning, California, June 1956"
+  },
+  "BB-00377": {
+   "naId": 28967448,
+   "tier": "place-month",
+   "title": "Dallas, Texas, September 1956"
+  },
+  "BB-00378": {
+   "naId": 28967569,
+   "tier": "place-month",
+   "title": "Highland, North Carolina, September 1956"
+  },
+  "BB-00381": {
+   "naId": 28968731,
+   "tier": "place-month",
+   "title": "Guam, December 1956"
+  },
+  "BB-00382": {
+   "naId": 28969681,
+   "tier": "place-month",
+   "title": "Ringgold, La., April 1957"
+  },
+  "BB-00383": {
+   "naId": 28970242,
+   "tier": "place-month",
+   "title": "Milan, Italy, June 1957"
+  },
+  "BB-00384": {
+   "naId": 28970816,
+   "tier": "place-month",
+   "title": "Longmont, Colorado, July 1957"
+  },
+  "BB-00385": {
+   "naId": 28970858,
+   "tier": "place-month",
+   "title": "Cleveland, Ohio, July 1957"
+  },
+  "BB-00386": {
+   "naId": 28970863,
+   "tier": "place-month",
+   "title": "Oldsmar, Florida, July 1957"
+  },
+  "BB-00388": {
+   "naId": 28972033,
+   "tier": "place-month",
+   "title": "Seattle, Washington, October 1957"
+  },
+  "BB-00389": {
+   "naId": 28973744,
+   "tier": "place-month",
+   "title": "Boerne, Texas, November 1957"
+  },
+  "BB-00390": {
+   "naId": 28973991,
+   "tier": "place-month",
+   "title": "Radium Springs, New Mexico, November 1957"
+  },
+  "BB-00391": {
+   "naId": 28974239,
+   "tier": "city-month",
+   "title": "Merrick Long Island, NY, November 1957"
+  },
+  "BB-00392": {
+   "naId": 28975318,
+   "tier": "fuzzy",
+   "title": "Robbins AFB, Georgia, November 1957"
+  },
+  "BB-00394": {
+   "naId": 28976119,
+   "tier": "place-month",
+   "title": "Col Anahuac, Mexico, December 1957"
+  },
+  "BB-00395": {
+   "naId": 28976184,
+   "tier": "city-month",
+   "title": "Fruita, Colorado near Grand Junction, December 1957"
+  },
+  "BB-00396": {
+   "naId": 28977457,
+   "tier": "place-month",
+   "title": "Healdsburg, Calif., March 1958"
+  },
+  "BB-00397": {
+   "naId": 28977823,
+   "tier": "place-month",
+   "title": "Lynchburg, Virginia, April 1958"
+  },
+  "BB-00398": {
+   "naId": 28978127,
+   "tier": "city-month",
+   "title": "Bohol Island, Philippine Is., May 1958"
+  },
+  "BB-00399": {
+   "naId": 28978527,
+   "tier": "place-month",
+   "title": "Pueblo, Colorado, June 1958"
+  },
+  "BB-00400": {
+   "naId": 28978569,
+   "tier": "place-month",
+   "title": "Fort Bragg, North Carolina, June 1958"
+  },
+  "BB-00401": {
+   "naId": 28979485,
+   "tier": "place-month",
+   "title": "Warren, Michigan, August 1958"
+  },
+  "BB-00406": {
+   "naId": 28982600,
+   "tier": "place-month",
+   "title": "Corsica, Pa., March 1959"
+  },
+  "BB-00407": {
+   "naId": 28983549,
+   "tier": "place-month",
+   "title": "Edmonton, Alberta, Canada, June 1959"
+  },
+  "BB-00409": {
+   "naId": 28983926,
+   "tier": "place-month",
+   "title": "Irondequoit, New York, July 1959"
+  },
+  "BB-00410": {
+   "naId": 28984096,
+   "tier": "city-month",
+   "title": "Goose AFB, Babrador Canada, August 1959"
+  },
+  "BB-00412": {
+   "naId": 28984513,
+   "tier": "place-month",
+   "title": "Bunker Hill AFB, Ind., September 1959"
+  },
+  "BB-00413": {
+   "naId": 28984801,
+   "tier": "place-month",
+   "title": "Telephone Ridge, Oregon, October 1959"
+  },
+  "BB-00414": {
+   "naId": 28984836,
+   "tier": "place-month",
+   "title": "Philippines, October 1959"
+  },
+  "BB-00415": {
+   "naId": 28984898,
+   "tier": "place-month",
+   "title": "Lincoln, Nebraska, October 1959"
+  },
+  "BB-00418": {
+   "naId": 28986031,
+   "tier": "place-month",
+   "title": "Rome, New York, February 1960"
+  },
+  "BB-00419": {
+   "naId": 28986097,
+   "tier": "place-month",
+   "title": "Dubuque, Iowa, March 1960"
+  },
+  "BB-00420": {
+   "naId": 28986243,
+   "tier": "place-month",
+   "title": "Indianapolis, Indiana, March 1960"
+  },
+  "BB-00421": {
+   "naId": 28986537,
+   "tier": "place-month",
+   "title": "La Camp, Louisiana, April 1960"
+  },
+  "BB-00423": {
+   "naId": 28987892,
+   "tier": "place-month",
+   "title": "St. Louis, Missouri, July 1960"
+  },
+  "BB-00424": {
+   "naId": 28988451,
+   "tier": "place-month",
+   "title": "Wichita, Kansas, August 1960"
+  },
+  "BB-00425": {
+   "naId": 28988608,
+   "tier": "place-month",
+   "title": "Crete, Illinois, August 1960"
+  },
+  "BB-00426": {
+   "naId": 28988854,
+   "tier": "place-month",
+   "title": "Ridgecrest, California, September 1960"
+  },
+  "BB-00427": {
+   "naId": 28989572,
+   "tier": "fuzzy",
+   "title": "Mount Kisko, New York, October 1960"
+  },
+  "BB-00428": {
+   "naId": 28990266,
+   "tier": "place-month",
+   "title": "Chula Vista, California, November 1960"
+  },
+  "BB-00430": {
+   "naId": 28991595,
+   "tier": "place-month",
+   "title": "Bark River, Michigan, February 1961"
+  },
+  "BB-00433": {
+   "naId": 28992603,
+   "tier": "place-month",
+   "title": "Tyndall AFB, Florida, May 1961"
+  },
+  "BB-00434": {
+   "naId": 28992923,
+   "tier": "city-month",
+   "title": "Miyako Jima Air Station, June 1961"
+  },
+  "BB-00437": {
+   "naId": 28993512,
+   "tier": "place-month",
+   "title": "Houston, Texas, July 1961"
+  },
+  "BB-00438": {
+   "naId": 28994055,
+   "tier": "place-month",
+   "title": "Kansas City, Kansas, August 1961"
+  },
+  "BB-00439": {
+   "naId": 28995674,
+   "tier": "place-month",
+   "title": "OLDTOWN, Florida, November 1961"
+  },
+  "BB-00440": {
+   "naId": 28995680,
+   "tier": "place-month",
+   "title": "Sioux City, Iowa, November 1961"
+  },
+  "BB-00441": {
+   "naId": 28995762,
+   "tier": "place-month",
+   "title": "Washington, D.C., December 1961"
+  },
+  "BB-00442": {
+   "naId": 28996324,
+   "tier": "place-month",
+   "title": "Kotzebue, Alaska, February 1962"
+  },
+  "BB-00443": {
+   "naId": 28996361,
+   "tier": "place-month",
+   "title": "Salem, New York, March 1962"
+  },
+  "BB-00445": {
+   "naId": 28996546,
+   "tier": "place-month",
+   "title": "Naperville, Illinois, March 1962"
+  },
+  "BB-00446": {
+   "naId": 28996664,
+   "tier": "place-month",
+   "title": "Wurtland, Kentucky, April 1962"
+  },
+  "BB-00447": {
+   "naId": 28997452,
+   "tier": "place-month",
+   "title": "Westfield, Massachusetts, May 1962"
+  },
+  "BB-00448": {
+   "naId": 28997487,
+   "tier": "city-month",
+   "title": "Palmer, Alaska 61-31 N 149-15 W, May 1962"
+  },
+  "BB-00449": {
+   "naId": 28997756,
+   "tier": "place-month",
+   "title": "Indianapolis, Indiana, June 1962"
+  },
+  "BB-00450": {
+   "naId": 28997837,
+   "tier": "place-month",
+   "title": "Richmond, Virginia, June 1962"
+  },
+  "BB-00451": {
+   "naId": 28998319,
+   "tier": "place-month",
+   "title": "Metuchen, New Jersey, July 1962"
+  },
+  "BB-00452": {
+   "naId": 28998422,
+   "tier": "place-month",
+   "title": "Ocean Springs, Mississippi, July 1962"
+  },
+  "BB-00453": {
+   "naId": 28998686,
+   "tier": "place-month",
+   "title": "Bermuda, August 1962"
+  },
+  "BB-00455": {
+   "naId": 28999606,
+   "tier": "place-month",
+   "title": "Farmington, Utah, October 1962"
+  },
+  "BB-00456": {
+   "naId": 28999802,
+   "tier": "place-month",
+   "title": "Tampa, Florida, November 1962"
+  },
+  "BB-00457": {
+   "naId": 29000836,
+   "tier": "place-month",
+   "title": "New Plymouth, New Zealand, May 1963"
+  },
+  "BB-00458": {
+   "naId": 29000853,
+   "tier": "place-month",
+   "title": "Pequannock, New Jersey, May 1963"
+  },
+  "BB-00461": {
+   "naId": 29001592,
+   "tier": "place-month",
+   "title": "Glen Ellyn, Illinois, July 1963"
+  },
+  "BB-00463": {
+   "naId": 302530109,
+   "tier": "fuzzy",
+   "title": "St Gallen, Switzerland, August 1963"
+  },
+  "BB-00464": {
+   "naId": 302530363,
+   "tier": "place-month",
+   "title": "Vandalia, Ohio, September 1963"
+  },
+  "BB-00466": {
+   "naId": 302530789,
+   "tier": "place-month",
+   "title": "Meridian, Idaho, October 1963"
+  },
+  "BB-00467": {
+   "naId": 302530806,
+   "tier": "place-month",
+   "title": "Cupar Fife, Scotland, October 1963"
+  },
+  "BB-00468": {
+   "naId": 302531256,
+   "tier": "place-month",
+   "title": "McMinnville, Oregon, December 1963"
+  },
+  "BB-00470": {
+   "naId": 302531944,
+   "tier": "place-month",
+   "title": "Monticello, Wisconsin, April 1964"
+  },
+  "BB-00471": {
+   "naId": 302532129,
+   "tier": "place-month",
+   "title": "Socorro, New Mexico, April 1964"
+  },
+  "BB-00472": {
+   "naId": 302532744,
+   "tier": "fuzzy",
+   "title": "Ashville, North Carolina, May 1964"
+  },
+  "BB-00473": {
+   "naId": 302532759,
+   "tier": "place-month",
+   "title": "Chicago, Illinois, May 1964"
+  },
+  "BB-00474": {
+   "naId": 302532953,
+   "tier": "place-month",
+   "title": "Mount Vernon, Virginia, May 1964"
+  },
+  "BB-00475": {
+   "naId": 302533145,
+   "tier": "place-month",
+   "title": "Cambridge, Massachusetts, May 1964"
+  },
+  "BB-00477": {
+   "naId": 302533592,
+   "tier": "fuzzy",
+   "title": "Toldeo, Ohio, June 1964"
+  },
+  "BB-00480": {
+   "naId": 302534814,
+   "tier": "place-month",
+   "title": "Norwich, New York, July 1964"
+  },
+  "BB-00484": {
+   "naId": 302535427,
+   "tier": "place-month",
+   "title": "Yosemite Park, California, August 1964"
+  },
+  "BB-00486": {
+   "naId": 302535730,
+   "tier": "place-month",
+   "title": "Cedar Grove, New Jersey, September 1964"
+  },
+  "BB-00487": {
+   "naId": 302536545,
+   "tier": "fuzzy",
+   "title": "Menomonee Fall, Wisc., November 1964"
+  },
+  "BB-00489": {
+   "naId": 302537252,
+   "tier": "place-month",
+   "title": "Williamsburg, Virginia, January 1965"
+  },
+  "BB-00490": {
+   "naId": 302537895,
+   "tier": "place-month",
+   "title": "Corvallis, Oregon, March 1965"
+  },
+  "BB-00492": {
+   "naId": 302538488,
+   "tier": "place-month",
+   "title": "Keesler AFB, Mississippi, April 1965"
+  },
+  "BB-00493": {
+   "naId": 302538833,
+   "tier": "place-month",
+   "title": "Oxford, Michigan, May 1965"
+  },
+  "BB-00494": {
+   "naId": 302539679,
+   "tier": "place-month",
+   "title": "Kiel, Wisconsin, July 1965"
+  },
+  "BB-00495": {
+   "naId": 302540689,
+   "tier": "place-month",
+   "title": "Castalia, Ohio, July 1965"
+  },
+  "BB-00496": {
+   "naId": 302541699,
+   "tier": "place-month",
+   "title": "Dallas, Texas, August 1965"
+  },
+  "BB-00497": {
+   "naId": 302541849,
+   "tier": "place-month",
+   "title": "Tinley Park, Illinois, August 1965"
+  },
+  "BB-00498": {
+   "naId": 302542817,
+   "tier": "fuzzy",
+   "title": "Cherry Creek, New York, August 1965"
+  },
+  "BB-00500": {
+   "naId": 302543878,
+   "tier": "place-month",
+   "title": "Exeter, New Hampshire, September 1965"
+  },
+  "BB-00501": {
+   "naId": 302543709,
+   "tier": "place-month",
+   "title": "Damon, Texas, September 1965"
+  },
+  "BB-00502": {
+   "naId": 302544870,
+   "tier": "place-month",
+   "title": "Chisholm, Minnesota, September 1965"
+  },
+  "BB-00503": {
+   "naId": 302544886,
+   "tier": "fuzzy",
+   "title": "Rodeo, New Mexico, September 1965"
+  },
+  "BB-00504": {
+   "naId": 302545899,
+   "tier": "place-month",
+   "title": "Middletown, Ohio, November 1965"
+  },
+  "BB-00505": {
+   "naId": 302547017,
+   "tier": "place-month",
+   "title": "Salisbury, North Carolina, February 1966"
+  },
+  "BB-00506": {
+   "naId": 302547072,
+   "tier": "place-month",
+   "title": "Nederland, Texas, February 1966"
+  },
+  "BB-00507": {
+   "naId": 302547604,
+   "tier": "place-month",
+   "title": "Mims, Florida, March 1966"
+  },
+  "BB-00509": {
+   "naId": 302548004,
+   "tier": "place-month",
+   "title": "Temple, Oklahoma, March 1966"
+  },
+  "BB-00511": {
+   "naId": 302548482,
+   "tier": "place-month",
+   "title": "Ottawa, Ohio, March 1966"
+  },
+  "BB-00512": {
+   "naId": 302549247,
+   "tier": "place-month",
+   "title": "Alto, Tennessee, April 1966"
+  },
+  "BB-00513": {
+   "naId": 302549266,
+   "tier": "place-month",
+   "title": "Lycoming, New York, April 1966"
+  },
+  "BB-00515": {
+   "naId": 302551721,
+   "tier": "place-month",
+   "title": "Spooner, Wisconsin, June 1966"
+  },
+  "BB-00516": {
+   "naId": 302553191,
+   "tier": "manual",
+   "title": "Kansas, Ohio, June [Illegible]"
+  },
+  "BB-00519": {
+   "naId": 302552992,
+   "tier": "place-month",
+   "title": "Union, Pennsylvania, July 1966"
+  },
+  "BB-00521": {
+   "naId": 302553623,
+   "tier": "city-month",
+   "title": "Presque Isle State Park, Pennsylvania, July 1966"
+  },
+  "BB-00522": {
+   "naId": 302554913,
+   "tier": "place-month",
+   "title": "Donnybrook, North Dakota, August 1966"
+  },
+  "BB-00523": {
+   "naId": 302555165,
+   "tier": "place-month",
+   "title": "Columbus, Ohio, August 1966"
+  },
+  "BB-00524": {
+   "naId": 302555250,
+   "tier": "place-month",
+   "title": "Gaylesville, Alabama, August 1966"
+  },
+  "BB-00525": {
+   "naId": 302555470,
+   "tier": "place-month",
+   "title": "Willsboro, New York, September 1966"
+  },
+  "BB-00527": {
+   "naId": 302555703,
+   "tier": "place-month",
+   "title": "Franklin Springs, New York, September 1966"
+  },
+  "BB-00528": {
+   "naId": 302555731,
+   "tier": "place-month",
+   "title": "Gwinner, North Dakota, September 1966"
+  },
+  "BB-00529": {
+   "naId": 302556203,
+   "tier": "place-month",
+   "title": "Wilmington, Ohio, September 1966"
+  },
+  "BB-00530": {
+   "naId": 302556566,
+   "tier": "fuzzy",
+   "title": "Osccola, Wisconsin, October 1966"
+  },
+  "BB-00531": {
+   "naId": 302557739,
+   "tier": "place-month",
+   "title": "Cold Bay AFS, Alaska, October 1966"
+  },
+  "BB-00532": {
+   "naId": 302558246,
+   "tier": "place-month",
+   "title": "Saginaw, Minnesota, November 1966"
+  },
+  "BB-00533": {
+   "naId": 302559331,
+   "tier": "place-month",
+   "title": "Monroe, Oregon, December 1966"
+  },
+  "BB-00534": {
+   "naId": 302560715,
+   "tier": "place-month",
+   "title": "Odessa, Delaware, February 1967"
+  },
+  "BB-00535": {
+   "naId": 302560860,
+   "tier": "place-month",
+   "title": "Grand Rapids, Michigan, February 1967"
+  },
+  "BB-00536": {
+   "naId": 302561335,
+   "tier": "place-month",
+   "title": "STOUGHTON, WISCONSIN, February 1967"
+  },
+  "BB-00537": {
+   "naId": 302561588,
+   "tier": "place-month",
+   "title": "Oxford, Wisconsin, February 1967"
+  },
+  "BB-00540": {
+   "naId": 302562196,
+   "tier": "place-month",
+   "title": "Galesburg, Moline, Illinois, March 1967"
+  },
+  "BB-00541": {
+   "naId": 302562904,
+   "tier": "city-month",
+   "title": "Onawa, Iowa, March 1967"
+  },
+  "BB-00542": {
+   "naId": 302563434,
+   "tier": "place-month",
+   "title": "Wapello, Iowa, March 1967"
+  },
+  "BB-00544": {
+   "naId": 302563647,
+   "tier": "place-month",
+   "title": "New Winchester, Ohio, March 1967"
+  },
+  "BB-00545": {
+   "naId": 302565026,
+   "tier": "place-month",
+   "title": "South Hill, Virginia, April 1967"
+  },
+  "BB-00546": {
+   "naId": 302566072,
+   "tier": "place-month",
+   "title": "Rural Hall, North Carolina, May 1967"
+  },
+  "BB-00547": {
+   "naId": 302567288,
+   "tier": "place-month",
+   "title": "Austin, Texas, June 1967"
+  },
+  "BB-00550": {
+   "naId": 302574232,
+   "tier": "place-month",
+   "title": "Groveton, Missouri, February 1968"
+  },
+  "BB-00552": {
+   "naId": 302581018,
+   "tier": "place-month",
+   "title": "Newton, Georgia, November 1968"
+  },
+  "BB-00553": {
+   "naId": 302581751,
+   "tier": "fuzzy",
+   "title": "Crittenden, Virginia, January 1969"
+  }
+ }
+}

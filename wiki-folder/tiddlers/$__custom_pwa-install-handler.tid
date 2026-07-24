@@ -1,0 +1,45 @@
+created: 20260101000000000
+modified: 20260101000000000
+tags: $:/tags/RawMarkup
+title: $:/custom/pwa-install-handler
+type: text/vnd.tiddlywiki
+
+<script>
+(function() {
+    'use strict';
+
+    function setupPWAHandler() {
+        // Listen for TiddlyWiki's custom install message
+        if (typeof $tw !== 'undefined' && $tw.rootWidget) {
+            $tw.rootWidget.addEventListener('tm-custom-install-pwa', function() {
+                // Try to communicate with parent window (index.html)
+                if (window.parent && window.parent !== window) {
+                    // Send message to parent frame to trigger PWA install
+                    window.parent.postMessage({ type: 'trigger-pwa-install' }, '*');
+                } else if (window.triggerPWAInstall) {
+                    // If running standalone, use global function
+                    window.triggerPWAInstall();
+                } else {
+                    // Fallback message
+                    var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+                    if (isIOS) {
+                        alert('To install this app:\n1. Tap the Share button (box with arrow)\n2. Scroll down and tap "Add to Home Screen"\n3. Tap "Add" to confirm');
+                    } else {
+                        alert('To install this app, use your browser menu and look for "Add to Home Screen" or "Install App"');
+                    }
+                }
+            });
+        } else {
+            // TiddlyWiki not ready yet, retry in 100ms
+            setTimeout(setupPWAHandler, 100);
+        }
+    }
+
+    // Start trying to set up the handler
+    if (document.readyState === 'complete') {
+        setupPWAHandler();
+    } else {
+        window.addEventListener('load', setupPWAHandler);
+    }
+})();
+</script>

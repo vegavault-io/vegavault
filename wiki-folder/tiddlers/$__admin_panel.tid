@@ -1,0 +1,157 @@
+caption: Admin
+created: 20250928181500862
+modified: 20251011140938486
+tags: $:/tags/SideBar
+title: $:/admin/panel
+
+\procedure publish-wiki()
+<$action-setfield $tiddler="$:/state/deploy-status" text="Building atlas..." status="pending"/>
+<$action-sendmessage $message="tm-http-request"
+    url="http://127.0.0.1:3001/build-local"
+    method="POST"
+    oncompletion="""<$action-setfield $tiddler="$:/state/deploy-status" text="Atlas published (local)" status="success"/>"""
+    onerror="""<$action-setfield $tiddler="$:/state/deploy-status" text="Build failed! Check deploy server is running." status="error"/>"""
+    var-request-id="publish-wiki"/>
+\end
+
+\procedure clear-deploy-status()
+<$action-deletetiddler $tiddler="$:/state/deploy-status"/>
+\end
+
+<style>
+.admin-panel {
+  background: #ECEFF1 !important;
+  border: 2px solid #8E0F1A !important;
+  padding: 8px;
+  margin: -4px;
+  border-radius: 6px;
+  font-family: 'Nunito', -apple-system, sans-serif;
+}
+
+.admin-buttons-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  justify-content: end;
+  margin-left: auto;
+  width: fit-content;
+}
+
+.admin-panel .admin-button {
+  margin: 0;
+  padding: 6px 8px;
+  background: #CE1126 !important;
+  border: 2px solid #8E0F1A !important;
+  color: #FFFFFF !important;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: 'Nunito', -apple-system, sans-serif;
+  transition: all 0.15s ease;
+  cursor: pointer;
+  text-shadow: none;
+  white-space: nowrap;
+  text-align: center;
+  opacity: 1 !important;
+}
+
+.admin-panel .admin-button:hover {
+  background: #8E0F1A !important;
+  border-color: #5A1018 !important;
+  color: #FFFFFF !important;
+}
+
+.admin-panel .admin-publish {
+  grid-column: span 3;
+  background: #002868 !important;
+  border: 2px solid #001E50 !important;
+  color: white !important;
+  font-weight: 700;
+  padding: 6px 10px;
+  font-size: 11px;
+}
+
+.admin-panel .admin-publish:hover {
+  background: #1A4A8C !important;
+  border-color: #002868 !important;
+  color: white !important;
+}
+
+.deploy-status {
+  padding: 8px;
+  margin: 6px 0;
+  border-radius: 4px;
+  font-size: 11px;
+  text-align: center;
+  font-family: 'Nunito', -apple-system, sans-serif;
+}
+
+.deploy-status.pending {
+  background: rgba(197, 160, 40, 0.18);
+  border: 1px solid rgba(197, 160, 40, 0.5);
+  color: #6A6D75;
+}
+
+.deploy-status.success {
+  background: rgba(60, 59, 110, 0.15);
+  border: 1px solid rgba(60, 59, 110, 0.4);
+  color: #001E50;
+}
+
+.deploy-status.error {
+  background: rgba(178, 34, 52, 0.15);
+  border: 1px solid rgba(178, 34, 52, 0.4);
+  color: #8E0F1A;
+}
+</style>
+
+<div class="admin-panel">
+<div class="admin-buttons-grid">
+
+<$button class="admin-button admin-publish">
+<<publish-wiki>>
+Publish
+</$button>
+
+<$button class="admin-button">
+<$action-sendmessage $message="tm-new-tiddler"/>
+<$action-setfield $tiddler="$:/state/sidebar" text="no"/>
+New
+</$button>
+
+<$button class="admin-button">
+<$action-sendmessage $message="tm-import-tiddlers"/>
+Import
+</$button>
+
+<$button class="admin-button">
+<$action-navigate $to="$:/ControlPanel"/>
+Control
+</$button>
+
+<$button class="admin-button">
+<$action-navigate $to="$:/Manager"/>
+Manager
+</$button>
+
+<$button class="admin-button">
+<$action-navigate $to="$:/AdvancedSearch"/>
+Search
+</$button>
+
+</div>
+
+<$reveal type="match" state="$:/state/deploy-status!!status" text="pending">
+<div class="deploy-status pending">{{$:/state/deploy-status}}</div>
+</$reveal>
+
+<$reveal type="match" state="$:/state/deploy-status!!status" text="success">
+<div class="deploy-status success">{{$:/state/deploy-status}} <$button class="tc-btn-invisible"><<clear-deploy-status>>dismiss</$button></div>
+</$reveal>
+
+<$reveal type="match" state="$:/state/deploy-status!!status" text="error">
+<div class="deploy-status error">{{$:/state/deploy-status}} <$button class="tc-btn-invisible"><<clear-deploy-status>>dismiss</$button></div>
+</$reveal>
+
+</div>
+

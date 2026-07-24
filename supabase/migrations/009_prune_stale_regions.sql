@@ -1,0 +1,28 @@
+-- ============================================================================
+-- Prune stale hatch-era regions rows (2026-07-15).
+-- RECORD ONLY: applied to the live project (sdrueohedxvmagtrfmfd) via the
+-- Supabase MCP apply_migration as `prune_stale_regions`. The live database
+-- is the authority; this file documents it.
+--
+-- Context: the regions table held 290 rows while the rebuilt
+-- git/data/regions.json holds 168 — the extra 122 were countries whose only
+-- records were Hatch (deleted 2026-07-14, migration 004); seed_regions
+-- upserts and never deletes, so they lingered. Closes the gap recorded in
+-- CHANGELOG Open on 2026-07-15.
+--
+-- Policy: the regions table mirrors regions.json exactly (files ↔ DB agree).
+-- GEO-XX deep links to pruned regions 404 by design — the deliberate-removal
+-- stance already applied to retired record ids (D-018). A pruned region
+-- returns automatically when a future source gives it records: build-regions
+-- re-emits it, seed_regions re-adds it (Canada will do this when its build
+-- lands — 'CA' is among the pruned codes).
+--
+-- Verified before delete: 0 uap_records rows reference any pruned geo_code
+-- (via iso_country or region_code).
+--
+-- Applied DML (predicate = the 168 geo_codes of regions.json at commit time):
+-- delete from public.regions where geo_code not in (<168 current codes>);
+--
+-- Verified after apply: regions 168 rows; 0 rows with by_source ? 'hatch-u';
+-- vw_region_dashboard 168 rows, WORLD total 2,810.
+-- ============================================================================

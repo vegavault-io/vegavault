@@ -1,0 +1,154 @@
+created: 20260125120000000
+modified: 20260610120000000
+tags: $:/tags/RawMarkup
+title: $:/custom/search-location-handler
+type: text/vnd.tiddlywiki
+
+<script>
+(function() {
+    // State tiddlers
+    var QUERY_TIDDLER = '$:/temp/topbar-search/query';
+    var STATUS_TIDDLER = '$:/temp/topbar-search/location-status';
+    var SEARCH_RESULTS = '$:/custom/SearchResults';
+
+    // In-memory geocode cache, keyed by normalized query.
+    var geocodeCache = {};
+
+    // Check if query looks like a location (ZIP or City, State)
+    function isLocationQuery(query) {
+        if (!query || query.length < 2) return false;
+        var trimmed = query.trim();
+        // ZIP code: 5 digits, optionally +4
+        if (/^\d{5}(-\d{4})?$/.test(trimmed)) return true;
+        // City, State: word(s) + comma/space + 2-letter state code
+        if (/^[A-Za-z\s\-\.]+[,\s]+[A-Z]{2}$/i.test(trimmed)) return true;
+        // City, State Name: word(s) + comma + state name
+        if (/^[A-Za-z\s\-\.]+,\s*[A-Za-z]{4,}$/i.test(trimmed)) return true;
+        return false;
+    }
+
+    function setStatus(value) {
+        $tw.wiki.setText(STATUS_TIDDLER, 'text', null, value || '');
+    }
+
+    // Navigate to the resolved location's wiki card. The th-navigating hook in
+    // $:/custom/startup/autofly flies the Cesium map for any tiddler with a
+    // gislink field; we also set the parent hash directly as a belt-and-
+    // suspenders (matches navigateByGislink).
+    function openLocationCard(result) {
+        // Prefer the county card; fall back to the state card.
+        var navigateTo = null;
+        var countyTiddlers = result.county_fips
+            ? $tw.wiki.filterTiddlers('[gislink[' + result.county_fips + ']]')
+            : [];
+        if (countyTiddlers.length > 0) {
+            navigateTo = countyTiddlers[0];
+        } else {
+            var stateTiddlers = $tw.wiki.filterTiddlers('[gislink[' + result.state_fips + ']tag[Select US State]]');
+            if (stateTiddlers.length > 0) navigateTo = stateTiddlers[0];
+        }
+
+        if (!navigateTo) {
+            console.warn('Search location: no tiddler for', result.state_fips, result.county_fips);
+            setStatus('notfound');
+            return;
+        }
+
+        // Reposition target to the top of the story; drop the SearchResults
+        // card so the location card replaces the results list.
+        var storyList = $tw.wiki.getTiddlerList('$:/StoryList');
+        var srPos = storyList.indexOf(SEARCH_RESULTS);
+        if (srPos !== -1) storyList.splice(srPos, 1);
+        var pos = storyList.indexOf(navigateTo);
+        if (pos !== -1) storyList.splice(pos, 1);
+        storyList.unshift(navigateTo);
+        $tw.wiki.setText('$:/StoryList', 'list', null, $tw.utils.stringifyList(storyList));
+
+        if ($tw.rootWidget) {
+            $tw.rootWidget.dispatchEvent({
+                type: 'tm-navigate',
+                navigateTo: navigateTo,
+                navigateFromTitle: 'Catalogue'
+            });
+        }
+
+        // Trigger Cesium flyto/asset load
+        if (window.top !== window) {
+            window.top.location.hash = 'flyto-record:' + encodeURIComponent(result.county_fips || result.state_fips);
+        }
+
+        setStatus('');
+    }
+
+    // Geocode the query and open the matching card.
+    async function searchLocation(query) {
+        var key = query.trim().toLowerCase();
+        try {
+            var data;
+            if (geocodeCache[key]) {
+                data = geocodeCache[key];
+            } else {
+                // rev= bumps the cache key so stale entries from a previous
+                // geocoder version (e.g. the old street-only Census matcher
+                // that mis-cached "no match" for cities/ZIPs) are bypassed.
+                var url = '/.netlify/functions/geocode?address=' + encodeURIComponent(query.trim()) + '&rev=2';
+                var response = await fetch(url, { cache: 'no-cache' });
+                data = await response.json();
+                geocodeCache[key] = data;
+            }
+
+            // Bail if the query moved on while we were waiting.
+            if ((($tw.wiki.getTiddlerText(QUERY_TIDDLER) || '').trim()) !== query.trim()) return;
+
+            if (data.results && data.results.length > 0) {
+                openLocationCard(data.results[0]);
+            } else {
+                setStatus('notfound');
+            }
+        } catch (err) {
+            console.error('Search location error:', err);
+            setStatus('notfound');
+        }
+    }
+
+    // React to a new search query (set once per Enter by search-actions).
+    function onQueryChanged() {
+        var query = ($tw.wiki.getTiddlerText(QUERY_TIDDLER) || '').trim();
+
+        if (isLocationQuery(query)) {
+            setStatus('loading');
+            searchLocation(query);
+        } else {
+            setStatus('');
+        }
+    }
+
+    function init() {
+        $tw.wiki.addEventListener('change', function(changes) {
+            if (changes[QUERY_TIDDLER]) onQueryChanged();
+        });
+        // Handle a query that was already set before this handler loaded.
+        onQueryChanged();
+    }
+
+    // Wait for TiddlyWiki to be ready, then wire up the change listener.
+    function waitForTiddlyWiki() {
+        var attempts = 0;
+        (function check() {
+            if (window.$tw && $tw.wiki && $tw.rootWidget) {
+                init();
+            } else if (attempts++ < 50) {
+                setTimeout(check, 100);
+            } else {
+                console.error('[Search Location Handler] TiddlyWiki did not initialize');
+            }
+        })();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', waitForTiddlyWiki);
+    } else {
+        waitForTiddlyWiki();
+    }
+})();
+</script>

@@ -1,0 +1,14 @@
+created: 20250928154518811
+modified: 20250928154545274
+tags: $:/tags/Stylesheet
+title: $:/config/disable-default-save
+
+/* Hide save button from page controls */
+button[title="Save changes"] {
+  display: none !important;
+}
+
+/* Hide save wiki keyboard shortcut hint */
+.tc-saving-indicator {
+  display: none !important;
+}

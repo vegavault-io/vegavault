@@ -1,0 +1,469 @@
+{
+  "_comment": "Region centroids for location strings missing from the zexiro geocache. precision defaults to 'region'.",
+  "CENTCOM": {
+    "lat": 29,
+    "lng": 45,
+    "precision": "region"
+  },
+  "EUCOM": {
+    "lat": 50,
+    "lng": 10,
+    "precision": "region"
+  },
+  "INDOPACOM": {
+    "lat": 10,
+    "lng": 150,
+    "precision": "region"
+  },
+  "Indo-PACOM": {
+    "lat": 10,
+    "lng": 150,
+    "precision": "region"
+  },
+  "NORTHCOM": {
+    "lat": 45,
+    "lng": -100,
+    "precision": "region"
+  },
+  "SOUTHCOM": {
+    "lat": -10,
+    "lng": -60,
+    "precision": "region"
+  },
+  "AFRICOM": {
+    "lat": 5,
+    "lng": 20,
+    "precision": "region"
+  },
+  "New Mexico": {
+    "lat": 34.5,
+    "lng": -106.1,
+    "precision": "region"
+  },
+  "Texas": {
+    "lat": 31.4,
+    "lng": -99.3,
+    "precision": "region"
+  },
+  "USSR": {
+    "lat": 61,
+    "lng": 90,
+    "precision": "region"
+  },
+  "Yellow Sea": {
+    "lat": 35.5,
+    "lng": 123.5,
+    "precision": "region"
+  },
+  "Southeastern United States": {
+    "lat": 32,
+    "lng": -84,
+    "precision": "region"
+  },
+  "Southern United States": {
+    "lat": 32,
+    "lng": -95,
+    "precision": "region"
+  },
+  "Pacific Time Zone": {
+    "lat": 40,
+    "lng": -120,
+    "precision": "region"
+  },
+  "Middle East": {
+    "lat": 29,
+    "lng": 45,
+    "precision": "region"
+  },
+  "Midwestern United States": {
+    "lat": 41.5,
+    "lng": -93.5,
+    "precision": "region"
+  },
+  "North Atlantic Ocean": {
+    "lat": 40,
+    "lng": -40,
+    "precision": "region"
+  },
+  "Annandle, Virginia": {
+    "lat": 38.83031,
+    "lng": -77.1965,
+    "precision": "city"
+  },
+  "Bentor Harbor, Michigan": {
+    "lat": 42.11671,
+    "lng": -86.45419,
+    "precision": "city"
+  },
+  "Chicago, lllinois": {
+    "lat": 41.87556,
+    "lng": -87.62442,
+    "precision": "city"
+  },
+  "Copemiah, Michigan": {
+    "lat": 44.48167,
+    "lng": -85.92258,
+    "precision": "city"
+  },
+  "Cortex, Florida": {
+    "lat": 27.46398,
+    "lng": -82.66833,
+    "precision": "city"
+  },
+  "Elberton, Alabama": {
+    "lat": 30.41441,
+    "lng": -87.59815,
+    "precision": "region",
+    "note": "no Elberton exists in Alabama; nearest match Elberta AL - region-grade on purpose"
+  },
+  "Forth Smith, Arkansas": {
+    "lat": 35.38803,
+    "lng": -94.4265,
+    "precision": "city"
+  },
+  "Lake Kishkonoug, Wisconsin": {
+    "lat": 42.90973,
+    "lng": -88.91955,
+    "precision": "city"
+  },
+  "Leveland, Texas": {
+    "lat": 33.58713,
+    "lng": -102.3777,
+    "precision": "city"
+  },
+  "Lock Raven Dam, Maryland": {
+    "lat": 39.46193,
+    "lng": -76.58013,
+    "precision": "city"
+  },
+  "Marrowbone Lake, Tennessee": {
+    "lat": 36.30342,
+    "lng": -86.91635,
+    "precision": "city"
+  },
+  "Merced, Calffornia": {
+    "lat": 37.30296,
+    "lng": -120.48433,
+    "precision": "city"
+  },
+  "Neffesville, Pennsylvania": {
+    "lat": 40.10036,
+    "lng": -76.30522,
+    "precision": "city"
+  },
+  "Oldtown, Florida": {
+    "lat": 29.60135,
+    "lng": -82.98179,
+    "precision": "city"
+  },
+  "Onawa, lowa": {
+    "lat": 42.02683,
+    "lng": -96.09746,
+    "precision": "city"
+  },
+  "Point Muga, California": {
+    "lat": 34.08541,
+    "lng": -119.06099,
+    "precision": "city"
+  },
+  "Queen Annes City, Maryland": {
+    "lat": 38.91956,
+    "lng": -75.95288,
+    "precision": "city"
+  },
+  "Rodio, New Mexico": {
+    "lat": 31.83644,
+    "lng": -109.03031,
+    "precision": "city"
+  },
+  "Scotch Plain, New Jersey": {
+    "lat": 40.65538,
+    "lng": -74.38987,
+    "precision": "city"
+  },
+  "South Brookville, Maine": {
+    "lat": 44.34693,
+    "lng": -68.68378,
+    "precision": "region"
+  },
+  "Texahoma, Oklahoma": {
+    "lat": 36.50498,
+    "lng": -101.78575,
+    "precision": "city"
+  },
+  "Witchita, Kansas": {
+    "lat": 37.69224,
+    "lng": -97.33754,
+    "precision": "city"
+  },
+  "Andrews AFB, Washington, D.C.": {
+    "lat": 38.80571,
+    "lng": -76.87745,
+    "precision": "city"
+  },
+  "Washington, D.C.; Andrews AFB": {
+    "lat": 38.8951,
+    "lng": -77.03638,
+    "precision": "city"
+  },
+  "Bunker Hill AFB , Indiana": {
+    "lat": 40.64839,
+    "lng": -86.15477,
+    "precision": "city",
+    "note": "Bunker Hill AFB renamed Grissom 1968"
+  },
+  "Cold Bay AFS, Alaska": {
+    "lat": 55.20716,
+    "lng": -162.71465,
+    "precision": "city"
+  },
+  "Fairfield-Suisan AFB, California": {
+    "lat": 38.26322,
+    "lng": -121.94536,
+    "precision": "city",
+    "note": "Fairfield-Suisun AFB renamed Travis 1951"
+  },
+  "Killeen Base, Camp Hood, Texas": {
+    "lat": 31.11714,
+    "lng": -97.7278,
+    "precision": "city"
+  },
+  "Ladd AFB, Alaska": {
+    "lat": 64.60538,
+    "lng": -147.85631,
+    "precision": "city",
+    "note": "Ladd AFB became Fort Wainwright 1961"
+  },
+  "Lake Charles AFB, Louisiana": {
+    "lat": 30.23051,
+    "lng": -93.21698,
+    "precision": "city"
+  },
+  "Langley APB, Virginia": {
+    "lat": 37.08751,
+    "lng": -76.35722,
+    "precision": "city"
+  },
+  "Larson AFB, Washington": {
+    "lat": 47.13014,
+    "lng": -119.27808,
+    "precision": "city",
+    "note": "Larson AFB sat at Moses Lake"
+  },
+  "Lockbourne AFB, Ohio": {
+    "lat": 39.80923,
+    "lng": -82.9724,
+    "precision": "city"
+  },
+  "Miramar NAS, California": {
+    "lat": 32.89072,
+    "lng": -117.14527,
+    "precision": "city"
+  },
+  "Muroc AFB, California": {
+    "lat": 34.91191,
+    "lng": -117.88324,
+    "precision": "city",
+    "note": "Muroc AAF renamed Edwards 1950"
+  },
+  "Olmsted AFB, Pennsylvania": {
+    "lat": 40.19321,
+    "lng": -76.75295,
+    "precision": "city",
+    "note": "Olmsted AFB is today HIA/Middletown"
+  },
+  "Pope AFB, North Carolina": {
+    "lat": 35.17337,
+    "lng": -79.01404,
+    "precision": "city"
+  },
+  "Redstone Arsenal, Georgia": {
+    "lat": 34.62976,
+    "lng": -86.65358,
+    "precision": "city",
+    "note": "source says Georgia; the arsenal is in Huntsville, Alabama"
+  },
+  "Richards, Gebaur AB, Missouri": {
+    "lat": 38.84347,
+    "lng": -94.55918,
+    "precision": "city"
+  },
+  "Selfridge AFB, Michigan": {
+    "lat": 42.61179,
+    "lng": -82.83249,
+    "precision": "city"
+  },
+  "Suffolk County AFB, New York": {
+    "lat": 40.81015,
+    "lng": -72.64138,
+    "precision": "city",
+    "note": "Suffolk County AFB = Westhampton Beach, Long Island"
+  },
+  "Yuma Test Station, Arizona": {
+    "lat": 32.90105,
+    "lng": -114.35558,
+    "precision": "region",
+    "note": "Nominatim matched the GM desert proving ground; the Army test station sat elsewhere in Yuma County, so this pin is region-grade"
+  },
+  "Erding Air Depot, Germany": {
+    "lat": 48.30644,
+    "lng": 11.90766,
+    "precision": "city"
+  },
+  "Goose AFB, Labrador": {
+    "lat": 53.29644,
+    "lng": -60.31119,
+    "precision": "city"
+  },
+  "Haneda AFB, Japan": {
+    "lat": 35.55137,
+    "lng": 139.77603,
+    "precision": "city"
+  },
+  "Kadena APB, Okinawa": {
+    "lat": 26.36176,
+    "lng": 127.75542,
+    "precision": "city"
+  },
+  "Marrakech, Morrocco": {
+    "lat": 31.62583,
+    "lng": -7.98916,
+    "precision": "city"
+  },
+  "Misawa AFB, Japan": {
+    "lat": 40.68294,
+    "lng": 141.36921,
+    "precision": "city"
+  },
+  "Miyako Jima Air Station, Japan": {
+    "lat": 24.80546,
+    "lng": 125.28113,
+    "precision": "city"
+  },
+  "Nagoya, Honshu, Japan": {
+    "lat": 35.1851,
+    "lng": 136.89984,
+    "precision": "city"
+  },
+  "Nanyika, Kenya, Africa": {
+    "lat": 0.01403,
+    "lng": 37.07463,
+    "precision": "city"
+  },
+  "Nouasseur, French Morocco": {
+    "lat": 33.36785,
+    "lng": -7.56815,
+    "precision": "city"
+  },
+  "Rabat, French Morocco": {
+    "lat": 34.02185,
+    "lng": -6.84089,
+    "precision": "city"
+  },
+  "Ramstein AFB, Germany": {
+    "lat": 49.45188,
+    "lng": 7.55431,
+    "precision": "city"
+  },
+  "St. Calen, Switzerland": {
+    "lat": 47.42562,
+    "lng": 9.37624,
+    "precision": "city"
+  },
+  "Wheelus AFB, Tripoli": {
+    "lat": 32.89667,
+    "lng": 13.17779,
+    "precision": "city"
+  },
+  "Lagarfiot River, Iceland": {
+    "lat": 65.16962,
+    "lng": -14.63331,
+    "precision": "region"
+  },
+  "Air radar, Bermuda": {
+    "lat": 32.30403,
+    "lng": -64.75631,
+    "precision": "region"
+  },
+  "15 miles south of Houghton": {
+    "lat": 47.12187,
+    "lng": -88.56901,
+    "precision": "region"
+  },
+  "20 miles south of Quartsite, Arizona": {
+    "lat": 33.66699,
+    "lng": -114.21681,
+    "precision": "region"
+  },
+  "60 miles east of St. Louis, Missouri": {
+    "lat": 38.62541,
+    "lng": -90.19001,
+    "precision": "region"
+  },
+  "Near Owensboro, Kentucky": {
+    "lat": 37.77422,
+    "lng": -87.11333,
+    "precision": "region"
+  },
+  "North of Goodland, Kansas": {
+    "lat": 39.35083,
+    "lng": -101.71017,
+    "precision": "region"
+  },
+  "South of Fort Worth, Texas": {
+    "lat": 32.75318,
+    "lng": -97.33275,
+    "precision": "region"
+  },
+  "WSW of Biloxi, Mississippi": {
+    "lat": 30.40076,
+    "lng": -88.88938,
+    "precision": "region"
+  },
+  "South of Kyushu, Japan": {
+    "lat": 31.59679,
+    "lng": 130.55719,
+    "precision": "region"
+  },
+  "Boston-Provincetown, Massachusetts": {
+    "lat": 42.35883,
+    "lng": -71.05783,
+    "precision": "region"
+  },
+  "Clinton, Iowa--Littleton, Illinois": {
+    "lat": 41.85028,
+    "lng": -90.18775,
+    "precision": "region"
+  },
+  "Galesburg, Moline, Illinois": {
+    "lat": 40.94757,
+    "lng": -90.37122,
+    "precision": "region"
+  },
+  "Clasgow and Opheim, Montana": {
+    "lat": 48.19559,
+    "lng": -106.63556,
+    "precision": "region"
+  },
+  "Merrick, Long Island, New York": {
+    "lat": 40.66288,
+    "lng": -73.55152,
+    "precision": "city"
+  },
+  "200 miles east of Dover (Atlantic)": {
+    "lat": 39,
+    "lng": -71.5,
+    "precision": "region"
+  },
+  "Japan, Korea Area": {
+    "lat": 36.5,
+    "lng": 132,
+    "precision": "region"
+  },
+  "Operation Mainbrace": {
+    "lat": 57,
+    "lng": 3,
+    "precision": "region",
+    "note": "NATO North Sea exercise, Sep 1952"
+  }
+}

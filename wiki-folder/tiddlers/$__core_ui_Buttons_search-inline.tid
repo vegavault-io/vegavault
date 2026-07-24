@@ -1,0 +1,23 @@
+caption: {{$:/language/Buttons/Search/Caption}}
+created: 20250929174036009
+description: {{$:/language/Buttons/Search/Hint}}
+modified: 20250929181509244
+tags: $:/tags/PageControls
+title: $:/core/ui/Buttons/search-inline
+
+\whitespace trim
+<span class="tc-page-controls-search">
+<span class="tc-search-icon">
+<$transclude $tiddler="$:/core/images/advanced-search-button"/>
+</span>
+<$edit-text tiddler="$:/temp/search" tag="input" type="search" focusPopup="$:/state/popup/search-dropdown" class="tc-popup-handle" placeholder="" default="" size="15"/>
+<$reveal state="$:/state/popup/search-dropdown" type="popup" position="belowleft" animate="yes">
+<div class="tc-drop-down">
+<$list filter="[!is[system]search{$:/temp/search}sort[title]limit[10]]">
+<$link to={{!!title}}>
+<$view field="title"/>
+</$link>
+</$list>
+</div>
+</$reveal>
+</span>

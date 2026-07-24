@@ -1,0 +1,21 @@
+title: $:/templates/county-dashboard
+type: text/vnd.tiddlywiki
+
+<$list filter="[<currentTiddler>has[fips]]">
+<div class="tc-dashboard-container">
+<$let fips={{!!fips}} ename={{!!title}}>
+<div
+    class="tc-preset-mount tc-superset-dashboard"
+    data-dashboard-type="county"
+    data-fips=<<fips>>
+    data-entity-name=<<ename>>
+    style="min-height:160px;"
+></div>
+</$let>
+</div>
+</$list>
+<$list filter="[<currentTiddler>!has[fips]]">
+<div class="tc-dashboard-placeholder">
+Dashboard unavailable - no FIPS code for this county.
+</div>
+</$list>

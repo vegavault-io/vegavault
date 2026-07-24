@@ -1,0 +1,20 @@
+caption: {{$:/language/SideBar/Recent/Caption}}
+created: 20250928122526403
+modified: 20260103000000000
+tags: $:/tags/SideBar
+title: $:/core/ui/SideBar/Recent
+type: text/vnd.tiddlywiki
+
+\whitespace trim
+
+<$list filter="[[$:/HistoryList]get[text]jsonextract[]]" variable="historyJson" emptyMessage="<div class='tc-recent-empty'>No recently viewed tiddlers.</div>">
+
+<$list filter="[[$:/HistoryList]get[text]jsonindexes[]] :map[[$:/HistoryList]get[text]jsonget<currentTiddler>,[title]] +[!is[system]!is[missing]!title[Catalogue]unique[]limit{$:/config/RecentLimit}]" variable="title">
+<div class="tc-menu-list-item">
+<$link to=<<title>>>
+<$text text=<<title>>/>
+</$link>
+</div>
+</$list>
+
+</$list>

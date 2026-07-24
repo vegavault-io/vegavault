@@ -1,0 +1,16 @@
+# Repo-root config, used when Netlify builds from the linked GitLab repo (CI).
+#
+# The site lives in git/ — that is the publish directory, not the repo root. `base`
+# points Netlify at it; everything else (publish, command) comes from git/netlify.toml,
+# which Netlify reads once it has changed into the base directory.
+#
+# Both deploy paths therefore run the same build:
+#   CI (push to main)      -> base = git/  -> git/netlify.toml -> node netlify-prune.mjs
+#   Manual (scripts/deploy)-> zip of git/  -> git/netlify.toml -> node netlify-prune.mjs
+#
+# The prune is what makes a deletion actually take effect — see docs/DECISIONS.md D-013.
+[build]
+  base = "git"
+
+[build.processing]
+  skip_processing = true

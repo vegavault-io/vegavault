@@ -1,0 +1,7 @@
+{
+    "plugins": [],
+    "themes": [
+        "tiddlywiki/snowwhite",
+        "tiddlywiki/vanilla"
+    ]
+}

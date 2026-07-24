@@ -1,0 +1,97 @@
+created: 20260116120000000
+modified: 20260116120000000
+tags: $:/tags/RawMarkup
+title: $:/custom/sidebar-color-handler
+type: text/vnd.tiddlywiki
+
+<script>
+(function() {
+    'use strict';
+
+    // Map tab titles to CSS class names
+    var tabClassMap = {
+        '$:/custom/SideBar/Saved': 'sidebar-tab-saved',
+        '$:/core/ui/SideBar/Recent': 'sidebar-tab-recent',
+        '$:/custom/SideBar/About': 'sidebar-tab-about',
+        '$:/custom/SideBar/Help': 'sidebar-tab-help',
+        '$:/custom/SideBar/Install': 'sidebar-tab-install',
+        '$:/custom/SideBar/Appearance': 'sidebar-tab-appearance',
+        '$:/custom/SideBar/Credits': 'sidebar-tab-credits',
+        '$:/custom/SideBar/Sponsors': 'sidebar-tab-sponsors',
+        '$:/core/ui/SideBar/More': 'sidebar-tab-more',
+        '$:/custom/SideBar/Account': 'sidebar-tab-account',
+        '$:/core/ui/SideBar/Open': 'sidebar-tab-open',
+        '$:/core/ui/SideBar/Tools': 'sidebar-tab-tools',
+        '$:/admin/panel': 'sidebar-tab-admin'
+    };
+
+    function updateSidebarClass() {
+        var sidebar = document.querySelector('.tc-sidebar-scrollable');
+        if (!sidebar) return;
+
+        // Get current tab from state tiddler
+        var currentTab = $tw.wiki.getTiddlerText('$:/state/tab/sidebar--595412856') || '';
+
+        // Remove all sidebar-tab-* classes
+        var classes = sidebar.className.split(' ');
+        classes = classes.filter(function(c) {
+            return !c.startsWith('sidebar-tab-');
+        });
+
+        // Add the new class if we have a mapping
+        if (tabClassMap[currentTab]) {
+            classes.push(tabClassMap[currentTab]);
+        }
+
+        sidebar.className = classes.join(' ');
+
+        // Add/remove body class for account tab (for logo hover persistence)
+        var sidebarOpen = $tw.wiki.getTiddlerText('$:/state/sidebar') === 'yes';
+        if (sidebarOpen && currentTab === '$:/custom/SideBar/Account') {
+            document.body.classList.add('sidebar-account-open');
+        } else {
+            document.body.classList.remove('sidebar-account-open');
+        }
+    }
+
+    // Wait for TiddlyWiki to initialize
+    function init() {
+        if (typeof $tw === 'undefined' || !$tw.wiki) {
+            setTimeout(init, 100);
+            return;
+        }
+
+        // Initial update
+        setTimeout(updateSidebarClass, 500);
+
+        // Watch for changes to the tab state and sidebar open/close
+        $tw.wiki.addEventListener('change', function(changes) {
+            if (changes['$:/state/tab/sidebar--595412856'] || changes['$:/state/sidebar']) {
+                updateSidebarClass();
+            }
+        });
+
+        // Also use MutationObserver for DOM changes
+        var observer = new MutationObserver(function(mutations) {
+            updateSidebarClass();
+        });
+
+        var checkSidebar = setInterval(function() {
+            var sidebar = document.querySelector('.tc-sidebar-scrollable');
+            if (sidebar) {
+                clearInterval(checkSidebar);
+                observer.observe(sidebar, { childList: true, subtree: true });
+                updateSidebarClass();
+            }
+        }, 200);
+
+        console.log('Sidebar color handler initialized');
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+})();
+</script>

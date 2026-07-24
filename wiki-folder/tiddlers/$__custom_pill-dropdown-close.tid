@@ -1,0 +1,67 @@
+created: 20260619140000000
+modified: 20260619163000000
+tags: $:/tags/RawMarkup
+title: $:/custom/pill-dropdown-close
+type: text/vnd.tiddlywiki
+
+<!--
+Injects a translucent red "X" close button into every tag-pill / picker dropdown
+matching [class*="-dropdown-custom"] — the finder menus (nutrition/childcare/
+healthcare/hotlines/independence/courts/domain/…, which also carry .fc-pill-dropdown)
+AND the "Pick State" / "Select County" pickers (.state-dropdown-custom /
+.county-dropdown-custom); all are appended to document.body when opened and all close
+via window.fcCloseAllDropdowns(). Shown only on touch/mobile via CSS media query
+(.fc-pill-dd-close in the stylesheet). The X is position:absolute top-right INSIDE the
+menu (CSS right:4px = reliably right-aligned regardless of the menu's shrink-to-fit
+width, glued to the menu corner as the clamp repositions it — no float left-jump); JS
+counter-scrolls its `top` so it STAYS PINNED at the visual top while the menu scrolls.
+One injection point — clone of the $:/custom/share-overlay-bridge MutationObserver.
+-->
+<script>
+(function () {
+  'use strict';
+  var SEL = '[class*="-dropdown-custom"]';
+  function decorate(dd) {
+    if (!dd || dd.querySelector('.fc-pill-dd-close')) return;
+    var btn = document.createElement('button');
+    btn.className = 'fc-pill-dd-close';
+    btn.type = 'button';
+    btn.setAttribute('aria-label', 'Close');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>';
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (window.fcCloseAllDropdowns) window.fcCloseAllDropdowns();
+    });
+    dd.insertBefore(btn, dd.firstChild);
+    // The X is position:absolute inside the scrolling menu (CSS handles top:4/right:4).
+    // Counter-scroll its `top` by the menu's scrollTop so it visually stays at the top
+    // while the menu scrolls — without it, an absolute child scrolls away with content.
+    var pin = function () { btn.style.top = (dd.scrollTop + 4) + 'px'; };
+    dd.addEventListener('scroll', pin, { passive: true });
+    pin();
+  }
+  function scan(root) {
+    if (!root || !root.querySelectorAll) return;
+    if (root.nodeType === 1 && root.matches && root.matches(SEL)) decorate(root);
+    var nodes = root.querySelectorAll(SEL);
+    for (var i = 0; i < nodes.length; i++) decorate(nodes[i]);
+  }
+  function init() {
+    scan(document);
+    if (!window.MutationObserver) return;
+    var mo = new MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) {
+        var added = muts[i].addedNodes;
+        for (var j = 0; j < added.length; j++) {
+          if (added[j].nodeType === 1) scan(added[j]);
+        }
+      }
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+})();
+</script>

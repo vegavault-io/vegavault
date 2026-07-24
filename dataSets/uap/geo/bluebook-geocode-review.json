@@ -1,0 +1,872 @@
+{
+ "Annandle, Virginia": {
+  "query": "Annandale, Virginia [us]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 38.83031,
+   "lng": -77.1965,
+   "displayName": "Annandale, Fairfax County, Virginia, 22003, United States",
+   "placeRank": 18,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Bentor Harbor, Michigan": {
+  "query": "Benton Harbor, Michigan [us]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 42.11671,
+   "lng": -86.45419,
+   "displayName": "Benton Harbor, Berrien County, Michigan, United States",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Chicago, lllinois": {
+  "query": "Chicago, Illinois [us]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 41.87556,
+   "lng": -87.62442,
+   "displayName": "Chicago, South Chicago Township, Cook County, Illinois, United States",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Copemiah, Michigan": {
+  "query": "Copemish, Michigan [us]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 44.48167,
+   "lng": -85.92258,
+   "displayName": "Copemish, Manistee County, Michigan, United States",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Cortex, Florida": {
+  "query": "Cortez, Florida [us]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 27.46398,
+   "lng": -82.66833,
+   "displayName": "Cortez, Manatee County, Florida, 34215, United States",
+   "placeRank": 25,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Elberton, Alabama": {
+  "query": "Elberta, Alabama [us]",
+  "precision": "region",
+  "note": "no Elberton exists in Alabama; nearest match Elberta AL — region-grade on purpose",
+  "result": {
+   "lat": 30.41441,
+   "lng": -87.59815,
+   "displayName": "Elberta, Baldwin County, Alabama, United States",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Forth Smith, Arkansas": {
+  "query": "Fort Smith, Arkansas [us]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 35.38803,
+   "lng": -94.4265,
+   "displayName": "Fort Smith, Sebastian County, Arkansas, United States",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Lake Kishkonoug, Wisconsin": {
+  "query": "Lake Koshkonong, Wisconsin [us]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 42.90973,
+   "lng": -88.91955,
+   "displayName": "Lake Koshkonong, Town of Sumner, Jefferson County, Wisconsin, United States",
+   "placeRank": 20,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Leveland, Texas": {
+  "query": "Levelland, Texas [us]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 33.58713,
+   "lng": -102.3777,
+   "displayName": "Levelland, Hockley County, Texas, 79336, United States",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Lock Raven Dam, Maryland": {
+  "query": "Loch Raven Reservoir, Maryland [us]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 39.46193,
+   "lng": -76.58013,
+   "displayName": "Loch Raven Reservoir, Towson, Baltimore County, Maryland, United States",
+   "placeRank": 22,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Marrowbone Lake, Tennessee": {
+  "query": "Marrowbone Lake, Tennessee [us]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 36.30342,
+   "lng": -86.91635,
+   "displayName": "Marrowbone Lake, Nashville, Davidson County, Middle Tennessee, Tennessee, United States",
+   "placeRank": 20,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Merced, Calffornia": {
+  "query": "Merced, California [us]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 37.30296,
+   "lng": -120.48433,
+   "displayName": "Merced, Merced County, California, United States",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Neffesville, Pennsylvania": {
+  "query": "Neffsville, Pennsylvania [us]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 40.10036,
+   "lng": -76.30522,
+   "displayName": "Neffsville, Manheim Township, Lancaster County, Pennsylvania, 17601, United States",
+   "placeRank": 19,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Oldtown, Florida": {
+  "query": "Old Town, Florida [us]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 29.60135,
+   "lng": -82.98179,
+   "displayName": "Old Town, Dixie County, Florida, 32680, United States",
+   "placeRank": 20,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Onawa, lowa": {
+  "query": "Onawa, Iowa [us]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 42.02683,
+   "lng": -96.09746,
+   "displayName": "Onawa, Monona County, Iowa, 51040, United States",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Point Muga, California": {
+  "query": "Point Mugu, California [us]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 34.08541,
+   "lng": -119.06099,
+   "displayName": "Point Mugu, Ventura County, California, United States",
+   "placeRank": 22,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Queen Annes City, Maryland": {
+  "query": "Queen Anne, Maryland [us]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 38.91956,
+   "lng": -75.95288,
+   "displayName": "Queen Anne, Queen Anne's County, Maryland, United States",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Rodio, New Mexico": {
+  "query": "Rodeo, New Mexico [us]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 31.83644,
+   "lng": -109.03031,
+   "displayName": "Rodeo, Hidalgo County, New Mexico, 88056, United States",
+   "placeRank": 19,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Scotch Plain, New Jersey": {
+  "query": "Scotch Plains, New Jersey [us]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 40.65538,
+   "lng": -74.38987,
+   "displayName": "Scotch Plains, Union County, New Jersey, 07076, United States",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "South Brookville, Maine": {
+  "query": "Brooksville, Maine [us]",
+  "precision": "region",
+  "note": null,
+  "result": {
+   "lat": 44.34693,
+   "lng": -68.68378,
+   "displayName": "Brooksville, Hancock County, Maine, United States",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Texahoma, Oklahoma": {
+  "query": "Texhoma, Oklahoma [us]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 36.50498,
+   "lng": -101.78575,
+   "displayName": "Texhoma, OK, Texas County, Oklahoma, United States",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Witchita, Kansas": {
+  "query": "Wichita, Kansas [us]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 37.69224,
+   "lng": -97.33754,
+   "displayName": "Wichita, Sedgwick County, Kansas, United States",
+   "placeRank": 14,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Cheffy Creek, New York": {
+  "query": "Cheffy Creek, New York [us]",
+  "precision": "city",
+  "note": null,
+  "result": null
+ },
+ "Telephone Ridge, Oregon": {
+  "query": "Telephone Ridge, Oregon [us]",
+  "precision": "city",
+  "note": null,
+  "result": null
+ },
+ "Andrews AFB, Washington, D.C.": {
+  "query": "Andrews Air Force Base, Maryland [us]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 38.80571,
+   "lng": -76.87745,
+   "displayName": "Joint Base Andrews, Camp Springs, Prince George's County, Maryland, 20762, United States",
+   "placeRank": 25,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Washington, D.C.; Andrews AFB": {
+  "query": "Washington, District of Columbia [us]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 38.8951,
+   "lng": -77.03638,
+   "displayName": "Washington, District of Columbia, United States",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Bunker Hill AFB , Indiana": {
+  "query": "Grissom Air Reserve Base, Indiana [us]",
+  "precision": "city",
+  "note": "Bunker Hill AFB renamed Grissom 1968",
+  "result": {
+   "lat": 40.64839,
+   "lng": -86.15477,
+   "displayName": "Grissom Air Reserve Base, West 800 S, Miami County, Indiana, 46971, United States",
+   "placeRank": 30,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Cold Bay AFS, Alaska": {
+  "query": "Cold Bay, Alaska [us]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 55.20716,
+   "lng": -162.71465,
+   "displayName": "Cold Bay, Aleutians East Borough, Alaska, 99571, United States",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Fairfield-Suisan AFB, California": {
+  "query": "Travis Air Force Base, California [us]",
+  "precision": "city",
+  "note": "Fairfield-Suisun AFB renamed Travis 1951",
+  "result": {
+   "lat": 38.26322,
+   "lng": -121.94536,
+   "displayName": "Travis Air Force Base, Travis Avenue, Travis Field, Fairfield, Solano County, California, 94535, United States",
+   "placeRank": 30,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Killeen Base, Camp Hood, Texas": {
+  "query": "Killeen, Texas [us]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 31.11714,
+   "lng": -97.7278,
+   "displayName": "Killeen, Bell County, Texas, United States",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Ladd AFB, Alaska": {
+  "query": "Fort Wainwright, Alaska [us]",
+  "precision": "city",
+  "note": "Ladd AFB became Fort Wainwright 1961",
+  "result": {
+   "lat": 64.60538,
+   "lng": -147.85631,
+   "displayName": "Fort Wainwright, Alaska, 99703, United States",
+   "placeRank": 24,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Lake Charles AFB, Louisiana": {
+  "query": "Lake Charles, Louisiana [us]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 30.23051,
+   "lng": -93.21698,
+   "displayName": "Lake Charles, Calcasieu Parish, Louisiana, United States",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Langley APB, Virginia": {
+  "query": "Langley Air Force Base, Virginia [us]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 37.08751,
+   "lng": -76.35722,
+   "displayName": "Langley Air Force Base, North Armistead Avenue, Hampton, Virginia, 23681, United States",
+   "placeRank": 30,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Larson AFB, Washington": {
+  "query": "Moses Lake, Washington [us]",
+  "precision": "city",
+  "note": "Larson AFB sat at Moses Lake",
+  "result": {
+   "lat": 47.13014,
+   "lng": -119.27808,
+   "displayName": "Moses Lake, Grant County, Washington, 98837, United States",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Lockbourne AFB, Ohio": {
+  "query": "Lockbourne, Ohio [us]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 39.80923,
+   "lng": -82.9724,
+   "displayName": "Lockbourne, Hamilton Township, Franklin County, Ohio, United States",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Miramar NAS, California": {
+  "query": "Miramar, San Diego, California [us]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 32.89072,
+   "lng": -117.14527,
+   "displayName": "Miramar, San Diego, San Diego County, California, 92126, United States",
+   "placeRank": 20,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Muroc AFB, California": {
+  "query": "Edwards Air Force Base, California [us]",
+  "precision": "city",
+  "note": "Muroc AAF renamed Edwards 1950",
+  "result": {
+   "lat": 34.91191,
+   "lng": -117.88324,
+   "displayName": "Edwards Air Force Base, Kern County, California, 93524, United States",
+   "placeRank": 30,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Olmsted AFB, Pennsylvania": {
+  "query": "Harrisburg International Airport, Pennsylvania [us]",
+  "precision": "city",
+  "note": "Olmsted AFB is today HIA/Middletown",
+  "result": {
+   "lat": 40.19321,
+   "lng": -76.75295,
+   "displayName": "Harrisburg International Airport, Meade Avenue, Lower Swatara Township, Dauphin County, Pennsylvania, 17057, United States",
+   "placeRank": 30,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Pope AFB, North Carolina": {
+  "query": "Pope Army Airfield, North Carolina [us]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 35.17337,
+   "lng": -79.01404,
+   "displayName": "Pope Field, Cumberland County, North Carolina, United States",
+   "placeRank": 25,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Redstone Arsenal, Georgia": {
+  "query": "Redstone Arsenal, Alabama [us]",
+  "precision": "city",
+  "note": "source says Georgia; the arsenal is in Huntsville, Alabama",
+  "result": {
+   "lat": 34.62976,
+   "lng": -86.65358,
+   "displayName": "Redstone Arsenal, Huntsville, Madison County, Alabama, United States",
+   "placeRank": 24,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Richards, Gebaur AB, Missouri": {
+  "query": "Richards-Gebaur Memorial Airport, Missouri [us]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 38.84347,
+   "lng": -94.55918,
+   "displayName": "Richards-Gebaur Memorial Airport, East 155 Street, Richard Gebaur Commerce Park, Kansas City, Jackson County, Missouri, 64147, United States",
+   "placeRank": 30,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Selfridge AFB, Michigan": {
+  "query": "Selfridge Air National Guard Base, Michigan [us]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 42.61179,
+   "lng": -82.83249,
+   "displayName": "Selfridge Air National Guard Base, William P Rosso Highway, Anchor Bay Shores, Chesterfield Township, Macomb County, Michigan, 48051, United States",
+   "placeRank": 30,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Suffolk County AFB, New York": {
+  "query": "Westhampton Beach, New York [us]",
+  "precision": "city",
+  "note": "Suffolk County AFB = Westhampton Beach, Long Island",
+  "result": {
+   "lat": 40.81015,
+   "lng": -72.64138,
+   "displayName": "Village of Westhampton Beach, Town of Southampton, Suffolk County, New York, 11978, United States",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Yuma Test Station, Arizona": {
+  "query": "Yuma Proving Ground, Arizona [us]",
+  "precision": "region",
+  "note": "Nominatim matched the GM desert proving ground; the Army test station sat elsewhere in Yuma County, so this pin is region-grade",
+  "result": {
+   "lat": 32.90105,
+   "lng": -114.35558,
+   "displayName": "General Motors Desert Proving Ground Yuma, Yuma County, Arizona, United States",
+   "placeRank": 24,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Erding Air Depot, Germany": {
+  "query": "Erding [de]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 48.30644,
+   "lng": 11.90766,
+   "displayName": "Erding, Landkreis Erding, Bayern, 85435, Deutschland",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Goose AFB, Labrador": {
+  "query": "Happy Valley-Goose Bay [ca]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 53.29644,
+   "lng": -60.31119,
+   "displayName": "Happy Valley-Goose Bay, Labrador, Newfoundland and Labrador, Canada",
+   "placeRank": 12,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Haneda AFB, Japan": {
+  "query": "Haneda Airport [jp]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 35.55137,
+   "lng": 139.77603,
+   "displayName": "羽田空港, 大田区, 東京都, 144-0041, 日本",
+   "placeRank": 20,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Kadena APB, Okinawa": {
+  "query": "Kadena [jp]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 26.36176,
+   "lng": 127.75542,
+   "displayName": "嘉手納町, 中頭郡, 沖縄県, 日本",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Marrakech, Morrocco": {
+  "query": "Marrakech [ma]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 31.62583,
+   "lng": -7.98916,
+   "displayName": "Marrakech ⵎⵕⵕⴰⴽⵯⵛ مراكش, Pachalik de Marrakech, Préfecture de Marrakech عمالة مراكش, Marrakech-Safi ⵎⵕⵕⴰⴽⵛ-ⴰⵙⴼⵉ مراكش-أسفي, Maroc ⵍⵎⵖⵔⵉⴱ المغرب",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Misawa AFB, Japan": {
+  "query": "Misawa [jp]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 40.68294,
+   "lng": 141.36921,
+   "displayName": "三沢市, 青森県, 日本",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Miyako Jima Air Station, Japan": {
+  "query": "Miyakojima [jp]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 24.80546,
+   "lng": 125.28113,
+   "displayName": "宮古島市, 沖縄県, 日本",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Nagoya, Honshu, Japan": {
+  "query": "Nagoya [jp]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 35.1851,
+   "lng": 136.89984,
+   "displayName": "名古屋市, 愛知県, 日本",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Nanyika, Kenya, Africa": {
+  "query": "Nanyuki [ke]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 0.01403,
+   "lng": 37.07463,
+   "displayName": "Nanyuki, Laikipia East, Laikipia, Kenya",
+   "placeRank": 24,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Nouasseur, French Morocco": {
+  "query": "Nouaceur [ma]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 33.36785,
+   "lng": -7.56815,
+   "displayName": "Nouaceur ⵏⵡⴰⵚⵕ النواصر, Pachalik de Nouaceur باشوية النواصر, Province de Nouaceur إقليم النواصر, Casablanca-Settat ⵜⴰⴷⴷⴰⵔⵜ ⵜⵓⵎⵍⵉⵍⵜ-ⵙⵟⵟⴰⵜ الدار البيضاء-سطات, Maroc ⵍⵎⵖⵔⵉⴱ المغرب",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Rabat, French Morocco": {
+  "query": "Rabat [ma]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 34.02185,
+   "lng": -6.84089,
+   "displayName": "Rabat ⵔⴱⴰⵟ الرباط, باشوية الرباط, Préfecture de Rabat عمالة الرباط, Rabat-Salé-Kénitra ⵔⴱⴰⵟ-ⵙⵍⴰ-ⵇⵏⵉⵟⵔⴰ الرباط-سلا-القنيطرة, Maroc ⵍⵎⵖⵔⵉⴱ المغرب",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Ramstein AFB, Germany": {
+  "query": "Ramstein-Miesenbach [de]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 49.45188,
+   "lng": 7.55431,
+   "displayName": "Ramstein-Miesenbach, Landkreis Kaiserslautern, Rheinland-Pfalz, 66877, Deutschland",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Simiutak, Greenland": {
+  "query": "Simiutaq [gl]",
+  "precision": "region",
+  "note": null,
+  "result": null
+ },
+ "St. Calen, Switzerland": {
+  "query": "St. Gallen [ch]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 47.42562,
+   "lng": 9.37624,
+   "displayName": "St. Gallen, Wahlkreis St. Gallen, St. Gallen, Schweiz/Suisse/Svizzera/Svizra",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Wheelus AFB, Tripoli": {
+  "query": "Tripoli [ly]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 32.89667,
+   "lng": 13.17779,
+   "displayName": "طرابلس, ⵟⵔⴰⴱⵍⵙ طرابلس Tripoli, ⵍⵉⴱⵢⴰ ليبيا Libya",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Lagarfiot River, Iceland": {
+  "query": "Lagarfljót [is]",
+  "precision": "region",
+  "note": null,
+  "result": {
+   "lat": 65.16962,
+   "lng": -14.63331,
+   "displayName": "Lagarfljót, Ísland",
+   "placeRank": 18,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Air radar, Bermuda": {
+  "query": "Bermuda [bm]",
+  "precision": "region",
+  "note": null,
+  "result": {
+   "lat": 32.30403,
+   "lng": -64.75631,
+   "displayName": "Bermuda",
+   "placeRank": 4,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "15 miles south of Houghton": {
+  "query": "Houghton, Michigan [us]",
+  "precision": "region",
+  "note": null,
+  "result": {
+   "lat": 47.12187,
+   "lng": -88.56901,
+   "displayName": "Houghton, Houghton County, Michigan, 49931, United States",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "20 miles south of Quartsite, Arizona": {
+  "query": "Quartzsite, Arizona [us]",
+  "precision": "region",
+  "note": null,
+  "result": {
+   "lat": 33.66699,
+   "lng": -114.21681,
+   "displayName": "Quartzsite, La Paz County, Arizona, United States",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "60 miles east of St. Louis, Missouri": {
+  "query": "St. Louis, Missouri [us]",
+  "precision": "region",
+  "note": null,
+  "result": {
+   "lat": 38.62541,
+   "lng": -90.19001,
+   "displayName": "Saint Louis, Missouri, United States",
+   "placeRank": 12,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Near Owensboro, Kentucky": {
+  "query": "Owensboro, Kentucky [us]",
+  "precision": "region",
+  "note": null,
+  "result": {
+   "lat": 37.77422,
+   "lng": -87.11333,
+   "displayName": "Owensboro, Daviess County, Kentucky, United States",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "North of Goodland, Kansas": {
+  "query": "Goodland, Kansas [us]",
+  "precision": "region",
+  "note": null,
+  "result": {
+   "lat": 39.35083,
+   "lng": -101.71017,
+   "displayName": "Goodland, Sherman County, Kansas, 67735, United States",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "South of Fort Worth, Texas": {
+  "query": "Fort Worth, Texas [us]",
+  "precision": "region",
+  "note": null,
+  "result": {
+   "lat": 32.75318,
+   "lng": -97.33275,
+   "displayName": "Fort Worth, Tarrant County, Texas, United States",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "WSW of Biloxi, Mississippi": {
+  "query": "Biloxi, Mississippi [us]",
+  "precision": "region",
+  "note": null,
+  "result": {
+   "lat": 30.40076,
+   "lng": -88.88938,
+   "displayName": "Biloxi, Harrison County, Mississippi, United States",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "South of Kyushu, Japan": {
+  "query": "Kagoshima [jp]",
+  "precision": "region",
+  "note": null,
+  "result": {
+   "lat": 31.59679,
+   "lng": 130.55719,
+   "displayName": "鹿児島市, 鹿児島県, 892-8677, 日本",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Boston-Provincetown, Massachusetts": {
+  "query": "Boston, Massachusetts [us]",
+  "precision": "region",
+  "note": null,
+  "result": {
+   "lat": 42.35883,
+   "lng": -71.05783,
+   "displayName": "Boston, Suffolk County, Massachusetts, United States",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Clinton, Iowa--Littleton, Illinois": {
+  "query": "Clinton, Iowa [us]",
+  "precision": "region",
+  "note": null,
+  "result": {
+   "lat": 41.85028,
+   "lng": -90.18775,
+   "displayName": "Clinton, Clinton County, Iowa, United States",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Galesburg, Moline, Illinois": {
+  "query": "Galesburg, Illinois [us]",
+  "precision": "region",
+  "note": null,
+  "result": {
+   "lat": 40.94757,
+   "lng": -90.37122,
+   "displayName": "Galesburg, Knox County, Illinois, United States",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Clasgow and Opheim, Montana": {
+  "query": "Glasgow, Montana [us]",
+  "precision": "region",
+  "note": null,
+  "result": {
+   "lat": 48.19559,
+   "lng": -106.63556,
+   "displayName": "Glasgow, Valley County, Montana, United States",
+   "placeRank": 16,
+   "fetchedAt": "2026-07-16"
+  }
+ },
+ "Merrick, Long Island, New York": {
+  "query": "Merrick, New York [us]",
+  "precision": "city",
+  "note": null,
+  "result": {
+   "lat": 40.66288,
+   "lng": -73.55152,
+   "displayName": "Merrick, Town of Hempstead, Nassau County, New York, 11566, United States",
+   "placeRank": 18,
+   "fetchedAt": "2026-07-16"
+  }
+ }
+}

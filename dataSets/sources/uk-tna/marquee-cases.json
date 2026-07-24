@@ -1,0 +1,56 @@
+{
+ "_meta": {
+  "note": "Hand-curated marquee UK cases. Each pins a precise, well-established public location and deep-links the TNA Discovery file whose covering dates hold the incident's documents (verified open + resolving 2026-07-15). Glosses are our own words.",
+  "curated": "2026-07-15"
+ },
+ "cases": [
+  {
+   "curatorId": "uk-marquee-1",
+   "name": "Rendlesham Forest incident",
+   "date": "1980-12-26",
+   "place": "Rendlesham Forest, Suffolk, England",
+   "lat": 52.0925,
+   "lng": 1.4487,
+   "gloss": "Over consecutive December nights, USAF security personnel from RAF Woodbridge reported lights and an unidentified craft-like object in Rendlesham Forest; the deputy base commander's memorandum and radiation readings made this the UK's most documented military UAP case, closed by the MoD as no defence significance.",
+   "discoveryId": "C10342055",
+   "reference": "DEFE 24/1948/1",
+   "fileTitle": "UFO reports of sighting: Rendlesham Forest, December 1980"
+  },
+  {
+   "curatorId": "uk-marquee-2",
+   "name": "Lakenheath–Bentwaters radar-visual case",
+   "date": "1956-08-13",
+   "place": "RAF Lakenheath, Suffolk, England",
+   "lat": 52.409,
+   "lng": 0.561,
+   "gloss": "Ground radar at multiple RAF/USAF stations tracked fast-moving unidentified returns while air crews reported visual contact, and an RAF Venom interceptor was vectored onto a target it could not close on; the Condon Committee later called the case one of the most puzzling on record.",
+   "discoveryId": "C1227740",
+   "reference": "AIR 20/9994",
+   "fileTitle": "Reports on aerial phenomena, 1953-1957"
+  },
+  {
+   "curatorId": "uk-marquee-3",
+   "name": "Berwyn Mountains incident",
+   "date": "1974-01-23",
+   "place": "Berwyn Mountains, near Llandrillo, Wales",
+   "lat": 52.918,
+   "lng": -3.383,
+   "gloss": "An evening of ground tremors and lights on the Berwyn range prompted reports of a crashed object and a police search; investigations attributed the event to an earthquake coinciding with bolide meteors, but the sighting reports remain in the MoD's 1974 files.",
+   "discoveryId": "C11020549",
+   "reference": "AIR 2/19083",
+   "fileTitle": "UFO reports, 1974"
+  },
+  {
+   "curatorId": "uk-marquee-4",
+   "name": "Cosford–Shawbury sightings",
+   "date": "1993-03-31",
+   "place": "RAF Cosford, Shropshire, England",
+   "lat": 52.64,
+   "lng": -2.306,
+   "gloss": "During a late-night wave of reports across western Britain, patrols at RAF Cosford and the meteorological officer at RAF Shawbury described a large slow-moving object with a beam sweeping the ground; the MoD's desk officer called the incidents genuinely puzzling in the 1993 reports file.",
+   "discoveryId": "C10340416",
+   "reference": "DEFE 24/1959/1",
+   "fileTitle": "UFO reports, 1993 (digital copy, with redactions)"
+  }
+ ]
+}

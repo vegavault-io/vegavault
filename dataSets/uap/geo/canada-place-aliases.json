@@ -1,0 +1,15 @@
+{
+  "_comment": "Geocoding-query corrections for typos / historic spellings in the LAC source data. Keys = normalized source place (lowercase, punctuation stripped); values = the modern queryable name handed to Nominatim (which supplies the coordinate - this file never carries coordinates itself). Display keeps the source spelling. Curated by hand; extend as unresolved names surface.",
+  "clagary": "Calgary",
+  "boisetown": "Boiestown",
+  "east ponce coupe": "Pouce Coupe",
+  "poucecoupe": "Pouce Coupe",
+  "sept isles": "Sept-Îles",
+  "seven islands": "Sept-Îles",
+  "longeuil": "Longueuil",
+  "oromotco": "Oromocto",
+  "st john s": "St. John's",
+  "pt arthur": "Thunder Bay",
+  "port arthur": "Thunder Bay",
+  "fort william": "Thunder Bay"
+}

@@ -1,0 +1,257 @@
+{
+ "_meta": {
+  "source": "https://www.aeronautica.difesa.it/ovni/",
+  "assembled": "2026-07-15",
+  "note": "Every PDF linked from the AM OVNI page. ModuloUFO.pdf is the public reporting form (mirrored, not case data)."
+ },
+ "pdfs": [
+  {
+   "url": "https://www.aeronautica.difesa.it/wp-content/uploads/2022/11/ALLEGATO-D.pdf",
+   "file": "ALLEGATO-D.pdf",
+   "error": "TypeError: fetch failed",
+   "bytes": 209976,
+   "sha1": "a3b2e15eaa9fef082cb0983cb2400549d53ab6ae",
+   "fetchedAt": "2026-07-15T15:22:50.549Z"
+  },
+  {
+   "url": "https://www.aeronautica.difesa.it/wp-content/uploads/2022/11/Avvistamenti_2001.pdf",
+   "file": "Avvistamenti_2001.pdf",
+   "error": "TypeError: fetch failed",
+   "bytes": 642721,
+   "sha1": "69a07c747383f3068731a3166b742e5108ae47a4",
+   "fetchedAt": "2026-07-15T15:22:56.979Z"
+  },
+  {
+   "url": "https://www.aeronautica.difesa.it/wp-content/uploads/2022/11/Avvistamenti_2002.pdf",
+   "file": "Avvistamenti_2002.pdf",
+   "error": "TypeError: fetch failed",
+   "bytes": 540384,
+   "sha1": "ab0d187d229535cb45c2959c4bda096bdf83667b",
+   "fetchedAt": "2026-07-15T15:23:01.701Z"
+  },
+  {
+   "url": "https://www.aeronautica.difesa.it/wp-content/uploads/2022/11/Avvistamenti_2003.pdf",
+   "file": "Avvistamenti_2003.pdf",
+   "error": "TypeError: fetch failed",
+   "bytes": 533491,
+   "sha1": "970001cd90ab29a631508784a1855cc10a565014",
+   "fetchedAt": "2026-07-15T15:23:06.195Z"
+  },
+  {
+   "url": "https://www.aeronautica.difesa.it/wp-content/uploads/2022/11/Avvistamenti_2004.pdf",
+   "file": "Avvistamenti_2004.pdf",
+   "error": "TypeError: fetch failed",
+   "bytes": 454007,
+   "sha1": "a7107b4e87afcae8f7cabdb58a2093a2451c3b62",
+   "fetchedAt": "2026-07-15T15:23:11.128Z"
+  },
+  {
+   "url": "https://www.aeronautica.difesa.it/wp-content/uploads/2022/11/Avvistamenti_2005.pdf",
+   "file": "Avvistamenti_2005.pdf",
+   "error": "TypeError: fetch failed",
+   "bytes": 496965,
+   "sha1": "d14fed4d8e070b8392f24f66a2fac2b3e2bc5287",
+   "fetchedAt": "2026-07-15T15:23:16.102Z"
+  },
+  {
+   "url": "https://www.aeronautica.difesa.it/wp-content/uploads/2022/11/Avvistamenti_2006.pdf",
+   "file": "Avvistamenti_2006.pdf",
+   "error": "TypeError: fetch failed",
+   "bytes": 462903,
+   "sha1": "248e464fd733f15a05be49e9430abfccb32ecab6",
+   "fetchedAt": "2026-07-15T15:23:24.109Z"
+  },
+  {
+   "url": "https://www.aeronautica.difesa.it/wp-content/uploads/2022/11/Avvistamenti_2007.pdf",
+   "file": "Avvistamenti_2007.pdf",
+   "error": "TypeError: fetch failed",
+   "bytes": 488224,
+   "sha1": "0fae5a4abd6dbc868479e25cff40be38091f4f2e",
+   "fetchedAt": "2026-07-15T15:23:29.995Z"
+  },
+  {
+   "url": "https://www.aeronautica.difesa.it/wp-content/uploads/2022/11/Avvistamenti_2009.pdf",
+   "file": "Avvistamenti_2009.pdf",
+   "error": "TypeError: fetch failed",
+   "bytes": 1174832,
+   "sha1": "a35c3a7df4cfbaf2a2812bf587e37c9c2752c425",
+   "fetchedAt": "2026-07-15T15:23:37.454Z"
+  },
+  {
+   "url": "https://www.aeronautica.difesa.it/wp-content/uploads/2022/11/ModuloUFO.pdf",
+   "file": "ModuloUFO.pdf",
+   "error": "TypeError: fetch failed",
+   "bytes": 100687,
+   "sha1": "4a1b3c35b04e88dfe36bd7d59b40104408506ef6",
+   "fetchedAt": "2026-07-15T15:23:40.099Z"
+  },
+  {
+   "url": "https://www.aeronautica.difesa.it/wp-content/uploads/2022/11/OVNI-2010.pdf",
+   "file": "OVNI-2010.pdf",
+   "error": "TypeError: fetch failed",
+   "bytes": 1152347,
+   "sha1": "c8ea0501e80b6e749ca098c90f55e1747aa07369",
+   "fetchedAt": "2026-07-15T15:23:47.014Z"
+  },
+  {
+   "url": "https://www.aeronautica.difesa.it/wp-content/uploads/2022/11/OVNI-2011.pdf",
+   "file": "OVNI-2011.pdf",
+   "error": "TypeError: fetch failed",
+   "bytes": 765009,
+   "sha1": "62cf5a59a44dfc3e670eed408431981c30b0b9c8",
+   "fetchedAt": "2026-07-15T15:23:52.964Z"
+  },
+  {
+   "url": "https://www.aeronautica.difesa.it/wp-content/uploads/2022/11/OVNI-2012.pdf",
+   "file": "OVNI-2012.pdf",
+   "error": "TypeError: fetch failed",
+   "bytes": 559698,
+   "sha1": "0bfe8bb3b5ad934455063a0fdc922f2c5144f71f",
+   "fetchedAt": "2026-07-15T15:23:57.204Z"
+  },
+  {
+   "url": "https://www.aeronautica.difesa.it/wp-content/uploads/2022/11/OVNI-2013.pdf",
+   "file": "OVNI-2013.pdf",
+   "error": "TypeError: fetch failed",
+   "bytes": 432973,
+   "sha1": "1d73cfc35383edd5b0c0515c6b36f56837bc87ed",
+   "fetchedAt": "2026-07-15T15:24:02.493Z"
+  },
+  {
+   "url": "https://www.aeronautica.difesa.it/wp-content/uploads/2022/11/OVNI-2014.pdf",
+   "file": "OVNI-2014.pdf",
+   "error": "TypeError: fetch failed",
+   "bytes": 353058,
+   "sha1": "54e7cdd5d1b9a613c911b6e4e2445ba35bfe3c97",
+   "fetchedAt": "2026-07-15T15:24:07.045Z"
+  },
+  {
+   "url": "https://www.aeronautica.difesa.it/wp-content/uploads/2022/11/OVNI-2015.pdf",
+   "file": "OVNI-2015.pdf",
+   "error": "TypeError: fetch failed",
+   "bytes": 229504,
+   "sha1": "9d2d9552f3c5ae9dc6b520186511240b4994fab7",
+   "fetchedAt": "2026-07-15T15:24:11.401Z"
+  },
+  {
+   "url": "https://www.aeronautica.difesa.it/wp-content/uploads/2022/11/OVNI-2016.pdf",
+   "file": "OVNI-2016.pdf",
+   "error": "TypeError: fetch failed",
+   "bytes": 492473,
+   "sha1": "2a4b7f64801a98888db4a16f4d756d973675fb5e",
+   "fetchedAt": "2026-07-15T15:24:15.941Z"
+  },
+  {
+   "url": "https://www.aeronautica.difesa.it/wp-content/uploads/2022/11/OVNI-2017.pdf",
+   "file": "OVNI-2017.pdf",
+   "error": "TypeError: fetch failed",
+   "bytes": 153131,
+   "sha1": "6b99dd97f4555c4e1515d9c4a92f31fa28c19810",
+   "fetchedAt": "2026-07-15T15:24:19.394Z"
+  },
+  {
+   "url": "https://www.aeronautica.difesa.it/wp-content/uploads/2022/11/OVNI2018.pdf",
+   "file": "OVNI2018.pdf",
+   "error": "TypeError: fetch failed",
+   "bytes": 280096,
+   "sha1": "8208412b1f49ef398fa69364f9fc2cb62cdaad9a",
+   "fetchedAt": "2026-07-15T15:24:24.993Z"
+  },
+  {
+   "url": "https://www.aeronautica.difesa.it/wp-content/uploads/2022/11/OVNI_2019_202001.pdf",
+   "file": "OVNI_2019_202001.pdf",
+   "error": "TypeError: fetch failed",
+   "bytes": 337418,
+   "sha1": "b70ac45c15f7e4a8657f94bb5dc940ea0c4fc49c",
+   "fetchedAt": "2026-07-15T15:24:28.791Z"
+  },
+  {
+   "url": "https://www.aeronautica.difesa.it/wp-content/uploads/2022/11/OVNI_202112.pdf",
+   "file": "OVNI_202112.pdf",
+   "error": "TypeError: fetch failed",
+   "bytes": 630174,
+   "sha1": "b504c60644312e0f5911283fa7aec4002b732a3b",
+   "fetchedAt": "2026-07-15T15:24:33.428Z"
+  },
+  {
+   "url": "https://www.aeronautica.difesa.it/wp-content/uploads/2023/05/Archivio_OVNI_periodo1972-1990.pdf",
+   "file": "Archivio_OVNI_periodo1972-1990.pdf",
+   "error": "TypeError: fetch failed",
+   "bytes": 9242248,
+   "sha1": "8029eb8a151663e2ee6922d23ceaa2a9a745f672",
+   "fetchedAt": "2026-07-15T15:25:20.715Z"
+  },
+  {
+   "url": "https://www.aeronautica.difesa.it/wp-content/uploads/2023/05/Archivio_OVNI_periodo1991-2000.pdf",
+   "file": "Archivio_OVNI_periodo1991-2000.pdf",
+   "error": "TypeError: fetch failed",
+   "bytes": 6004419,
+   "sha1": "957b280426146e6fa2bba8428ca84c354ebc7fca",
+   "fetchedAt": "2026-07-15T15:25:46.198Z"
+  },
+  {
+   "url": "https://www.aeronautica.difesa.it/wp-content/uploads/2023/05/INT.Dperiodo1972-1990.pdf",
+   "file": "INT.Dperiodo1972-1990.pdf",
+   "error": "TypeError: fetch failed",
+   "bytes": 463126,
+   "sha1": "145a1ca4a1b85ac6ed206e2245f4d79b07c588ae",
+   "fetchedAt": "2026-07-15T15:25:51.386Z"
+  },
+  {
+   "url": "https://www.aeronautica.difesa.it/wp-content/uploads/2023/05/INT.Dperiodo1991-2000.pdf",
+   "file": "INT.Dperiodo1991-2000.pdf",
+   "error": "TypeError: fetch failed",
+   "bytes": 467248,
+   "sha1": "fa06d220d7b569f8a48d840a6a675acc993f8146",
+   "fetchedAt": "2026-07-15T15:26:00.140Z"
+  },
+  {
+   "url": "https://www.aeronautica.difesa.it/wp-content/uploads/2023/07/INTERCALARE-SEGNALAZIONI-2022_-DICEMBRE.pdf",
+   "file": "INTERCALARE-SEGNALAZIONI-2022_-DICEMBRE.pdf",
+   "error": "TypeError: fetch failed",
+   "bytes": 738489,
+   "sha1": "1205c44cc2ebe96246917485fdac9abd73ff0d52",
+   "fetchedAt": "2026-07-15T15:26:05.187Z"
+  },
+  {
+   "url": "https://www.aeronautica.difesa.it/wp-content/uploads/2024/03/AVVISTAMENTI_OVNI_LAST-2023-1.pdf",
+   "file": "AVVISTAMENTI_OVNI_LAST-2023-1.pdf",
+   "error": "TypeError: fetch failed",
+   "bytes": 765072,
+   "sha1": "3e9b7981a7b1218da82a5c1ded0613e1a051b7fe",
+   "fetchedAt": "2026-07-15T15:26:10.538Z"
+  },
+  {
+   "url": "https://www.aeronautica.difesa.it/wp-content/uploads/2024/10/Avvistamenti_2008_.pdf",
+   "file": "Avvistamenti_2008_.pdf",
+   "error": "TypeError: fetch failed",
+   "bytes": 815036,
+   "sha1": "27d0008d88d7f0f95cec5099962a4b65b22fac83",
+   "fetchedAt": "2026-07-15T15:26:16.308Z"
+  },
+  {
+   "url": "https://www.aeronautica.difesa.it/wp-content/uploads/2025/02/OVNI_AVVISTAMENTI_022024.pdf",
+   "file": "OVNI_AVVISTAMENTI_022024.pdf",
+   "error": "TypeError: fetch failed",
+   "bytes": 274900,
+   "sha1": "25c4dfd1759b3e8bc50f46b25d529e58661e98db",
+   "fetchedAt": "2026-07-15T15:26:22.671Z"
+  },
+  {
+   "url": "https://www.aeronautica.difesa.it/wp-content/uploads/2026/01/AVVISTAMENTI-2025.pdf",
+   "file": "AVVISTAMENTI-2025.pdf",
+   "error": "TypeError: fetch failed",
+   "bytes": 245873,
+   "sha1": "a45bb37000e5319abf18d9aa6e4ddf17e7d16e15",
+   "fetchedAt": "2026-07-15T15:26:26.202Z"
+  },
+  {
+   "url": "https://www.aeronautica.difesa.it/wp-content/uploads/2026/06/OVNI_AVVISTAMENTI_202606.pdf",
+   "file": "OVNI_AVVISTAMENTI_202606.pdf",
+   "error": "TypeError: fetch failed",
+   "bytes": 180475,
+   "sha1": "a27768bc1f85dd39a65b0aec854d53736fea07be",
+   "fetchedAt": "2026-07-15T15:26:30.320Z"
+  }
+ ]
+}

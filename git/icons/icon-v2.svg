@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- VegaVault app icon — tilted globe on a slate tile (VV-ICD-001) -->
+  <defs>
+    <clipPath id="vv-below-top-lat">
+      <path d="M-6 8.5 L3.5 8.5 Q12 7 20.5 8.5 L30 8.5 L30 36 L-6 36 Z" transform="rotate(10 12 12)"/>
+    </clipPath>
+  </defs>
+  <rect width="32" height="32" rx="7" fill="#0A0E15"/>
+  <g fill="none" stroke-width="1.5" transform="translate(4 4)">
+    <g transform="rotate(-10 12 12)">
+      <path d="M3.5 8.5 Q12 7 20.5 8.5 M3.5 15.5 Q12 17 20.5 15.5" stroke="#4C6280" transform="rotate(10 12 12)"/>
+      <circle cx="12" cy="12" r="9" stroke="#7C90A6"/>
+      <ellipse cx="12" cy="12" rx="3.5" ry="9" stroke="#FFB000" clip-path="url(#vv-below-top-lat)"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,192 @@
+caption: Help
+created: 20260105000000000
+list-after: $:/custom/SideBar/Account
+modified: 20260105000000000
+tags: $:/tags/SideBar
+title: $:/custom/SideBar/Help
+type: text/vnd.tiddlywiki
+
+\whitespace trim
+
+<div class="tc-help-container">
+
+<div class="tc-help-header">
+<div class="tc-help-icon">{{$:/core/images/help}}</div>
+<h3>Need Help?</h3>
+</div>
+
+<div class="tc-help-section">
+<h4>Getting Started</h4>
+<p>Vega Vault helps you navigate declassified and authoritative UAP records pinned to real places around the world. Use the map to explore locations, or browse Vega Vault for detailed information.</p>
+</div>
+
+<div class="tc-help-section">
+<h4>How to Use</h4>
+<ul>
+<li><strong>Map:</strong> Click markers to view location details</li>
+<li><strong>Search:</strong> Use the search bar to find specific resources</li>
+<li><strong>Save:</strong> Sign in to save cards for quick access</li>
+<li><strong>Chat:</strong> Ask our assistant questions about resources</li>
+</ul>
+</div>
+
+<div class="tc-help-contact">
+<h4>Contact Us</h4>
+<p>Have questions or feedback? We'd love to hear from you.</p>
+
+<a href="mailto:team@vegavault.io" class="tc-sidebar-btn tc-sidebar-btn-outline-teal" style="margin-bottom: 8px;">
+<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+<polyline points="22,6 12,13 2,6"/>
+</svg>
+team@vegavault.io
+</a>
+
+
+</div>
+
+</div>
+
+<style>
+.tc-help-container {
+    padding: 4px;
+}
+
+.tc-help-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--cp-primary-lightest, #D9EEF0);
+}
+
+.tc-help-header .tc-help-icon {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--cp-primary, #002868) 0%, var(--cp-primary-darkest, #001E50) 100%);
+    border-radius: 8px;
+    color: white;
+}
+
+.tc-help-header .tc-help-icon svg {
+    width: 20px;
+    height: 20px;
+    fill: white;
+}
+
+.tc-help-header h3 {
+    margin: 0;
+    color: var(--cp-primary-darker, #002868);
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.tc-help-section {
+    margin-bottom: 20px;
+}
+
+.tc-help-section h4 {
+    margin: 0 0 8px 0;
+    color: var(--cp-neutral-dark, #5A5A6A);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.tc-help-section p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--cp-neutral, #8A8A9A);
+    line-height: 1.5;
+}
+
+.tc-help-section ul {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 13px;
+    color: var(--cp-neutral, #8A8A9A);
+    line-height: 1.6;
+}
+
+.tc-help-contact {
+    background: var(--cp-primary-lightest, #D9EEF0);
+    border-radius: 8px;
+    padding: 16px;
+    margin-top: 16px;
+}
+
+.tc-help-contact h4 {
+    margin: 0 0 8px 0;
+    color: var(--cp-primary-darker, #002868);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.tc-help-contact p {
+    margin: 0 0 12px 0;
+    font-size: 13px;
+    color: var(--cp-neutral-dark, #5A5A6A);
+}
+
+.tc-help-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: white;
+    border: 1px solid var(--cp-primary-lighter, #6080B5);
+    border-radius: 6px;
+    color: var(--cp-primary-darker, #002868);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 8px;
+    transition: all 0.2s ease;
+}
+
+.tc-help-link:hover {
+    background: var(--cp-primary, #002868);
+    color: white;
+    border-color: var(--cp-primary, #002868);
+}
+
+.tc-help-link svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.tc-help-link:hover svg {
+    stroke: white;
+}
+
+/* Dark mode */
+.tc-dark-mode .tc-help-header {
+    border-bottom-color: rgba(43, 107, 123, 0.3);
+}
+
+.tc-dark-mode .tc-help-section h4 {
+    color: #E0E0E0;
+}
+
+.tc-dark-mode .tc-help-section p,
+.tc-dark-mode .tc-help-section ul {
+    color: #A8A8A8;
+}
+
+.tc-dark-mode .tc-help-contact {
+    background: rgba(43, 107, 123, 0.15);
+}
+
+.tc-dark-mode .tc-help-contact p {
+    color: #A8A8A8;
+}
+
+.tc-dark-mode .tc-help-link {
+    background: #262626;
+    border-color: rgba(123, 181, 197, 0.3);
+}
+</style>

@@ -1,0 +1,91 @@
+title: $:/custom/floating-footer
+tags: $:/tags/RawMarkup
+type: text/vnd.tiddlywiki
+
+<script>
+(function() {
+    'use strict';
+
+    // Subtle floating footer at the bottom of the wiki view. Every pill asks
+    // the PARENT frame (index.html) to open the matching centered popup or
+    // the Oracle chat — the popups live in the parent so they center over
+    // the whole screen (globe + wiki panes), not just the wiki column.
+
+    var inIframe = window.parent !== window;
+
+    function sendToParent(type, data) {
+        if (!inIframe) return;
+        var msg = { type: type };
+        if (data) {
+            for (var key in data) {
+                if (data.hasOwnProperty(key)) msg[key] = data[key];
+            }
+        }
+        window.parent.postMessage(msg, '*');
+    }
+
+    function createFooter() {
+        if (document.getElementById('vv-floating-footer')) return;
+        var footer = document.createElement('div');
+        footer.id = 'vv-floating-footer';
+        // One right-justified line of compact pills along the bottom-right edge of
+        // the wiki pane. The footer is fixed inside the wiki iframe, so it hugs the
+        // wiki's right edge (the Split gutter on desktop) — clear of the Oracle chat
+        // FAB, which sits in the parent frame's far bottom-right. Copyright + Early
+        // Release status moved into the About popup; per-card edits moved to the
+        // Edit button on each card.
+        footer.innerHTML =
+            '<button type="button" class="ff-btn" data-action="about" title="About Vega Vault">' +
+                '<span>About</span>' +
+            '</button>' +
+            '<button type="button" class="ff-btn" data-action="get-app" title="Get the App">' +
+                '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>' +
+                '<span>App</span>' +
+            '</button>' +
+            '<button type="button" class="ff-btn" data-action="help" title="Get help &amp; report issues">' +
+                '<span>Help</span>' +
+            '</button>' +
+            '<button type="button" class="ff-btn" data-action="terms" title="Terms of Service &amp; Privacy">Terms</button>' +
+            '<button type="button" class="ff-btn" data-action="credits" title="Credits &amp; Attributions">Credits</button>';
+        document.body.appendChild(footer);
+
+        // The pills ride with the Oracle chat: visible only while the chat panel is open,
+        // hidden when it collapses to the mascot FAB. Start hidden inside the app shell and
+        // ask the parent for the live state (the footer loads after the parent's chat).
+        // NB: toggle the .ff-hidden class, NOT inline display — the base rule is
+        // `display: flex !important`, which an inline style can't override.
+        if (inIframe) {
+            footer.classList.add('ff-hidden');
+            sendToParent('request-chat-state');
+        }
+
+        footer.addEventListener('click', function(e) {
+            var btn = e.target.closest('.ff-btn');
+            var action = btn ? btn.getAttribute('data-action') : null;
+            if (!action) return;
+            e.preventDefault();
+            e.stopPropagation();
+            switch (action) {
+                case 'about':         sendToParent('open-about-modal'); break;
+                case 'get-app':       sendToParent('open-getapp-modal'); break;
+                case 'help':          sendToParent('open-chat', { chips: 'help' }); break;
+                case 'terms':         sendToParent('open-terms-modal'); break;
+                case 'credits':       sendToParent('open-credits-modal'); break;
+            }
+        });
+    }
+
+    // Show the pills only while the Oracle chat is open (parent broadcasts this).
+    window.addEventListener('message', function (e) {
+        if (!e || !e.data || e.data.type !== 'chat-open-state') return;
+        var f = document.getElementById('vv-floating-footer');
+        if (f) f.classList.toggle('ff-hidden', !e.data.open);
+    });
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', createFooter);
+    } else {
+        createFooter();
+    }
+})();
+</script>
