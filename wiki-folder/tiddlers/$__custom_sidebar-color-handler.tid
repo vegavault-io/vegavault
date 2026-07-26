@@ -12,6 +12,7 @@ type: text/vnd.tiddlywiki
     var tabClassMap = {
         '$:/custom/SideBar/Saved': 'sidebar-tab-saved',
         '$:/core/ui/SideBar/Recent': 'sidebar-tab-recent',
+        '$:/custom/SideBar/Arcade': 'sidebar-tab-arcade',
         '$:/custom/SideBar/About': 'sidebar-tab-about',
         '$:/custom/SideBar/Help': 'sidebar-tab-help',
         '$:/custom/SideBar/Install': 'sidebar-tab-install',
@@ -52,6 +53,21 @@ type: text/vnd.tiddlywiki
         } else {
             document.body.classList.remove('sidebar-account-open');
         }
+
+        // Tell the shell when the arcade poster shelf is up. The shell's Oracle
+        // launcher is a 104px disc pinned to the bottom-left, and the shelf is
+        // three rows of posters running down the same corner: measured at
+        // 390x780 the launcher sat squarely on the STACKS card and swallowed
+        // its clicks, so one of the six games could not be started at all on a
+        // phone. The launcher yields while the shelf is open — the same
+        // courtesy the Oracle PANEL already gets while a game is playing.
+        // Fire-and-forget: if the shell is not listening, nothing happens.
+        try {
+            window.parent.postMessage({
+                type: 'arcade-panel-state',
+                open: sidebarOpen && currentTab === '$:/custom/SideBar/Arcade'
+            }, '*');
+        } catch (e) {}
     }
 
     // Wait for TiddlyWiki to initialize

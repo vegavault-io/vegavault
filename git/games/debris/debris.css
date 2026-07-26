@@ -1,0 +1,41 @@
+/* DEBRIS — only what the shared arcade sheet does not already provide. */
+
+.db-hidden { display: none !important; }
+
+/* Four clauses of legend; let them stack rather than fragment mid-phrase. */
+.db-legend {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+/* Craft remaining. Drawn, not counted — the same silhouette the player flies,
+   so the readout is the object rather than a number about it. Spent craft stay
+   in place as hairline ghosts, which is what makes the row legible as a gauge. */
+.db-lives {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  line-height: 0;
+}
+
+.db-craft {
+  display: inline-flex;
+  color: var(--vv-amber);
+  filter: drop-shadow(0 0 3px rgba(255, 176, 0, 0.35));
+  transition: color var(--vv-dur-chrome) var(--vv-ease);
+}
+
+.db-craft.is-spent {
+  color: var(--vv-hairline);
+  filter: none;
+}
+
+/* The field is the steering surface — suppress the caret and tap highlight so
+   it reads as a scope, not a document. */
+#field {
+  cursor: crosshair;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}

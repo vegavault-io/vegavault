@@ -1,5 +1,11 @@
 # Normalized Records Dashboard — Build Spec (VegaVault / `uap`)
 
+> **HISTORICAL — written 2026-07-12, implemented, superseded.** It describes a five-source corpus that
+> included the Larry Hatch *U* database. **Hatch was removed from the product on 2026-07-14** (migration
+> `004_remove_hatch_hide_geipan`) and Canada, Italy, UK and Chile shipped afterwards. The source table below
+> is corrected to what ships; the body is left as written, as the record of how the dashboard was built.
+> For the current corpus: the Catalog card (`vw_region_dashboard`) is the one authority — see D-078.
+
 > Handoff for a Claude Code session. Self-contained — no prior context needed. Supersedes the scratch notes `DATA_FIELDS.md` and `CANONICAL_DASHBOARD_SCHEMA.md`.
 
 ## 0. Project context
@@ -13,7 +19,10 @@ Vanilla-JS static site, **no bundler / no build step for the frontend** — Netl
 | `war-gov` | `git/data/uap-wargov.json` | 222 | war.gov / PURSUE (DoD/AARO releases) |
 | `blue-book` | `git/data/uap-bluebook.json` | 553 | USAF Project Blue Book unknowns |
 | `geipan` | `git/data/uap-geipan.json` | 1,120 | GEIPAN / CNES (France) — classes C+D only since 2026-07-15 |
-| `hatch-u` | `git/data/uap-hatch/r0..r9.json` | 18,123 | Larry Hatch *U* database (sharded) |
+| `canada-lac` | `git/data/uap-canada.json` | 2,357 | Library & Archives Canada "Canada's UFOs" |
+| `italy-am` | `git/data/uap-italy.json` | 459 | Aeronautica Militare (Italy) |
+| `uk-tna` | `git/data/uap-uk.json` | 456 | UK MoD via The National Archives |
+| `chile-sefaa` | `git/data/uap-chile.json` | 252 | SEFAA / DGAC (Chile) — "Relato" class only (D-034) |
 | `institutions` | `git/data/institutions-rows.json` | 145 | UAP orgs/programs (not sightings) |
 
 Each `.json` is `{ _meta:{…}, records:{ <gislink>: {…} } }` — iterate `Object.values(records)`. Hatch is 10 shards; concat them. GEIPAN keeps `agency`/`domain`/`license`/`classGloss`/`caseUrlPrefix` at the **`_meta`** level (constant per source), so pass `_meta` into the mapper.

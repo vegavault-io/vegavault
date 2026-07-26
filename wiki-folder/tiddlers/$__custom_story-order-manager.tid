@@ -90,6 +90,13 @@ type: text/vnd.tiddlywiki
                 var newCards = currentStoryList.filter(function(title) {
                     return previousStoryList.indexOf(title) === -1;
                 });
+                // ...and closed ones, plus who was ACTIVE (top) before the
+                // change — both consumed by the close-resync below, and both
+                // unrecoverable once previousStoryList is overwritten.
+                var removedCards = previousStoryList.filter(function(title) {
+                    return currentStoryList.indexOf(title) === -1;
+                });
+                var prevActive = previousStoryList.length ? previousStoryList[0] : null;
 
                 console.log('Story order manager: Story list changed, new cards:', newCards);
 
@@ -137,6 +144,33 @@ type: text/vnd.tiddlywiki
                         console.log('Story order manager: Expanding card:', cardToExpand);
                         collapseOtherCards(cardToExpand);
                         reportActiveLocale(cardToExpand);
+                    }
+
+                    // CLOSING the ACTIVE card with survivors left (Troy,
+                    // 2026-07-24: "the expanded/active card's gis asset is
+                    // always flown to and left"): the next card down becomes
+                    // the top — but it used to stay FOLDED with the camera
+                    // parked on the closed card's target. Promote it fully:
+                    // expand it and emit ITS flight, exactly as if the user
+                    // had activated it. Closing a background (folded) card
+                    // changes nothing and emits nothing.
+                    if (!cardToExpand && removedCards.length > 0 && nonHome.length > 0 &&
+                        prevActive && removedCards.indexOf(prevActive) !== -1) {
+                        var fresh = $tw.wiki.getTiddlerList('$:/StoryList');
+                        var survivor = null;
+                        for (var si = 0; si < fresh.length; si++) {
+                            if (fresh[si] !== 'Catalogue') { survivor = fresh[si]; break; }
+                        }
+                        if (survivor) {
+                            console.log('Story order manager: Active card closed — promoting', survivor);
+                            collapseOtherCards(survivor);
+                            reportActiveLocale(survivor);
+                            var survTid = $tw.wiki.getTiddler(survivor);
+                            var survGl = survTid && survTid.fields && survTid.fields.gislink;
+                            if (survGl && window.top !== window) {
+                                window.top.location.hash = 'flyto-record:' + encodeURIComponent(survGl);
+                            }
+                        }
                     }
 
                     // NOTE: do NOT force-expand Search Results here. It used to be

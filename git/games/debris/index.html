@@ -1,0 +1,65 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DEBRIS — Vega Vault</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Michroma&display=swap">
+<link rel="stylesheet" href="../_arcade.css">
+<link rel="stylesheet" href="debris.css">
+
+<div class="vv-stage">
+
+  <div class="vv-hud">
+    <span class="vv-hud-stat">
+      <span class="vv-hud-label">Score</span>
+      <span class="vv-hud-value" id="hud-score">0</span>
+    </span>
+
+    <span class="vv-hud-stat">
+      <span class="vv-hud-label">Shell</span>
+      <span class="vv-hud-value is-quiet" id="hud-shell">1</span>
+    </span>
+
+    <span class="vv-hud-stat">
+      <span class="vv-hud-label">Sector</span>
+      <span class="vv-hud-value is-quiet" id="hud-sector">1</span>
+    </span>
+
+    <span class="vv-hud-stat">
+      <span class="vv-hud-label">Craft</span>
+      <span class="db-lives" id="hud-lives" aria-live="polite"></span>
+    </span>
+
+    <span class="vv-hud-stat">
+      <span class="vv-hud-label">Best</span>
+      <span class="vv-hud-value is-quiet" id="hud-best">0</span>
+    </span>
+
+    <span class="vv-hud-spacer"></span>
+
+    <button type="button" class="vv-btn" id="btn-mute" aria-pressed="false">Mute</button>
+  </div>
+
+  <div class="vv-field" id="field">
+    <canvas id="cv"></canvas>
+  </div>
+
+  <div class="vv-overlay is-open" id="ov">
+    <div class="vv-overlay-title" id="ov-title">Debris</div>
+    <div class="vv-overlay-sub" id="ov-sub">Orbital debris clearance. Break it down until the shell is clear.</div>
+    <div class="vv-overlay-stat db-hidden" id="ov-stat"></div>
+
+    <div class="vv-legend db-legend" id="ov-legend">
+      <span><kbd>&larr;</kbd><kbd>&rarr;</kbd> or <kbd>A</kbd><kbd>D</kbd> Rotate &middot; <kbd>&uarr;</kbd> or <kbd>W</kbd> Thrust</span>
+      <span><kbd>Space</kbd> Fire &middot; <kbd>Shift</kbd> or <kbd>H</kbd> Hyperspace — unchecked jump</span>
+      <span>Hold Pointer To Steer And Thrust &middot; Tap To Fire &middot; Two Fingers To Jump</span>
+      <span><kbd>P</kbd> Hold &middot; <kbd>M</kbd> Mute</span>
+    </div>
+
+    <button type="button" class="vv-btn is-primary" id="btn-start">Begin Sweep</button>
+  </div>
+
+</div>
+
+<script src="../_ambient.js"></script>
+<script src="debris.js"></script>

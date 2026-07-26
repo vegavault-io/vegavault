@@ -17,6 +17,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { enrich, parseBlueBookState } from './lib/geo-enrich.mjs';
+import { oceanBucket } from './lib/ocean-bucket.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ZEX = join(ROOT, 'dataSets', 'sources', 'uap-disclosure-archive');
@@ -34,6 +35,32 @@ const NARA_SERIES_URL = 'https://catalog.archives.gov/id/597821';
 
 const sightings = JSON.parse(readFileSync(join(ZEX, 'raw', 'sightings', 'blue_book', 'sightings.json'), 'utf8'));
 const naidXwalk = existsSync(NAID_XWALK_PATH) ? JSON.parse(readFileSync(NAID_XWALK_PATH, 'utf8')).matches : {};
+
+// Summary overlay (content unification, 2026-07-24): the ~90-word factual summaries
+// live in a committed pack keyed by gislink; use them for `summary` so a rebuild does
+// not clobber them back to the old templated line. Fallback = the source summary.
+const SUMMARY_PACK = join(ROOT, 'dataSets', 'uap', 'summaries', 'blue-book.json');
+const summaryPack = existsSync(SUMMARY_PACK) ? JSON.parse(readFileSync(SUMMARY_PACK, 'utf8')).summaries : {};
+
+// Tier-1 accurate thumbnail (D-036): the record's own NARA scan (page 1). NARA's
+// public S3 (NARAprodstorage) serves the digitized page with ACAO:* — hotlinkable,
+// unlike war.gov's Akamai edge (D-006). PD (§105). URL string only, no bytes
+// committed. record-card-manifest gives naId->pages; naid-chunk-map gives the
+// bucket chunk (both under dataSets/…/nara-bluebook, built by scripts/bluebook/).
+const NARA_S3 = 'https://s3.amazonaws.com/NARAprodstorage/lz/bulk-downloads/uaps/textual-and-microfilm/597821-images-';
+const RCM_PATH = join(ROOT, 'dataSets', 'sources', 'nara-bluebook', 'manifests', 'record-card-manifest.json');
+const CHUNK_PATH = join(ROOT, 'dataSets', 'uap', 'bluebook-nara', 'naid-chunk-map.json');
+const rcm = existsSync(RCM_PATH) ? (JSON.parse(readFileSync(RCM_PATH, 'utf8')).cases || {}) : {};
+const naidChunk = existsSync(CHUNK_PATH) ? JSON.parse(readFileSync(CHUNK_PATH, 'utf8')) : {};
+function naraScan(naId) {
+  const c = rcm[String(naId)], chunk = naidChunk[String(naId)];
+  if (!c || !c.pages || !c.pages.length || !chunk) return null;
+  // Chunk-5 (302xxx) folders ship JPEG-2000 on S3; browsers can't render .jp2,
+  // so a case whose pages are all jp2 gets no thumb (placeholder tile, D-020)
+  // while keeping its case link. Local jpg conversions exist only on disk.
+  const page = c.pages.find((p) => /\.(jpe?g|png)$/i.test(p));
+  return page ? `${NARA_S3}${chunk}/${naId}/${page}` : null;
+}
 const corr = JSON.parse(readFileSync(join(ZEX, 'raw', 'sightings', 'correlations.json'), 'utf8'));
 const geocache = JSON.parse(readFileSync(join(ZEX, 'raw', 'sightings', 'geocache.json'), 'utf8'));
 const supplement = JSON.parse(readFileSync(join(ROOT, 'dataSets', 'uap', 'gazetteer-supplement.json'), 'utf8'));
@@ -129,6 +156,13 @@ for (const s of sightings) {
     geo.isoCountry = 'US';
     if (!geo.regionCode) geo.regionCode = parseBlueBookState(locName);
   }
+  // Open-water cases get the OC ("Oceanic") display bucket so they are reachable
+  // from a card instead of only as a pin on empty sea (2026-07-25). Coastal sea
+  // cases that already carry a country (BB-00040 off Nicaragua) keep their nation.
+  if (!geo.regionCode) {
+    const oc = oceanBucket({ domain, isoCountry: geo.isoCountry });
+    if (oc) geo.regionCode = oc;
+  }
   const naid = naidXwalk[gislink]; // {naId, tier, title} or undefined
   records[gislink] = {
     gislink,
@@ -145,8 +179,13 @@ for (const s of sightings) {
     isoCountry: geo.isoCountry, regionCode: geo.regionCode,
     domain,
     classification: 'UNKNOWN (unexplained after USAF investigation)',
-    summary: applyCorrection(s.id, s.summary || ''),
-    media: [],
+    summary: summaryPack[gislink] || applyCorrection(s.id, s.summary || ''),
+    // media carries the Tier-1 NARA scan thumb (page 1) when this case has a
+    // digitized record card; the tile still LINKS to the catalog page (sourceUrl).
+    // Empty when unmatched — the tile falls back to the placeholder (D-020).
+    media: naid && naraScan(naid.naId)
+      ? [{ type: 'report', url: naid ? `https://catalog.archives.gov/id/${naid.naId}` : NARA_SERIES_URL, thumb: naraScan(naid.naId) }]
+      : [],
     // The source of record is the NARA case file. Matched cases deep-link it;
     // the rest link the sanitized series page (naraMatch 'series' -> honest
     // card note). NICAP's list remains credited as the index via indexUrl.

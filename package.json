@@ -6,7 +6,12 @@
   "scripts": {
     "serve": "node scripts/serve-git.mjs",
     "verify:globe": "node scripts/verify-globe.mjs",
-    "verify:soak": "node scripts/verify-globe.mjs --soak"
+    "verify:soak": "node scripts/verify-globe.mjs --soak",
+    "verify:arcade": "node scripts/verify-arcade.mjs",
+    "verify:cards": "node scripts/verify-cards.mjs",
+    "verify:globe-ui": "node scripts/verify-globe-ui.mjs",
+    "thumbs:arcade": "node scripts/make-arcade-thumbs.mjs",
+    "verify:render": "node scripts/verify-render.mjs"
   },
   "devDependencies": {
     "playwright-core": "^1.49.0"

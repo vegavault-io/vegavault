@@ -1,0 +1,40 @@
+/* CIPHER — only what the shared arcade sheet does not already provide. */
+
+.cf-hidden { display: none !important; }
+
+/* The legend is three clauses; let them wrap into a column on a narrow field
+   rather than fragmenting mid-phrase. */
+.cf-legend {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+/* Tumbler key. Flat, hard-edged chips that read as the blocks themselves:
+   colour at low alpha, hairline stroke of the same hue. */
+.cf-swatches {
+  display: flex;
+  gap: 6px;
+}
+
+.cf-sw {
+  display: block;
+  width: 26px;
+  height: 9px;
+  border-radius: 1px;
+  border: 1px solid;
+}
+
+.cf-sw[data-c="0"] { background: rgba(255, 176, 0, 0.16);  border-color: rgba(255, 176, 0, 0.8); }
+.cf-sw[data-c="1"] { background: rgba(120, 195, 154, 0.16); border-color: rgba(120, 195, 154, 0.8); }
+.cf-sw[data-c="2"] { background: rgba(153, 204, 255, 0.16); border-color: rgba(153, 204, 255, 0.8); }
+.cf-sw[data-c="3"] { background: rgba(232, 106, 92, 0.16);  border-color: rgba(232, 106, 92, 0.8); }
+
+/* The field is a click target for rotation — suppress the text caret and any
+   tap highlight so it reads as a machined surface, not a document. */
+#field {
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}

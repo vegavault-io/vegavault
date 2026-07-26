@@ -1,0 +1,16 @@
+title: Institutions
+tags: Region
+gislink: INST-INDEX
+geo-code: INST
+level: index
+custom-title: Institutions
+type: text/vnd.tiddlywiki
+
+<div class="vv-inst-dash"></div>
+<!-- The institutions INDEX card (Troy, 2026-07-24): tiles by nation, the
+     Catalogue recipe, built by vega-dashboard's renderInstDash from the live
+     Supabase institutions table. Opening this card reveals every institution
+     marker on the globe and stands other assets down (the shell's INST-INDEX
+     branch in flyToGislink -> vvShowInstitutionsScene). geo-code INST is
+     deliberately not a country code: region-pills' vvDash.get('INST') finds
+     no dashboard row and bails, so no record pills ride this card. -->

@@ -293,7 +293,8 @@ const FLYTO_PATHS = [
   // testing them back to back measures "already there", not a broken flight.
   { id: 'park-jp', gislink: 'GEO-JP', expectMove: true, note: 'park off-home before the offworld flights' },
   { id: 'ow-eo', gislink: 'GEO-OW-EO', expectMove: true, note: 'offworld: arms orbit tracks (flyHome)' },
-  { id: 'ow-lo', gislink: 'GEO-OW-LO', expectMove: true, note: 'offworld: lunar handoff' },
+  { id: 'ow-lo', gislink: 'GEO-OW-LO', expectMove: true, note: 'offworld: lunar visit (orbit bucket)' },
+  { id: 'ow-ls', gislink: 'GEO-OW-LS', expectMove: false, note: 'offworld: Moon Records — same lunar visit, scene no-op while already there' },
 ];
 
 const CAM = `(() => {
@@ -454,17 +455,25 @@ async function runVerify() {
   if (cleared.vis !== 0 || cleared.iso !== null) fail('reveal-clear', `GEO-WORLD left ${cleared.vis} pins revealed (iso=${cleared.iso})`);
   else pass('reveal-clear', 'GEO-WORLD drops every revealed pin');
 
-  // Deselect must not yank a pin the reveal is holding open.
+  // SOLO-TARGET MODE (Troy, 2026-07-24, REVERSES the old reveal-survives-
+  // record contract): while a record is selected, everything but its one
+  // target stands down; deselecting restores the reveal in full.
   await page.evaluate(() => { window.location.hash = 'flyto-record:GEO-CL'; });
   await page.waitForTimeout(5500);
   const beforeRec = await visiblePins();
-  await page.evaluate(() => { window.location.hash = 'flyto-record:CL-0001'; });
+  await page.evaluate(() => { window.location.hash = 'flyto-record:CL-0105'; });
   await page.waitForTimeout(4000);
+  const duringRec = await visiblePins();
+  const blobsDuring = await page.evaluate(() =>
+    window.viewer.entities.values.filter(e => String(e.id).indexOf('vv-nation-') === 0 && e.show).length);
+  if (duringRec.vis !== 1) fail('solo-target', `expected exactly the ONE selected pin visible, got ${duringRec.vis}`);
+  else if (blobsDuring !== 0) fail('solo-target', `${blobsDuring} nation folders still visible during a record selection`);
+  else pass('solo-target', `record selection leaves 1 pin visible and 0 nation folders (was ${beforeRec.vis} pins)`);
   await page.evaluate(() => { window.location.hash = 'flyto-record:GEO-CL'; });
   await page.waitForTimeout(5500);
   const afterRec = await visiblePins();
-  if (afterRec.vis < beforeRec.vis) fail('reveal-survives-record', `reveal dropped from ${beforeRec.vis} to ${afterRec.vis} after selecting and deselecting a record`);
-  else pass('reveal-survives-record', `${beforeRec.vis} -> ${afterRec.vis} across a record selection`);
+  if (afterRec.vis < beforeRec.vis) fail('solo-restores', `reveal dropped from ${beforeRec.vis} to ${afterRec.vis} after deselecting`);
+  else pass('solo-restores', `${beforeRec.vis} -> ${afterRec.vis} across a select+deselect — solo mode restores the reveal`);
 
   // FM-4: GEO-FR, then a country-precision record elsewhere, then read focus.
   console.log('\n  adversarial: vvFocusedCountry staleness (FM-4)');

@@ -1,0 +1,78 @@
+-- 2026-07-24-001-body-rpc-lockdown.sql
+-- RECORD-ONLY (applied live via MCP apply_migration; the database is the authority).
+--
+-- Closes COMPLIANCE §8's High gap / CHANGELOG Open finding 1: uap_records was
+-- anon-SELECTable INCLUDING body_long / body_long_en, so the whole GEIPAN C+D
+-- corpus (© CNES) came down in two paginated requests — falsifying §0.5's
+-- "per-record delivery, no bulk export" claim (verified live 2026-07-23:
+-- Content-Range pagination + ?source=eq.geipan). db-max-rows stays but is a
+-- speed bump, not the fix.
+--
+-- The fix, two phases so production cards never break (preprod and prod share
+-- this database — a column revoke is visible to BOTH instantly):
+--
+-- PHASE 1 (applied 2026-07-24, migration body_rpc_phase1_get_record_body):
+-- a single-record body RPC. STABLE => PostgREST serves it over GET;
+-- SECURITY DEFINER => it can read what phase 2 withholds from anon; one row
+-- by primary key = per-record delivery, the delivery model COMPLIANCE §0.5
+-- claims. This is the FIRST deliberately anon-executable function in the
+-- schema (the five seed/update RPCs stay {postgres, service_role} only).
+--
+--   create or replace function public.get_record_body(p_gislink text)
+--   returns table (body_long text, body_long_en text, body_long_lang text,
+--                  body_long_source text)
+--   language sql stable security definer set search_path = public as
+--   $$ select body_long, body_long_en, body_long_lang, body_long_source
+--      from public.uap_records where gislink = p_gislink $$;
+--   revoke execute on function public.get_record_body(text) from public;  -- D-031
+--   grant execute on function public.get_record_body(text) to anon, authenticated;
+--
+-- Verified post-apply: proacl = {postgres,anon,authenticated,service_role}=X,
+-- prosecdef = true, provolatile = 's'; anon GET
+-- /rest/v1/rpc/get_record_body?p_gislink=GEI-0803 returns the body, unknown
+-- gislink returns [].
+--
+-- PHASE 2 (apply ONLY after the RPC-using client is promoted to production —
+-- the old client's fetchRecordBody selects body_long directly and would break):
+-- replace anon/authenticated's table-wide SELECT with a column list that is
+-- every column EXCEPT body_long and body_long_en. body_long_source /
+-- body_long_as_of / body_long_lang stay readable: the sealed-panel header
+-- needs the presence flag + language before anyone clicks (CARD_COLS contract
+-- in $__custom_parent-message-handler.tid).
+--
+--   revoke select on public.uap_records from anon, authenticated;
+--   grant select ( gislink, source, source_record_id, title, agency,
+--     record_type, event_date, location_name, lat, lng, geo_precision,
+--     uap_domain, class_code, case_number, release, summary, description,
+--     duration, credibility, strangeness, phenomenon, case_type, departement,
+--     region, country, media, source_url, source_as_of, license, iso_country,
+--     region_code, release_date, nara_naid, nara_match, index_url,
+--     body_long_source, body_long_as_of, body_long_lang )
+--     on public.uap_records to anon, authenticated;
+--
+-- Pre-state (recorded 2026-07-24): table-level SELECT for anon+authenticated,
+-- all 40 columns. The 38-column grant above was checked against the live
+-- information_schema column list the same day.
+--
+-- Why the view needs nothing: visible_uap_records is security_invoker = true
+-- (migrations 004..013), so base-table column privileges govern it; its only
+-- server-side consumer (chat-agent edge function) uses the service_role key.
+-- The only anon reader of body text is the card handler's fetchRecordBody seam,
+-- switched to the RPC in the same change as this file.
+--
+-- Rollback if body panels break in production: re-grant the two columns —
+--   grant select (body_long, body_long_en) on public.uap_records
+--     to anon, authenticated;
+-- instant, no deploy needed.
+--
+-- A scraper can still walk the RPC one gislink at a time; that is the point:
+-- each request is one record, which is per-record delivery, not bulk export.
+-- Rate limiting beyond db-max-rows is out of scope here.
+
+-- ── PHASE 2 APPLIED 2026-07-24 (after release aa75f71 put the RPC client in prod) ──
+-- The revoke + 38-column grant above were run live via MCP. Verified with the anon key:
+--   uap_records?select=body_long                     -> 401
+--   visible_uap_records?select=body_long             -> 401  (security_invoker propagates it)
+--   uap_records?select=gislink,title,summary,...      -> 200
+--   rpc/get_record_body?p_gislink=GEI-0803            -> 200 with the body
+-- COMPLIANCE §8 High gap closed; CHANGELOG Open finding 1 closed.

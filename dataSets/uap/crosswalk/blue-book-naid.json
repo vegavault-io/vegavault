@@ -1,18 +1,18 @@
 {
  "_meta": {
-  "built": "2026-07-14",
+  "built": "2026-07-24",
   "catalogSeries": 597821,
   "catalogUnits": 10622,
   "ourRecords": 553,
-  "matched": 320,
+  "matched": 357,
   "tiers": {
-   "place-month": 274,
-   "fuzzy": 23,
-   "city-month": 16,
-   "manual": 7
+   "place-month": 291,
+   "fuzzy": 24,
+   "manual": 26,
+   "city-month": 16
   },
-  "ambiguous": 26,
-  "unmatched": 207
+  "ambiguous": 6,
+  "unmatched": 190
  },
  "matches": {
   "BB-00001": {
@@ -30,15 +30,45 @@
    "tier": "fuzzy",
    "title": "Dodgville, Wisc., October 1947"
   },
+  "BB-00009": {
+   "naId": 28929989,
+   "tier": "place-month",
+   "title": "Phoenix, Ariz., October 1947 - Incident Number: 37"
+  },
+  "BB-00010": {
+   "naId": 28930644,
+   "tier": "manual",
+   "title": "Holloman AFB, N. M., April 1948 - Incident Number: 122"
+  },
+  "BB-00011": {
+   "naId": 28931285,
+   "tier": "manual",
+   "title": "Indianapolis, Indiana, July 1948 - Incident Number: 151"
+  },
+  "BB-00012": {
+   "naId": 28931342,
+   "tier": "manual",
+   "title": "Indianapolis, Indiana, July 1948 - Incident Number: 152"
+  },
   "BB-00013": {
    "naId": 28931354,
    "tier": "fuzzy",
    "title": "Marian, Va., July 1948"
   },
+  "BB-00017": {
+   "naId": 28932824,
+   "tier": "place-month",
+   "title": "Hickam Fld, Hawaii, January 1949 - Incident Number: 236"
+  },
   "BB-00021": {
    "naId": 28934377,
    "tier": "fuzzy",
    "title": "Tuscon, Arizona, April 1949 - Incident Number: 332"
+  },
+  "BB-00022": {
+   "naId": 28934631,
+   "tier": "manual",
+   "title": "Fort Bliss, Texas, May 1949 - Incident Number: 316"
   },
   "BB-00023": {
    "naId": 28934661,
@@ -50,15 +80,30 @@
    "tier": "place-month",
    "title": "Tucson, Arizona, May 1949 - Incident Number: 337"
   },
+  "BB-00025": {
+   "naId": 28935109,
+   "tier": "place-month",
+   "title": "Southern Oregon, May 1949"
+  },
   "BB-00027": {
    "naId": 28936116,
    "tier": "place-month",
    "title": "Mt. Hood, Oregon, July 1949 - Incident Number: 416"
   },
+  "BB-00028": {
+   "naId": 28937425,
+   "tier": "manual",
+   "title": "Albuquerque, N. Mex., February 1950"
+  },
   "BB-00029": {
    "naId": 28937454,
    "tier": "place-month",
    "title": "Los Alamos, N.M., February 1950"
+  },
+  "BB-00030": {
+   "naId": 28937492,
+   "tier": "manual",
+   "title": "Selfridge AFB, Mich, March 1950"
   },
   "BB-00033": {
    "naId": 28937685,
@@ -124,6 +169,11 @@
    "naId": 28938771,
    "tier": "fuzzy",
    "title": "Ft. Myers, Fla., December 1950"
+  },
+  "BB-00055": {
+   "naId": 28938907,
+   "tier": "place-month",
+   "title": "Ft Benning Ga, January 1951"
   },
   "BB-00056": {
    "naId": 28939038,
@@ -295,10 +345,20 @@
    "tier": "place-month",
    "title": "MOSES LAKE, WASHINGTON, May 1952"
   },
+  "BB-00104": {
+   "naId": 28941710,
+   "tier": "manual",
+   "title": "George AFB, California, May 1952"
+  },
   "BB-00106": {
    "naId": 28941818,
    "tier": "place-month",
    "title": "Keesler AFB, Mississippi, May 1952"
+  },
+  "BB-00107": {
+   "naId": 28941946,
+   "tier": "manual",
+   "title": "George AFB, California, May 1952"
   },
   "BB-00108": {
    "naId": 28942031,
@@ -345,6 +405,31 @@
    "tier": "place-month",
    "title": "MIAMI, FLA., July 1952 - Incident Number: [ILLEGIBLE]"
   },
+  "BB-00168": {
+   "naId": 28944789,
+   "tier": "place-month",
+   "title": "BEVERLY MASS, July 1952"
+  },
+  "BB-00170": {
+   "naId": 28944857,
+   "tier": "manual",
+   "title": "LAVALETTE N J, [ILLEGIBLE] 1952"
+  },
+  "BB-00172": {
+   "naId": 28944916,
+   "tier": "place-month",
+   "title": "SAN MARCOS AFB TEX, July 1952"
+  },
+  "BB-00175": {
+   "naId": 28945090,
+   "tier": "place-month",
+   "title": "ROCKVILLE IND, July 1952"
+  },
+  "BB-00177": {
+   "naId": 28945120,
+   "tier": "place-month",
+   "title": "LOS ALAMOS N M, July 1952"
+  },
   "BB-00186": {
    "naId": 28947009,
    "tier": "place-month",
@@ -364,6 +449,16 @@
    "naId": 28947201,
    "tier": "place-month",
    "title": "LANCASTER, CALIF., August 1952"
+  },
+  "BB-00203": {
+   "naId": 28947286,
+   "tier": "manual",
+   "title": "LAKE CHARLES, LA., August 1952"
+  },
+  "BB-00204": {
+   "naId": 28947514,
+   "tier": "manual",
+   "title": "PHOENIX, ARIZ., August 1952"
   },
   "BB-00205": {
    "naId": 28947533,
@@ -465,6 +560,11 @@
    "tier": "place-month",
    "title": "Lake Charles, AFB, La., September 1952"
   },
+  "BB-00232": {
+   "naId": 28949608,
+   "tier": "manual",
+   "title": "TUSCON, ARIZONA, September 1952"
+  },
   "BB-00235": {
    "naId": 28949709,
    "tier": "place-month",
@@ -510,6 +610,21 @@
    "tier": "manual",
    "title": "Warner Robins, Georgia, [ILLEGIBLE]"
   },
+  "BB-00245": {
+   "naId": 28950042,
+   "tier": "manual",
+   "title": "TUCSON, ARIZONA, September 1952"
+  },
+  "BB-00247": {
+   "naId": 28950144,
+   "tier": "place-month",
+   "title": "CHARLESTON W VA, September 1952"
+  },
+  "BB-00249": {
+   "naId": 28950160,
+   "tier": "place-month",
+   "title": "INYOKERN CALIF, September 1952"
+  },
   "BB-00250": {
    "naId": 28950194,
    "tier": "place-month",
@@ -530,6 +645,11 @@
    "tier": "place-month",
    "title": "SHAW AFB, S.C., October 1952"
   },
+  "BB-00254": {
+   "naId": 28950225,
+   "tier": "fuzzy",
+   "title": "PASCAGOOLA MISS, October 1952"
+  },
   "BB-00255": {
    "naId": 28950312,
    "tier": "fuzzy",
@@ -540,15 +660,40 @@
    "tier": "place-month",
    "title": "OTIS AFB, MASSACHUSETTS, October 1952"
   },
+  "BB-00257": {
+   "naId": 28950832,
+   "tier": "place-month",
+   "title": "TAOS N MEX, October 1952"
+  },
+  "BB-00258": {
+   "naId": 28950843,
+   "tier": "place-month",
+   "title": "KILLEEN TEX, October 1952"
+  },
+  "BB-00261": {
+   "naId": 28950870,
+   "tier": "place-month",
+   "title": "SAN ANTONIO TEX, October 1952"
+  },
   "BB-00262": {
    "naId": 28950891,
    "tier": "place-month",
    "title": "KNOXVILLE, TENNESSEE, October 1952"
   },
+  "BB-00263": {
+   "naId": 28950945,
+   "tier": "place-month",
+   "title": "ELBERTON ALA, October 1952"
+  },
   "BB-00265": {
    "naId": 28951178,
    "tier": "fuzzy",
    "title": "FAYETTVILLE, GEORGIA, October 1952"
+  },
+  "BB-00266": {
+   "naId": 28951210,
+   "tier": "place-month",
+   "title": "LAREDO AFB TEX, November 1952"
   },
   "BB-00267": {
    "naId": 28951252,
@@ -700,6 +845,11 @@
    "tier": "place-month",
    "title": "Newburyport, Massachusetts, February 1954"
   },
+  "BB-00311": {
+   "naId": 28957774,
+   "tier": "manual",
+   "title": "Nouasseur, French Morocco, March 1954"
+  },
   "BB-00313": {
    "naId": 28958002,
    "tier": "place-month",
@@ -840,6 +990,11 @@
    "tier": "place-month",
    "title": "MIHO AB, JAPAN, October 1954"
   },
+  "BB-00346": {
+   "naId": 28960294,
+   "tier": "manual",
+   "title": "Augusta, Maine, November 1954"
+  },
   "BB-00347": {
    "naId": 28960321,
    "tier": "place-month",
@@ -970,6 +1125,11 @@
    "tier": "place-month",
    "title": "Banning, California, June 1956"
   },
+  "BB-00376": {
+   "naId": 28967203,
+   "tier": "manual",
+   "title": "Juniata, Penn, August 1956"
+  },
   "BB-00377": {
    "naId": 28967448,
    "tier": "place-month",
@@ -1010,6 +1170,11 @@
    "tier": "place-month",
    "title": "Oldsmar, Florida, July 1957"
   },
+  "BB-00387": {
+   "naId": 28971683,
+   "tier": "place-month",
+   "title": "Kadena AFB, Okinawa, September 1957"
+  },
   "BB-00388": {
    "naId": 28972033,
    "tier": "place-month",
@@ -1034,6 +1199,11 @@
    "naId": 28975318,
    "tier": "fuzzy",
    "title": "Robbins AFB, Georgia, November 1957"
+  },
+  "BB-00393": {
+   "naId": 28975439,
+   "tier": "manual",
+   "title": "New Orleans, Louisiana, November 1957"
   },
   "BB-00394": {
    "naId": 28976119,
@@ -1295,6 +1465,11 @@
    "tier": "place-month",
    "title": "Vandalia, Ohio, September 1963"
   },
+  "BB-00465": {
+   "naId": 302530627,
+   "tier": "place-month",
+   "title": "Bedford Ohio, October 1963"
+  },
   "BB-00466": {
    "naId": 302530789,
    "tier": "place-month",
@@ -1349,6 +1524,11 @@
    "naId": 302534814,
    "tier": "place-month",
    "title": "Norwich, New York, July 1964"
+  },
+  "BB-00481": {
+   "naId": 302534866,
+   "tier": "manual",
+   "title": "Denver, Colorado, July 1964"
   },
   "BB-00484": {
    "naId": 302535427,
@@ -1409,6 +1589,11 @@
    "naId": 302542817,
    "tier": "fuzzy",
    "title": "Cherry Creek, New York, August 1965"
+  },
+  "BB-00499": {
+   "naId": 302543266,
+   "tier": "manual",
+   "title": "Urbana, Ohio, August 1965"
   },
   "BB-00500": {
    "naId": 302543878,

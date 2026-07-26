@@ -1,0 +1,43 @@
+/* ============================================================================
+   PETRI — rules the shared arcade sheet does not cover.
+   Everything else (tokens, chrome, motion) comes from ../_arcade.css.
+   ========================================================================== */
+
+/* The canvas is taken out of flow so a ResizeObserver on .vv-field can never
+   be fed by its own child's size. */
+.petri-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.petri-legend { display: flex; flex-direction: column; gap: 6px; }
+
+/* A class rule beats the UA's [hidden] { display: none } — restate it. */
+.petri-legend[hidden] { display: none; }
+
+.petri-legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 16px;
+}
+
+.petri-key { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Round because the thing it stands for is round. */
+.petri-swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.petri-swatch.is-self   { background: var(--vv-amber); box-shadow: var(--vv-amber-glow); }
+.petri-swatch.is-prey   { background: var(--vv-ok); }
+.petri-swatch.is-threat { background: var(--vv-alert); }
+
+.petri-stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; }
+.petri-stats b { font-weight: 500; color: var(--vv-text-hi); }
+.petri-stats[hidden] { display: none; }

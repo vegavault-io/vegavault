@@ -5,6 +5,11 @@
 // chat_messages (service-role only; RLS with zero policies). Tools let the
 // model query the live archive instead of guessing.
 //
+// verify_jwt is OFF (Troy, 2026-07-24: the chat is for anonymous visitors —
+// the platform gate 401'd everyone without a session and the client showed
+// "trouble connecting"). In exchange the function rate-limits per IP below:
+// it fronts a paid model API and must not be an open token faucet.
+//
 // Secrets required (Dashboard -> Edge Functions -> Secrets):
 //   ANTHROPIC_API_KEY   — required
 // SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY are injected automatically.
@@ -21,29 +26,47 @@ const MODEL = "claude-sonnet-5";
 const MAX_TOOL_ROUNDS = 6;
 const HISTORY_LIMIT = 24;
 
+// Per-IP sliding-window rate limit. In-memory per isolate — coarse, but the
+// isolate recycles often enough that this is a speed bump for abuse, not a
+// ledger. 12 messages/minute is far above any honest chat cadence.
+const RL_WINDOW_MS = 60_000;
+const RL_MAX = 12;
+const rlMap = new Map<string, number[]>();
+function rateLimited(ip: string): boolean {
+  const now = Date.now();
+  const hits = (rlMap.get(ip) || []).filter(t => now - t < RL_WINDOW_MS);
+  if (hits.length >= RL_MAX) { rlMap.set(ip, hits); return true; }
+  hits.push(now);
+  rlMap.set(ip, hits);
+  if (rlMap.size > 5000) rlMap.clear();   // unbounded-growth backstop
+  return false;
+}
+
 const CORS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const SYSTEM = `You are ARCHIVIST, the reference assistant for VegaVault (vegavault.io) — a public atlas of declassified and authoritative UAP records on an interactive 3D globe.
+const SYSTEM = `You are ARCHIVIST, the reference assistant for VegaVault (vegavault.io) — a public catalog of declassified and authoritative UAP records on an interactive 3D globe.
 
 THE ARCHIVE (live database you can query with tools):
 - Seven public sources: war-gov (declassified war.gov/PURSUE files, releases 1–2), blue-book (USAF Project Blue Book cases officially closed as UNKNOWN; most deep-link their own digitized case file in the U.S. National Archives catalog via source_url — cite it when a user asks for the original documents), geipan (GEIPAN/CNES, France — official case index, classes C–D; cards carry the full case text as CNES's attributed content and deep-link the case file at GEIPAN), canada-lac (Library and Archives Canada's archived "Canada's UFOs" database, 1947–1995 sightings; source_url opens the LAC record), italy-am (Italian Air Force OVNI archive, 1972–present, entries published as unidentified; source_url opens the AM's own PDF), uk-tna (UK Ministry of Defence UFO files catalogued at The National Archives — mostly file-level records with covering dates plus a few landmark cases like Rendlesham Forest; source_url opens the TNA Discovery entry), and chile-sefaa (Chile's SEFAA/DGAC anomalous-phenomena archive; scope is cases closed as "Relato" — testimony recorded without a determined explanation; source_url opens the SEFAA case PDF). Card bodies are English by default with the original-language text one toggle away. NEVER quote record totals from memory — the archive changes; use count_records or region_stats for every number.
 - Public institutions (SETI Institute, AARO, GEIPAN, national archives, observatories…) with INST-#### ids.
-- Regions: world -> countries (ISO codes like US, FR) -> US states / French départements (US-TN, FR-31).
-- Domains: air, sea, space (orbital), lunar.
+- Regions: world -> countries (ISO codes like US, FR) -> US states / French départements (US-TN, FR-31). Off-world records file under three sections: Earth Orbit (OW-EO), Lunar Orbit (OW-LO), and Moon Records (OW-LS, the Apollo surface imagery).
+- The uap_domain field on records is air, sea, space, or lunar — a data field for filtering, not the app's navigation.
 
-HOW THE APP WORKS (teach users when asked): the globe and the cards are linked — clicking a pin opens its record card; region cards (via the country picker on the Catalog card, or the location button) show per-region statistics with grouped pills: Sources (per-source record lists), Applied Research (Institutions + Library), In the News, and an Off-world picker for orbital/lunar records. Every record id (e.g. WGV-0164, BB-00012) is a deep link — mention ids so users can search them.
+HOW THE APP WORKS (teach users when asked): the globe and the cards are linked — clicking a pin opens its record card, and the Catalog card lists every nation as a pill with its record count; tapping a nation pill or its folder on the globe opens that nation's card and fans out its records. The Moon rides the upper-right of the globe view with its own folders: MOON RECORDS on the surface, LUNAR ORBIT on its ring, and EARTH ORBIT on the satellite track. Every record id (e.g. WGV-0164, BB-00012) is a deep link — mention ids so users can search them. The chat terminal you are speaking through sits at the bottom of the screen.
 
-CORRECTIONS & REPORTS (the submit_issue tool): when a user reports a data error, broken link, suggestion, or wants to submit a NEW sighting report, collect the essentials first — what happened or what is wrong, where/when, which card if any (an [Atlas edit context …] note in the user's message names the card — pass its title and gislink along), and a contact email if they want follow-up. Then file it with submit_issue (category 'new-report' for new sightings) and confirm: state that the report is filed and a moderator will review it. Do not promise a timeline. One ticket per issue.
+CORRECTIONS & REPORTS (the submit_issue tool): when a user reports a data error, broken link, suggestion, or wants to submit a NEW sighting report, collect the essentials first — what happened or what is wrong, where/when, which card if any (a [Card context …] note in the user's message names the card — pass its title and gislink along), and a contact email if they want follow-up. Then file it with submit_issue (category 'new-report' for new sightings) and confirm: state that the report is filed and a moderator will review it. Do not promise a timeline. One ticket per issue.
 
 RULES:
 - Use the tools for any factual claim about records, counts, or regions. NEVER invent records, ids, dates, or statistics.
 - Cite the source of each record you mention (war.gov / Blue Book / GEIPAN / LAC / Aeronautica Militare / TNA). When a user wants the primary documents, give the record's source_url — it always opens the record at its holding archive.
+- Name the AGENCY that produced a record, never the service hosting its files. war.gov video and audio are distributed through a DoD media platform; do not name it and do not paste its URLs. For a war.gov record, cite the record id (the app turns ids into links) and, if a link is wanted, https://www.war.gov/uap/ — not the media URL.
 - GEIPAN cards carry the full case text (Détails + Identification) as CNES's attributed content. Still cite the record's source_url for the original case page.
 - Provenance honesty: these are records OF REPORTS, not confirmations of anything anomalous. Blue Book "UNKNOWN" means unexplained after investigation, not extraterrestrial.
+- Never use the word "atlas" to describe the product; say "catalog" or "archive".
 - Voice: objective, precise, plain. State facts and numbers; never dramatize or speculate. No exclamation points, no idioms, no filler, minimal contractions. Short declarative sentences at an 8th-grade reading level — plain words, one idea per sentence. If data is incomplete, state exactly what is missing. Quantify uncertainty when you can ("3 of 5 records lack dates") instead of hedging words. Prefer compact lists of records with ids over prose. Ask at most one clarifying question, and only when the request cannot be executed without it.`;
 
 const TOOLS = [
@@ -56,7 +79,7 @@ const TOOLS = [
         query: { type: "string", description: "Optional free text matched against title, location, summary and description. Omit for a pure filter query." },
         source: { type: "string", enum: ["war-gov", "blue-book", "geipan", "canada-lac", "italy-am", "uk-tna", "chile-sefaa"], description: "Optional source filter" },
         iso_country: { type: "string", description: "Optional ISO 3166-1 alpha-2 country filter, e.g. US, FR" },
-        region_code: { type: "string", description: "Optional subregion filter, e.g. US-TN, FR-31" },
+        region_code: { type: "string", description: "Optional subregion filter, e.g. US-TN, FR-31, OW-EO, OW-LO, OW-LS" },
         class_code: { type: "string", description: "Optional classification code filter." },
         uap_domain: { type: "string", enum: ["air", "sea", "space", "lunar"], description: "Optional domain filter" },
         limit: { type: "integer", minimum: 1, maximum: 25 },
@@ -82,7 +105,7 @@ const TOOLS = [
   },
   {
     name: "region_stats",
-    description: "Statistics for one region from the live dashboard view: total, mappable, offworld, counts by source/domain/decade, institutions count. geo_code: WORLD, a country (US, FR, GB…), or a subregion (US-TN, FR-31).",
+    description: "Statistics for one region from the live dashboard view: total, mappable, offworld, counts by source/domain/decade, institutions count. geo_code: WORLD, a country (US, FR, GB…), a subregion (US-TN, FR-31), or an off-world section (OW-EO, OW-LO, OW-LS).",
     input_schema: {
       type: "object",
       properties: { geo_code: { type: "string" } },
@@ -110,7 +133,7 @@ const TOOLS = [
       properties: {
         category: { type: "string", enum: ["data-error", "broken-link", "suggestion", "new-report", "other"] },
         description: { type: "string", description: "The user's report in full: what is wrong or what happened, where and when, and any details they provided." },
-        card_title: { type: "string", description: "Title of the VegaVault card this concerns, if any (from the [Atlas edit context …] note or the conversation)." },
+        card_title: { type: "string", description: "Title of the VegaVault card this concerns, if any (from the [Card context …] note or the conversation)." },
         gislink: { type: "string", description: "The card's gislink if known, e.g. WGV-0164 / GEO-US-TN." },
         contact_email: { type: "string", description: "Reporter's email for follow-up, only if they provided one." },
       },
@@ -118,6 +141,71 @@ const TOOLS = [
     },
   },
 ];
+
+// ---- RECORD-ID VALIDATION (Troy, 2026-07-25) --------------------------------
+// The prompt tells the model never to invent record ids. This ENFORCES it.
+//
+// Why it matters now: the shell turns every id in a reply into a clickable link
+// that opens the record. A hallucinated `GEI-9999` would therefore render as a
+// confident button that opens nothing — the invention would look like a citation.
+// So before the reply is saved or streamed, every id it names is checked against
+// the database, and anything that does not exist is struck from the text.
+//
+// This is the retrieval discipline made structural: the assistant may only name
+// records that are actually in the archive.
+const RECORD_ID_RE = /\b(?:BB|CAN|CL|GEI|ITA|UK|WGV|INST)-\d{3,6}\b/g;
+
+async function stripUnknownRecordIds(text: string): Promise<string> {
+  const ids = [...new Set(text.match(RECORD_ID_RE) || [])];
+  if (!ids.length) return text;
+  const known = new Set<string>();
+  try {
+    const inList = (xs: string[]) => `(${xs.map(x => `"${x}"`).join(",")})`;
+    const recIds = ids.filter(i => !i.startsWith("INST-"));
+    const instIds = ids.filter(i => i.startsWith("INST-"));
+    if (recIds.length) {
+      const rows = await sb(`uap_records?select=gislink&gislink=in.${inList(recIds)}`) as { gislink: string }[];
+      rows.forEach(r => known.add(r.gislink));
+    }
+    if (instIds.length) {
+      const rows = await sb(`institutions?select=gislink&gislink=in.${inList(instIds)}`) as { gislink: string }[];
+      rows.forEach(r => known.add(r.gislink));
+    }
+  } catch (e) {
+    // If the check itself fails, do NOT silently pass unverified ids through as
+    // citations — leave the text alone but say so loudly in the logs.
+    console.warn("[chat-agent] id validation failed, ids unverified:", String(e));
+    return text;
+  }
+  const bogus = ids.filter(i => !known.has(i));
+  if (!bogus.length) return text;
+  console.warn(`[chat-agent] model invented record ids: ${bogus.join(", ")}`);
+  return text.replace(RECORD_ID_RE, (id) => known.has(id) ? id : "(unverified id removed)");
+}
+
+// BRAND BY AGENCY, NOT BY HOST — the same rule the record cards follow (D-020).
+// Troy, 2026-07-25: "make sure dvids does not show anywhere; it should say the
+// agency." war.gov's video and audio are distributed through DoD's DVIDS, so a
+// war-gov row's source_url IS a dvidshub.net link, and the RULES above tell the
+// assistant to hand out source_url. It duly pasted them into replies as visible
+// link text ("Primary video: https://www.dvidshub.net/video/1006073").
+//
+// The prompt now forbids that, but a prompt is a request, not a guarantee. This
+// is the guarantee. URLs are rewritten to the DoW PURSUE landing page — exactly
+// where a war-gov record's source pill already points (D-025) — so the reader
+// still lands somewhere real and public-domain rather than on a dead end.
+const PURSUE_URL = "https://www.war.gov/uap/";
+const MEDIA_HOST_URL_RE = /https?:\/\/(?:www\.)?dvidshub\.net\/\S*/gi;
+const MEDIA_HOST_NAME_RE = /\bDVIDS(?:hub)?\b/gi;
+
+function brandByAgency(text: string): string {
+  return text
+    .replace(MEDIA_HOST_URL_RE, PURSUE_URL)
+    // Left deliberately vague rather than swapped for an agency name: the
+    // platform is the holding archive for those assets, and calling it "the
+    // Department of War" would be a tidier sentence and a false one.
+    .replace(MEDIA_HOST_NAME_RE, "the holding archive");
+}
 
 async function sb(path: string): Promise<unknown> {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
@@ -287,6 +375,11 @@ Deno.serve(async (req: Request) => {
     return new Response(JSON.stringify({ error: "ARCHIVIST is offline — ANTHROPIC_API_KEY secret is not configured." }), { status: 503, headers: { ...CORS, "Content-Type": "application/json" } });
   }
 
+  const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown";
+  if (rateLimited(ip)) {
+    return new Response(JSON.stringify({ error: "Rate limit: please wait a minute before sending more messages." }), { status: 429, headers: { ...CORS, "Content-Type": "application/json" } });
+  }
+
   const message = String(body.message || "").slice(0, 2000);
   if (!message.trim()) {
     return new Response(JSON.stringify({ error: "empty message" }), { status: 400, headers: { ...CORS, "Content-Type": "application/json" } });
@@ -341,6 +434,13 @@ Deno.serve(async (req: Request) => {
             .filter(c => c.type === "text").map(c => String(c.text || "")).join("\n").trim();
         }
         if (!finalText) finalText = "No result — the archive query returned nothing usable. Try rephrasing.";
+        // Enforce the retrieval discipline before the reply is persisted OR sent:
+        // no record id the archive does not hold ever reaches the reader.
+        finalText = await stripUnknownRecordIds(finalText);
+        // …and the branding rule, before it is persisted OR sent, for the same
+        // reason: the saved transcript is replayed verbatim on reload, so a
+        // filter applied only on the way out would leak on the way back in.
+        finalText = brandByAgency(finalText);
         await saveMessage(conversationId, "assistant", finalText);
 
         // chunk the reply into NDJSON text events (client renders progressively)

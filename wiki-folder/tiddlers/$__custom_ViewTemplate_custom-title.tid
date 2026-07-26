@@ -39,7 +39,10 @@ $:/state/folded/$(currentTiddler)$
 <!-- Flag icons - between chevron and title -->
 <!-- Vega Vault region cards: flag <img> computed from geo-code (git/flags/flag-<CODE>.svg);
      the world/Catalog card gets the home icon in the flag slot instead -->
-<$list filter="[<currentTiddler>has[geo-code]!field:geo-code[WORLD]]" variable="ignore">
+<!-- Off-world regions (OW-EO/LO/LS) are excluded: there is no flag-OW-EO.svg and
+     never will be, so without this they request a 404 on every open. They get
+     the glyph branch below instead, keyed on gislink. -->
+<$list filter="[<currentTiddler>has[geo-code]!field:geo-code[WORLD]] -[<currentTiddler>regexp:geo-code[^OW-]]" variable="ignore">
 <span class="title-icon"><img class="vv-region-flag" src={{{ [[flags/flag-]addsuffix{!!geo-code}addsuffix[.svg]] }}} alt=""/></span>
 </$list>
 <!-- Institution cards: flag of the reporting country (iso-country field). -->
@@ -48,7 +51,23 @@ $:/state/folded/$(currentTiddler)$
 </$list>
 <!-- Record cards: a Lucide folder-family glyph keyed to the record's FORMAT
      (record-format field, matches the source thumbnail art; 2026-07-16 —
-     replaces the country flag, which now rides on the dashboard rows). -->
+     replaces the country flag, which now rides on the dashboard rows).
+     FOLDED ONLY (2026-07-23): an EXPANDED record card swaps the folder for the
+     amber locate-fixed target — the same glyph its pin wears on the map — so
+     the open card and its map marker visibly answer each other. The title bar
+     re-renders on every fold (it reads <<isFolded>>), so a wikitext branch is
+     enough; no CSS state machinery. -->
+<$list filter="[<isFolded>match[no]]" variable="ignoreFold">
+<!-- Lunar records wear the SAME target in CYAN — matching their cyan map pins
+     (Troy, 2026-07-23) — every other record keeps the amber of its pin. -->
+<$list filter="[<currentTiddler>tag[UAPRecord]field:uap-domain[lunar]]" variable="ignore">
+<span class="title-icon vv-fmt-flag vv-target-flag"><svg viewBox="0 0 24 24" fill="none" stroke="#99CCFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="2" x2="5" y1="12" y2="12"/><line x1="19" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="5"/><line x1="12" x2="12" y1="19" y2="22"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></svg></span>
+</$list>
+<$list filter="[<currentTiddler>tag[UAPRecord]!field:uap-domain[lunar]]" variable="ignore">
+<span class="title-icon vv-fmt-flag vv-target-flag"><svg viewBox="0 0 24 24" fill="none" stroke="#FFB000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="2" x2="5" y1="12" y2="12"/><line x1="19" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="5"/><line x1="12" x2="12" y1="19" y2="22"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></svg></span>
+</$list>
+</$list>
+<$list filter="[<isFolded>match[yes]]" variable="ignoreFold">
 <$list filter="[<currentTiddler>tag[UAPRecord]field:record-format[video]]" variable="ignore">
 <span class="title-icon vv-fmt-flag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><path d="m10 11 5 2.5-5 2.5Z"/></svg></span>
 </$list>
@@ -64,6 +83,7 @@ $:/state/folded/$(currentTiddler)$
 <$list filter="[<currentTiddler>tag[UAPRecord]!field:record-format[video]!field:record-format[audio]!field:record-format[image]!field:record-format[case]]" variable="ignore">
 <span class="title-icon vv-fmt-flag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><path d="M8 12h8"/><path d="M8 15.5h5"/></svg></span>
 </$list>
+</$list>
 <!-- WORLD/Catalog card: the Vega Vault mascot (tilted wireframe globe) sits
      tiny in the flag slot (2026-07-16 - reverses the 2026-07-14 empty-slot
      decision now that the mascot art exists as a standalone SVG). -->
@@ -71,15 +91,17 @@ $:/state/folded/$(currentTiddler)$
 <span class="title-icon"><img class="vv-region-flag vv-mascot" src="vegavault-globe-v8-sophisticated-earth.svg" alt=""/></span>
 </$list>
 <!-- Off-world cards: regime glyph in the flag slot - Earth Orbit the earth,
-     the lunar cards the moon, Other Space the orbit mark (2026-07-16). -->
+     Lunar Orbit the orbit rings, Moon Records the moon (2026-07-24 re-split;
+     "Other Space" retired 2026-07-22, its one record files under Lunar
+     Orbit). Keep in step with OW_GLYPHS in vega-dashboard.tid. -->
 <$list filter="[<currentTiddler>field:gislink[GEO-OW-EO]]" variable="ignore">
 <span class="title-icon vv-ow-flag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.54 15H17a2 2 0 0 0-2 2v4.54"/><path d="M7 3.34V5a3 3 0 0 0 3 3a2 2 0 0 1 2 2c0 1.1.9 2 2 2a2 2 0 0 0 2-2c0-1.1.9-2 2-2h3.17"/><path d="M11 21.95V18a2 2 0 0 0-2-2a2 2 0 0 1-2-2v-1a2 2 0 0 0-2-2H2.05"/><circle cx="12" cy="12" r="10"/></svg></span>
 </$list>
-<$list filter="[<currentTiddler>field:gislink[GEO-OW-LO]] [<currentTiddler>field:gislink[GEO-OW-LS]] +[first[]]" variable="ignore">
-<span class="title-icon vv-ow-flag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
-</$list>
-<$list filter="[<currentTiddler>field:gislink[GEO-OW-OS]]" variable="ignore">
+<$list filter="[<currentTiddler>field:gislink[GEO-OW-LO]]" variable="ignore">
 <span class="title-icon vv-ow-flag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><path d="M10.4 21.9a10 10 0 0 0 9.941-15.416"/><path d="M13.5 2.1a10 10 0 0 0-9.841 15.416"/></svg></span>
+</$list>
+<$list filter="[<currentTiddler>field:gislink[GEO-OW-LS]]" variable="ignore">
+<span class="title-icon vv-ow-flag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
 </$list>
 <!-- County cards with state-name: flag links to state -->
 <$list filter="[<currentTiddler>has[title-icon]has[state-name]!has[court-state]!has[program-state]]">
@@ -170,8 +192,7 @@ $:/state/folded/$(currentTiddler)$
 </h2>
 </$button>
 <span class="tc-tiddler-controls">
-<!-- Order matches the core template: edit, star, share, close. -->
-{{||$:/custom/ui/Buttons/suggest-edit}}
+<!-- Order matches the core template: star, share, close. (edit pencil removed 2026-07-24) -->
 <$list filter="[<currentTiddler>!title[Catalogue]!title[$:/custom/SearchResults]]" variable="ignore">{{||$:/custom/ui/Buttons/save-tiddler}}</$list>
 <$list filter="[<currentTiddler>!title[Catalogue]!title[$:/custom/SearchResults]]" variable="ignore">{{||$:/custom/ui/Buttons/share-tiddler}}</$list>
 {{||$:/core/ui/Buttons/close}}

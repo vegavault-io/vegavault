@@ -1,0 +1,172 @@
+/* ============================================================================
+   TONES — five-tone exchange. Rules beyond _arcade.css only.
+   The multiple hues here are TONE IDENTITY (one hue per pitch), not decoration.
+   ========================================================================== */
+
+#cv { position: absolute; inset: 0; z-index: 0; }
+
+/* ── readout strip above the pads ─────────────────────────────────────── */
+.tn-readout {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 30px;
+  padding: 0 12px;
+  pointer-events: none;
+}
+
+.tn-status {
+  flex: 0 0 auto;
+  font: 600 9.5px/1 var(--vv-font-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--vv-text-faint);
+  transition: color var(--vv-dur-chrome) var(--vv-ease);
+}
+
+.tn-status.is-live   { color: var(--vv-amber); }
+.tn-status.is-array  { color: var(--vv-text-2); }
+.tn-status.is-lost   { color: var(--vv-alert); }
+
+/* Sequence progress ticks — one per tone in the current phrase. */
+.tn-marks {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+  min-width: 0;
+}
+
+.tn-mark {
+  width: 5px;
+  height: 5px;
+  border: 1px solid var(--vv-hairline-card);
+  background: transparent;
+  transition: background var(--vv-dur-hover) var(--vv-ease),
+              border-color var(--vv-dur-hover) var(--vv-ease);
+}
+
+.tn-mark.is-sent { border-color: var(--vv-text-faint); background: var(--vv-text-faint); }
+.tn-mark.is-echo { border-color: var(--vv-amber); background: var(--vv-amber); }
+
+/* ── the five pads ────────────────────────────────────────────────────── */
+.tn-pads {
+  position: absolute;
+  inset: 32px 10px 68px;
+  z-index: 2;
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.tn-pad {
+  flex: 1 1 0;
+  min-width: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 4px 12px;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  border: 1px solid rgba(var(--tn-h), 0.24);
+  border-radius: var(--vv-r-sm);
+  background: rgba(var(--tn-h), 0.045);
+  transition: background var(--vv-dur-hover) var(--vv-ease),
+              border-color var(--vv-dur-hover) var(--vv-ease);
+}
+
+.tn-pad:hover {
+  border-color: rgba(var(--tn-h), 0.55);
+  background: rgba(var(--tn-h), 0.10);
+}
+
+.tn-pad:focus-visible {
+  outline: none;
+  border-color: var(--vv-amber);
+  box-shadow: var(--vv-focus-ring);
+}
+
+.tn-pads.is-locked .tn-pad { cursor: default; pointer-events: none; }
+.tn-pads.is-locked .tn-pad:hover { border-color: rgba(var(--tn-h), 0.24); background: rgba(var(--tn-h), 0.045); }
+
+/* Lamp cap — gives the slab a head at rest, and reads as the tone's indicator
+   when it is sounding. */
+.tn-pad-lamp {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: rgba(var(--tn-h), 0.30);
+}
+
+.tn-pad-note {
+  font: 500 13px/1 var(--vv-font-mono);
+  letter-spacing: 0.08em;
+  color: var(--vv-text-2);
+  transition: color var(--vv-dur-hover) var(--vv-ease);
+}
+
+.tn-pad-key {
+  display: block;
+  padding: 1px 6px;
+  border: 1px solid var(--vv-hairline-card);
+  border-radius: var(--vv-r-sm);
+  background: rgba(20, 23, 27, 0.55);
+  font: 500 9.5px/1.5 var(--vv-font-mono);
+  letter-spacing: 0.1em;
+  color: var(--vv-text-faint);
+}
+
+/* ── overlay: mode explanation block ──────────────────────────────────── */
+.tn-modes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(38ch, 100%);
+  padding: 10px 12px;
+  border: 1px solid var(--vv-hairline);
+  border-radius: var(--vv-r-md);
+  background: rgba(33, 35, 39, 0.6);
+  text-align: left;
+}
+
+.tn-mode-row { display: flex; gap: 10px; align-items: baseline; }
+
+.tn-mode-name {
+  flex: 0 0 8ch;
+  font: 600 9.5px/1.5 var(--vv-font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--vv-text-label);
+}
+
+.tn-mode-desc {
+  flex: 1 1 auto;
+  font: 400 10.5px/1.5 var(--vv-font-mono);
+  letter-spacing: 0.02em;
+  color: var(--vv-text-faint);
+}
+
+/* ── HUD button internals ─────────────────────────────────────────────── */
+.tn-btn-key {
+  font: 600 9.5px/1 var(--vv-font-mono);
+  letter-spacing: 0.14em;
+  color: var(--vv-text-faint);
+}
+
+.tn-btn-val { letter-spacing: 0.06em; }
+
+/* ── narrow field ─────────────────────────────────────────────────────── */
+@media (max-width: 460px) {
+  .tn-pads { inset: 30px 6px 62px; gap: 5px; }
+  .tn-pad  { padding: 8px 2px 10px; gap: 6px; }
+  .tn-pad-note { font-size: 11.5px; letter-spacing: 0.04em; }
+  .tn-pad-key  { padding: 1px 4px; }
+  .tn-readout  { padding: 0 8px; gap: 8px; }
+}

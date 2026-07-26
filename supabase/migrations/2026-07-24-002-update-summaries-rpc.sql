@@ -1,0 +1,30 @@
+-- 2026-07-24-002-update-summaries-rpc.sql
+-- RECORD-ONLY (applied live via MCP apply_migration; the database is the authority).
+--
+-- Content unification: every record's `summary` becomes a ~90-word (or shorter) factual
+-- paragraph. Needed a by-gislink updater because the seven sources were seeded by
+-- different paths (push-uap-to-supabase covers six; GEIPAN was seeded via its own
+-- migrations), so a reseed would not reach GEIPAN. update_summaries(jsonb) updates
+-- summary by gislink uniformly.
+--
+-- Applied DDL:
+--   create or replace function public.update_summaries(recs jsonb)
+--   returns integer language plpgsql security definer set search_path = public as $$
+--   declare n integer;
+--   begin
+--     with u as (select (r->>'gislink')::text gislink, (r->>'summary')::text summary
+--                from jsonb_array_elements(recs) r)
+--     update public.uap_records t set summary = u.summary from u where t.gislink = u.gislink;
+--     get diagnostics n = row_count; return n;
+--   end $$;
+--   revoke execute on function public.update_summaries(jsonb) from public, anon, authenticated;
+--
+-- Post-state ACL: {postgres, service_role} only (D-031). The push
+-- (scripts/summaries/push-summaries.mjs) grants anon EXECUTE for its window then revokes,
+-- the standing grant->push->revoke ritual. 5,419 summaries pushed 2026-07-24; verified
+-- avg(length(summary))=265, max=775; ACL back to service-role-only.
+--
+-- Summaries are VegaVault-authored factual distillations of each record's own text
+-- (facts are not copyrightable), generated on Haiku 4.5; the packs are committed at
+-- dataSets/uap/summaries/<source>.json and overlaid into git/data by
+-- scripts/summaries/patch-data-summaries.mjs (files<->DB agreement).

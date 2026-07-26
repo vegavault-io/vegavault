@@ -52,7 +52,7 @@ $:/state/folded/$(currentTiddler)$
   leaving empty gap-generating boxes between the clusters, and flex `order`
   on the buttons couldn't reorder the wrappers. Single source line: separate
   lines put wikitext in block mode and wrap buttons in <p>.
--->{{||$:/custom/ui/Buttons/suggest-edit}}{{||$:/custom/ui/Buttons/save-tiddler}}{{||$:/custom/ui/Buttons/share-tiddler}}{{||$:/core/ui/Buttons/close}}</span>
+-->{{||$:/custom/ui/Buttons/save-tiddler}}{{||$:/custom/ui/Buttons/share-tiddler}}{{||$:/core/ui/Buttons/close}}</span>
 </div>
 </div>
 </$set>

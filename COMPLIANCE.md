@@ -127,7 +127,7 @@ Tracked in [docs/CHANGELOG.md](docs/CHANGELOG.md) under Open.
 
 | Gap | Severity | State |
 |---|---|---|
-| `uap_records` is bulk-readable with the public anon key, including body-text columns of rights-reserved sources | High | Intended design is per-record delivery. Fix: remove `body_long*` from the anon-readable surface, serve bodies through a single-record RPC, update the client. Until fixed, no document may claim per-record-only delivery |
+| ~~`uap_records` is bulk-readable with the public anon key, including body-text columns of rights-reserved sources~~ | ~~High~~ FIXED 2026-07-24 (D-072) | `body_long`/`body_long_en` revoked from anon/authenticated (column grant); bodies served only through the single-record `get_record_body` RPC; client seam switched. Verified live: anon `?select=body_long` and the same via `visible_uap_records` both 401; card facts 200; RPC 200. Per-record delivery is now enforced, not just claimed. |
 | Cesium ion token not domain-restricted | Medium | Owner action in the ion dashboard |
 | Institution blurbs derive from Wikipedia CC BY-SA without carried attribution | Medium | Finish the AARO HRR re-source, or attribute plus ShareAlike |
 | GitHub account is a user account, not an org | Low | Convert before the OSC application (Settings → Organizations → Transform) |

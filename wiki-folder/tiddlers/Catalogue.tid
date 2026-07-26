@@ -8,4 +8,9 @@ custom-title: Catalog
 type: text/vnd.tiddlywiki
 
 <div class="vv-region-dash" data-geo="WORLD"></div>
-<div class="vv-region-reports" data-geo="WORLD"></div>
+<!-- No records list here (Troy, 2026-07-22). Paging 5,419 records twelve at a
+     time on the world card answered no question a reader actually has at this
+     altitude; the by-nation grid above IS the world view, and each nation pill
+     opens the card whose reports table can carry the list meaningfully.
+     The About/App/Help/Arcade/Terms/Credits buttons ride in this card's
+     .vv-card-footer, injected by $:/custom/floating-footer. -->

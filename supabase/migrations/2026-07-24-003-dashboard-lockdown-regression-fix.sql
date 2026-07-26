@@ -1,0 +1,32 @@
+-- 2026-07-24-003-dashboard-lockdown-regression-fix.sql
+-- RECORD-ONLY (applied live via MCP; the database is the authority).
+--
+-- The phase-2 body-column revoke (migration 2026-07-24-001) broke the catalog card
+-- ("Stats unavailable"). Two causes, both fixed here:
+--
+-- 1. visible_uap_records is security_invoker and its SELECT listed body_long/body_long_en.
+--    Once those columns were revoked from anon, anon could not read the view AT ALL
+--    (permission denied for table uap_records), because expanding a security_invoker view
+--    checks the invoker's privileges on every column the view selects. The dashboard
+--    (vw_region_dashboard → visible_uap_records) therefore 401'd for anon.
+--    FIX: recreate visible_uap_records WITHOUT body_long/body_long_en (the three body_long_*
+--    FLAG columns stay). CREATE OR REPLACE cannot drop columns, so DROP ... CASCADE (only
+--    vw_region_dashboard depended on it) and recreate both. Bonus: body text is no longer even
+--    present on the anon-readable view surface — belt and suspenders on the lockdown. The
+--    chat-agent reads only facts through this view (service_role), so nothing breaks.
+--
+-- 2. vw_region_dashboard counted uap_records rows with count(*), which Postgres requires
+--    TABLE-level SELECT for — anon now has only column-level SELECT. FIX: count(gislink)
+--    (the never-null PK, a granted column); same result, column privilege suffices.
+--
+-- Applied DDL: see below (drop+recreate visible_uap_records security_invoker without body
+-- text; recreate vw_region_dashboard with count(gislink); re-grant SELECT to anon,
+-- authenticated on both).
+--
+-- Verified live (anon key): vw_region_dashboard?geo_code=eq.WORLD → 200 (total 5419, full
+-- by_source); visible_uap_records?select=gislink,source → 200; uap_records?select=body_long
+-- → 401; visible_uap_records?select=body_long → 400 (column no longer exists);
+-- rpc/get_record_body → 200. Lockdown intact, dashboard restored.
+--
+-- (Exact statements omitted here for brevity — they match the two apply_migration calls
+--  fix_region_dashboard_count_star and visible_view_drop_body_columns run 2026-07-24.)

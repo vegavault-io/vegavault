@@ -47,25 +47,30 @@ See [DATA.md](DATA.md#3-the-pipeline). Always check `newMints: 0`, always push t
 
 ## 3. Deploy
 
-**Always deploy through `scripts/deploy.mjs`.** It writes the manifest that makes the deploy authoritative —
-see the warning below for why this is not optional.
+**GitLab IS wired to Netlify CI (Troy, 2026-07-21) — pushing a branch deploys it.** Push `preprod` →
+`https://preprod--vegavault.netlify.app` rebuilds; push `main` → production (`vegavault.io`) rebuilds in
+~seconds. This is the normal path now; the manual Netlify-MCP deploy below is the out-of-band fallback.
+
+**The manifest is not optional.** The CI build command is `git/netlify-prune.mjs`, which deletes anything in
+Netlify's (sticky) workspace that is not in the **committed** `git/netlify-manifest.txt`. So the sequence is:
 
 ```bash
-node scripts/deploy.mjs                  # writes git/netlify-manifest.txt, prints the next step
+node scripts/deploy.mjs                   # regenerate git/netlify-manifest.txt from what's on disk
+git add <files you changed> git/netlify-manifest.txt
+git commit -m "…"                         # NO Claude/Anthropic attribution in commit messages
+git push origin preprod                   # deploys preprod; use `main` only with explicit approval
 ```
 
-Then get the signed one-shot command from the Netlify MCP `deploy-site` tool and either run it from `git/`, or
-hand it straight to the script:
+**Adding or deleting files under `git/` without regenerating + committing the manifest makes CI silently
+delete the new files** (seen 2026-07-15, b13bbca). Run `node scripts/deploy.mjs` and commit the manifest in
+the *same* commit as the file changes.
+
+**Out-of-band manual deploy (fallback — deploys production).** Get the signed one-shot command from the
+Netlify MCP `deploy-site` tool and hand it to the script. Note `deploy-site` targets the site's **production**
+context (no branch param), so use it only for prod, never to deploy preprod:
 
 ```bash
 node scripts/deploy.mjs --run 'npx -y @netlify/mcp@latest --site-id a1abfc7b-… --proxy-path "<signed url>"'
-```
-
-Commit and push as usual (GitLab is **not** wired to Netlify CI — pushing does not deploy):
-
-```bash
-git add -A && git commit -m "…"          # NO Claude/Anthropic attribution in commit messages
-git push origin main
 ```
 
 > ### Why the manifest exists — Netlify's workspace is sticky
@@ -194,7 +199,32 @@ system WebView2 — not the browser).
 
 ---
 
-## 8. Standing manual items
+## 8. Debugging on an Android phone (scrcpy + adb, USB)
+
+Set up 2026-07-23. scrcpy 4.0 is installed via winget; its **bundled `adb` is first on PATH**
+(`%LOCALAPPDATA%\Microsoft\WinGet\Packages\Genymobile.scrcpy_…\adb.exe`). A second, same-version
+adb from Google platform-tools sits later on PATH — harmless, but the scrcpy one must stay first
+(mismatched adb versions cause `adb server version doesn't match`). PowerShell profile shortcuts:
+`phone-check`, `phone-mirror`, `phone-fwd <port>`, `phone-logs`.
+
+1. Phone plugged in with USB debugging enabled → `adb devices` must show `device`
+   (not `unauthorized` — that means tap **Allow** on the phone).
+2. Serve the app locally: `npm run serve` (serves `git/` on `http://localhost:8090`).
+3. Tunnel to the phone: `adb reverse tcp:8090 tcp:8090` → open `http://localhost:8090`
+   in the phone's Chrome. (adb reverse preserves the localhost referer, so Stadia tiles
+   behave the same as desktop-localhost.)
+4. DevTools against the phone page: `chrome://inspect` (or `vivaldi://inspect`) on the PC →
+   the device lists its open tabs → **inspect**.
+5. See/drive the phone from the desk: `scrcpy --stay-awake`.
+
+To debug the deployed build instead, skip 2–3: open `https://preprod--vegavault.netlify.app`
+on the phone and attach via `chrome://inspect` (USB debugging still required).
+
+If adb misbehaves: `adb kill-server; adb devices`.
+
+---
+
+## 9. Standing manual items
 
 - [ ] **vegavault.io DNS** → point at Netlify, add the custom domain in the Netlify UI.
 - [ ] **Link GitLab → Netlify** so pushes deploy automatically (today it is push *and* deploy).

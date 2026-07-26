@@ -1,0 +1,269 @@
+caption: Arcade
+created: 20260719000000000
+list-before: $:/custom/SideBar/About
+modified: 20260719000000000
+tags: $:/tags/SideBar
+title: $:/custom/SideBar/Arcade
+type: text/vnd.tiddlywiki
+
+\whitespace trim
+
+\procedure launch(slug)
+<$action-sendmessage $message="tm-arcade-launch" slug=<<slug>>/>
+<!-- Collapse the drop-down as the game takes the pane. Leaving it open would
+     cover the top of the very thing it just launched. -->
+<$action-setfield $tiddler="$:/state/sidebar" text="no"/>
+\end
+
+<div class="vv-arc-panel">
+
+<div class="vv-arc-head">
+<div class="vv-arc-intro">Six diversions for the long watch.</div>
+<$button class="vv-arc-close" tooltip="Close the arcade" aria-label="Close the arcade">
+<$action-setfield $tiddler="$:/state/sidebar" text="no"/>
+<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+</$button>
+</div>
+
+<div class="vv-arc-grid">
+
+<$button class="vv-arc-card" tooltip="Absorb specimens of lesser mass">
+<$macrocall $name="launch" slug="petri"/>
+<span class="vv-arc-shot"><img src="games/thumbs/petri.png" alt="" loading="lazy" width="352" height="264"/></span>
+<span class="vv-arc-name">Petri</span>
+<span class="vv-arc-desc">Absorb specimens of lesser mass. Avoid greater.</span>
+</$button>
+
+<$button class="vv-arc-card" tooltip="Five tones. The array transmits; you answer">
+<$macrocall $name="launch" slug="tones"/>
+<span class="vv-arc-shot"><img src="games/thumbs/tones.png" alt="" loading="lazy" width="352" height="264"/></span>
+<span class="vv-arc-name">Tones</span>
+<span class="vv-arc-desc">Five tones. The array transmits; you answer.</span>
+</$button>
+
+<$button class="vv-arc-card" tooltip="Align the tumblers">
+<$macrocall $name="launch" slug="cipher"/>
+<span class="vv-arc-shot"><img src="games/thumbs/cipher.png" alt="" loading="lazy" width="352" height="264"/></span>
+<span class="vv-arc-name">Cipher</span>
+<span class="vv-arc-desc">Align the tumblers. Three of a kind seats the lock.</span>
+</$button>
+
+<$button class="vv-arc-card" tooltip="Combine carrier fragments">
+<$macrocall $name="launch" slug="decode"/>
+<span class="vv-arc-shot"><img src="games/thumbs/decode.png" alt="" loading="lazy" width="352" height="264"/></span>
+<span class="vv-arc-name">Decode</span>
+<span class="vv-arc-desc">Combine carrier fragments. Reconstruct the signal.</span>
+</$button>
+
+<$button class="vv-arc-card" tooltip="Find the egress before the power runs out">
+<$macrocall $name="launch" slug="stacks"/>
+<span class="vv-arc-shot"><img src="games/thumbs/stacks.png" alt="" loading="lazy" width="352" height="264"/></span>
+<span class="vv-arc-name">Stacks</span>
+<span class="vv-arc-desc">Deep storage. Find the egress before the power fails.</span>
+</$button>
+
+<$button class="vv-arc-card" tooltip="Clear the orbital shell">
+<$macrocall $name="launch" slug="debris"/>
+<span class="vv-arc-shot"><img src="games/thumbs/debris.png" alt="" loading="lazy" width="352" height="264"/></span>
+<span class="vv-arc-name">Debris</span>
+<span class="vv-arc-desc">Orbital debris clearance. Break it down until clear.</span>
+</$button>
+
+</div>
+</div>
+
+<style>
+/* The arcade drop-down. Borrows the record card's grammar — hairline at rest,
+   amber on hover — rather than inventing a louder one: this is a side room,
+   not a feature of the archive. */
+.vv-arc-panel { padding: 4px 2px 8px; }
+
+/* The strapline is centred over the shelf and the X sits on its right, so the
+   row reads as one header rather than a label with a stray control after it.
+   The X is absolutely positioned so it cannot shift the centring. */
+.vv-arc-head { position: relative; margin: 0 0 9px; }
+
+.vv-arc-intro {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  line-height: 1.6;
+  letter-spacing: 0.03em;
+  color: #71757C;
+  text-align: center;
+  /* Symmetric gutters: clearing only the right (for the X) would push the text
+     off-centre by half the button. */
+  margin: 0 26px;
+}
+
+.vv-arc-close {
+  position: absolute;
+  right: 0; top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex !important;
+  align-items: center; justify-content: center;
+  width: 22px; height: 22px;
+  padding: 0 !important;
+  cursor: pointer;
+  /* Same red-circle grammar as the shell's modal close, so "this closes the
+     thing you are in" is one gesture everywhere in the app. */
+  background: transparent !important;
+  border: 1px solid #3B3E43 !important;
+  border-radius: 50% !important;
+  color: #71757C !important;
+}
+.vv-arc-close:hover {
+  background: rgba(232, 106, 92, 0.18) !important;
+  border-color: rgba(232, 106, 92, 0.55) !important;
+  color: #E86A5C !important;
+}
+.vv-arc-close:focus-visible {
+  outline: none;
+  border-color: rgba(232, 106, 92, 0.60) !important;
+}
+
+.vv-arc-grid {
+  display: grid;
+  /* Fills the pane dynamically (Troy, 2026-07-25) — 1fr tracks, so the posters
+     grow and shrink with the sidebar instead of sitting in a 320px island in
+     the middle of it. The old cap existed only because the posters were TALL;
+     at 4:3 six of them fit any viewport and it has nothing left to do.
+     COLUMN COUNTS DIVIDE SIX, deliberately. An auto-fill track was the obvious
+     move and it laid out five across with DEBRIS orphaned alone on row two at
+     the default desktop width — the shelf holds exactly six posters, not an
+     open-ended list, so the count is chosen to leave complete rows. Three is
+     also the size at which the screenshots are actually legible: ~280px wide
+     against the 162px auto-fill produced.
+     The media queries read the IFRAME width — the wiki is framed, so this is a
+     container query for free. */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 560px) { .vv-arc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 330px) { .vv-arc-grid { grid-template-columns: 1fr; } }
+
+/* A movie poster, not a row: the generated screenshot IS the card, and the
+   codename rides over it on a scrim.
+   LANDSCAPE since 2026-07-25 (Troy: "make the tiles half the height they are").
+   2:3 was exactly half a turn away from the art: the thumbs are 3:2 landscape,
+   so a portrait frame threw away most of each screenshot's width. 4:3 is
+   literally half the old height AND close to the art's own shape, so the
+   poster now shows the game instead of a slice of it. */
+.vv-arc-card {
+  position: relative;
+  /* Column-flex with the art absolutely positioned behind it: the caption is a
+     bottom-anchored STACK, not two pinned offsets. The description wraps to
+     whatever height it needs and the block grows upward from the bottom edge,
+     which is what un-truncating it requires. */
+  display: flex !important;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  padding: 0 !important;
+  text-align: left;
+  cursor: pointer;
+  background: #04070B !important;
+  border: 1px solid #3B3E43 !important;
+  border-radius: 3px !important;
+  font-family: 'Chakra Petch', sans-serif;
+  transition: border-color 0.15s cubic-bezier(0.2, 0.7, 0.2, 1),
+              box-shadow 0.15s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.vv-arc-card:hover {
+  border-color: rgba(255, 176, 0, 0.4) !important;
+  background: rgba(255, 176, 0, 0.05) !important;
+  box-shadow: 0 0 8px rgba(255, 176, 0, 0.10);
+}
+.vv-arc-card:focus-visible {
+  outline: none;
+  border-color: rgba(255, 176, 0, 0.87) !important;
+  box-shadow: 0 0 0 2px rgba(255, 176, 0, 0.15);
+}
+
+/* Live screenshots of the games themselves, generated by
+   scripts/make-arcade-thumbs.mjs. Regenerate after any art change rather than
+   redrawing — a hand-made icon drifts away from the game and then the chooser
+   is advertising something that no longer exists. */
+.vv-arc-shot {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  background: #04070B;
+}
+/* The thumbs are LANDSCAPE and regenerated at 4:3 to match this frame, so the
+   crop is now nil. Still object-fit: cover, never stretch — a squashed
+   screenshot misrepresents the game. */
+.vv-arc-shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* The art is dark and low-contrast by design, which reads as murky at 78px.
+     A little lift at rest, full colour on hover — the card brightens as you
+     reach for it, which is the same amber-on-hover grammar as everything else,
+     expressed through the image instead of a border. */
+  filter: saturate(0.88) brightness(1.06);
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+.vv-arc-card:hover .vv-arc-shot img {
+  filter: saturate(1.06) brightness(1.20);
+  transform: scale(1.04);
+}
+
+/* The scrim: the poster art has to carry the type, and screenshots are not
+   designed to. A bottom-weighted wash buys legibility without a caption bar. */
+.vv-arc-card::after {
+  /* DOUBLE quotes deliberately: this tiddler is wikitext-parsed, and a pair of
+     adjacent single quotes is BOLD markup — it silently eats the rest of the
+     stylesheet from that point on. Do not "tidy" this back. */
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  /* Taller than the old 62%: the frame is half the height it was and the
+     caption now runs to two or three wrapped lines, so the wash has to start
+     higher up to keep the type off bare screenshot. */
+  height: 74%;
+  background: linear-gradient(to bottom,
+              rgba(4, 7, 11, 0) 0%,
+              rgba(4, 7, 11, 0.62) 38%,
+              rgba(4, 7, 11, 0.94) 100%);
+  pointer-events: none;
+}
+
+.vv-arc-name {
+  position: relative;
+  z-index: 2;
+  margin: 0 7px 2px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #E9EBEE;
+  line-height: 1.2;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+.vv-arc-card:hover .vv-arc-name { color: rgba(255, 194, 77, 0.9); }
+
+.vv-arc-desc {
+  position: relative;
+  z-index: 2;
+  margin: 0 7px 7px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 8.5px;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  color: #94989F;
+  /* The WHOLE sentence, wrapped (Troy, 2026-07-25). It used to be one clipped
+     line with the rest hidden in the tooltip — which meant the copy was only
+     readable to a mouse user who waited. */
+  white-space: normal;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vv-arc-card, .vv-arc-shot img { transition: none !important; }
+  .vv-arc-card:hover .vv-arc-shot img { transform: none; }
+}
+</style>

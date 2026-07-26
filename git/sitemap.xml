@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Vega Vault sitemap.
+
+  Deliberately short and honest: the atlas is ONE page. Every record and region
+  view is a hash fragment (#flyto-record:BB-00001, #flyto-region:GEO-FR), and
+  crawlers neither fetch nor index fragments, so listing thousands of them would
+  be padding a sitemap with URLs that do not exist as documents.
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://vegavault.io/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>

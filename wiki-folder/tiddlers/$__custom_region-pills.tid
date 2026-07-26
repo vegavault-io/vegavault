@@ -11,11 +11,15 @@ type: text/vnd.tiddlywiki
     // ------------------------------------------------------------------------
     // Vega Vault - card pills (the platform domain-tag-handler role, lean).
     //
-    // Region cards get GROUPED pills (fcATLAS parent-category pattern):
-    //   Catalogue:       [Choose Location ▾] [Applied Research ▸] [Get Involved ▸] [In the News]
-    //   Country/state:   [Pick State ▾] [Sources ▸] [Applied Research ▸] [Get Involved] [In the News]
-    // Parent pills expand a full-width child band inside the tag row —
-    // accordion, one group open at a time. Children:
+    // Region cards get GROUPED pills (fcATLAS parent-category pattern).
+    // 2026-07-22 (Troy): Applied Research / Get Involved / In the News live in
+    // the card FOOTER (.vv-card-footer, appended to the frame) — the tag row
+    // keeps only Sources. The Choose Location / Pick State pickers are gone;
+    // their lists became in-card grids ($:/custom/vega-dashboard).
+    //   Catalogue tag row:      (none)      footer: [Applied Research ▸] [Get Involved ▸] [In the News] + app buttons
+    //   Country/state tag row:  [Sources ▸] footer: [Applied Research ▸] [Get Involved ▸] [In the News]
+    // Parent pills expand a full-width child band inside their container —
+    // accordion, one group open at a time ACROSS the whole card. Children:
     //   Sources          → one pill per record source w/ counts (vw_region_dashboard);
     //                      country/state cards only — the Catalogue's By-country
     //                      dashboard carries that story
@@ -192,6 +196,18 @@ type: text/vnd.tiddlywiki
         var mleft = r.left;
         if (mleft + mw > window.innerWidth - 8) mleft = r.right - mw;
         dd.style.left = Math.max(8, Math.round(mleft)) + 'px';
+        // Pills live in the card FOOTER now (2026-07-22), i.e. near the bottom
+        // of the viewport, and a menu that always opens downward would run off
+        // the screen. Decide direction by where the button SITS, not by
+        // measuring the menu — its rows load async, so at this moment it is
+        // only the "Loading…" stub and its height would lie. Anchoring by
+        // `bottom` makes later growth go upward.
+        if (r.top > window.innerHeight * 0.55) {
+            dd.style.top = 'auto';
+            // Clamped at 8: a pill that is itself scrolled below the fold would
+            // otherwise compute a NEGATIVE bottom and hang the menu off-screen.
+            dd.style.bottom = Math.max(8, Math.round(window.innerHeight - r.top + 6)) + 'px';
+        }
         load('');
         // No auto-focus: focusing the search on open pops the mobile soft
         // keyboard over the menu. The user taps the field when they want it.
@@ -452,8 +468,13 @@ type: text/vnd.tiddlywiki
             ev.preventDefault(); ev.stopPropagation();
             closeDropdown();
             var opening = !panel.classList.contains('is-open');
-            wrapper.querySelectorAll('.vv-pill-panel.is-open').forEach(function (p) { p.classList.remove('is-open'); });
-            wrapper.querySelectorAll('.vv-pill-parent.is-active').forEach(function (p) { p.classList.remove('is-active'); });
+            // Accordion scope is the whole CARD, not this container: Sources
+            // lives in the tag row while Get Involved/Applied Research live in
+            // the card footer (2026-07-22), and one band at a time is the rule
+            // across both.
+            var scope = wrapper.closest('.tc-tiddler-frame') || wrapper;
+            scope.querySelectorAll('.vv-pill-panel.is-open').forEach(function (p) { p.classList.remove('is-open'); });
+            scope.querySelectorAll('.vv-pill-parent.is-active').forEach(function (p) { p.classList.remove('is-active'); });
             if (opening) {
                 panel.style.setProperty('order', String(panelOrderForRow(wrapper, parent)), 'important');
                 panel.classList.add('is-open');
@@ -481,68 +502,74 @@ type: text/vnd.tiddlywiki
         return b;
     }
 
+    // The card footer (2026-07-22). Applied Research, Get Involved and In the
+    // News moved here from the tag row (Troy). Appended to the FRAME, after
+    // the body, so it reads as the card's closing band; TW re-renders drop
+    // foreign nodes, and scan() re-creates it — same survive-the-river pattern
+    // as the pills themselves. Shared with $:/custom/floating-footer, which
+    // parks the Catalogue's About/App/… buttons in the same band: whichever
+    // script runs first creates it, so creation must stay idempotent.
+    function ensureCardFooter(frame) {
+        var f = frame.querySelector('.vv-card-footer');
+        if (!f) {
+            f = document.createElement('div');
+            f.className = 'vv-card-footer';
+            frame.appendChild(f);
+        }
+        return f;
+    }
+
     function injectRegionPills(frame) {
         var title = frame.getAttribute('data-tiddler-title');
         if (!title || !window.$tw) return;
         var tid = $tw.wiki.getTiddler(title);
         if (!tid || !tid.fields['geo-code']) return;
         var wrapper = frame.querySelector('.tc-tags-wrapper');
-        if (!wrapper || wrapper.querySelector('.vv-region-pill')) return;
+        // The frame-wide guard covers BOTH containers (tag row + footer).
+        if (!wrapper || frame.querySelector('.vv-region-pill')) return;
         var fields = tid.fields;
         var geo = fields['geo-code'];
         var isWorld = geo === 'WORLD';
+        var isOffworld = /^OW-/.test(String(geo));
         var regionName = fields['custom-title'] || fields.title;
+        // Applied Research / Get Involved / In the News are CATALOGUE-ONLY
+        // (Troy, 2026-07-23). They are app-level directories, not per-region
+        // content — on a country card they repeated the same worldwide lists
+        // under a local title. Only the Catalogue grows the footer band;
+        // country cards keep just their Sources group in the tag row.
+        // FOOTER RETIRED (Troy, 2026-07-25): Institutions / Research Library /
+        // Get Involved / In the News all moved into the chat terminal's header
+        // row, so the Catalogue's closing band was a duplicate set of the same
+        // four controls. Nothing builds the band any more — the guards below
+        // (`if (!footer) return`) short-circuit every group that used to fill it.
+        var footer = null;
 
         // ---- Get Involved: communities finder (link-out directory) ----------
-        // SAME accordion on every region card (Troy, 2026-07-16): a parent
-        // group with one child pill per category, region-scoped. Elected
-        // Officials rides as a child on US region cards ONLY (never on the
-        // Catalogue). Independent of Supabase — works even if the dashboard
-        // fetch fails.
-        var country = isWorld ? null : (fields.level === 'subregion' ? (fields.parent || String(geo).split('-')[0]) : geo);
+        // Catalogue only. Independent of Supabase — works even if the
+        // dashboard fetch fails.
         Promise.all([
-            getCommunities(),
-            country === 'US' ? getOfficials().catch(function () { return null; }) : Promise.resolve(null),
-            (country && country !== 'US') ? getIntlOfficials().catch(function () { return null; }) : Promise.resolve(null),
+            isWorld ? getCommunities() : Promise.resolve(null),
         ]).then(function (out) {
-            var data = out[0], officials = out[1], intl = out[2];
-            if (wrapper.querySelector('.vv-gi-parent')) return;
-            var giPanel = makeGroup(wrapper, 'Get Involved', 45, 'vv-gi-parent');
-            // Elected Officials first on region cards. US uses the detailed US
-            // dataset (delegations + governor); other countries use the
-            // Wikidata leaders + a national roster finder link.
-            if (officials) {
-                var oc = officialsCount(fields);
-                if (oc > 0) {
-                    var ob = pillButton('Elected Officials', oc, 'vv-region-pill vv-pill-child');
-                    ob.addEventListener('click', function (ev) {
-                        ev.preventDefault(); ev.stopPropagation();
-                        if (document.querySelector('.vv-region-dropdown')) { closeDropdown(); return; }
-                        buildDropdown(ob, 'Elected officials — ' + regionName, officialsFetcher(fields, regionName));
-                    });
-                    giPanel.appendChild(ob);
-                }
-            } else if (intl && country) {
-                var ic = intlCount(country);
-                if (ic > 0) {
-                    var ib = pillButton('Elected Officials', ic, 'vv-region-pill vv-pill-child');
-                    var ctry = country;
-                    ib.addEventListener('click', function (ev) {
-                        ev.preventDefault(); ev.stopPropagation();
-                        if (document.querySelector('.vv-region-dropdown')) { closeDropdown(); return; }
-                        buildDropdown(ib, 'Elected officials — ' + regionName, intlOfficialsFetcher(ctry, regionName));
-                    });
-                    giPanel.appendChild(ib);
-                }
-            }
+            var data = out[0];
+            if (!isWorld || !data || !footer) return;   // footer retired 2026-07-25
+            if (footer.querySelector('.vv-gi-parent')) return;
+            var giPanel = makeGroup(footer, 'Get Involved', 45, 'vv-gi-parent');
+            // (Elected Officials rode here on US REGION cards only — never on
+            // the Catalogue — so with the pills Catalogue-only it is gone,
+            // along with the officials/intl fetches that fed it.)
             data.groups.forEach(function (g) {
+                // Government Programs retired from Get Involved (Troy,
+                // 2026-07-24) — agencies are institutions, not a way in.
+                if (g.key === 'government') return;
                 var n = scopedGroupCount(data, g.key, fields, regionName);
                 if (!n) return;
                 var b = pillButton(g.label, n, 'vv-region-pill vv-pill-child');
                 b.addEventListener('click', function (ev) {
                     ev.preventDefault(); ev.stopPropagation();
-                    if (document.querySelector('.vv-region-dropdown')) { closeDropdown(); return; }
-                    buildDropdown(b, n + ' — ' + g.label, communityGroupFetcher(g.key, fields, regionName));
+                    closeDropdown();
+                    // A MODAL, not a cramped in-card dropdown (Troy, 2026-07-24):
+                    // the shell renders the group's link list full-size.
+                    postToParent({ type: 'show-community-modal', key: g.key, label: g.label });
                 });
                 giPanel.appendChild(b);
             });
@@ -551,120 +578,79 @@ type: text/vnd.tiddlywiki
         window.vvDash.get(geo).then(function (row) {
             // :not(.vv-gi-parent) — the Get Involved group arrives on its own
             // (static-data) promise and must not trip this idempotency guard.
-            if (!row || wrapper.querySelector('.vv-pill-parent:not(.vv-gi-parent)')) return;
+            // Frame-wide: Sources mounts in the tag row, Applied Research in
+            // the footer, and both arrive on THIS promise.
+            if (!row || frame.querySelector('.vv-pill-parent:not(.vv-gi-parent)')) return;
             var bySource = row.by_source || {};
             var srcTotal = SOURCE_ORDER.reduce(function (s, k) { return s + (bySource[k] || 0); }, 0);
 
-            // ---- Sources parent (country/state cards only — on the Catalogue
-            // the By-country dashboard already carries the per-source story,
-            // so the pill was retired there. 2026-07-16.) --------------------
-            if (srcTotal > 0 && !isWorld) {
-                var srcPanel = makeGroup(wrapper, 'Sources', 20);
-                SOURCE_PILLS.forEach(function (keys) {
-                    var count = keys.reduce(function (s, k) { return s + (bySource[k] || 0); }, 0);
-                    if (!count) return;
-                    var label = window.vvDash.sourceLabels[keys[0]] || keys[0];
-                    var b = pillButton(label, count, 'vv-region-pill vv-pill-child');
-                    b.addEventListener('click', function (ev) {
-                        ev.preventDefault(); ev.stopPropagation();
-                        if (document.querySelector('.vv-region-dropdown')) { closeDropdown(); return; }
-                        buildDropdown(b, count.toLocaleString() + ' records — ' + label + ' — ' + regionName, recordFetcher(fields, keys));
-                    });
-                    srcPanel.appendChild(b);
-                });
-            }
+            // ---- Sources parent pill REMOVED from state/region cards (Troy, 2026-07-24).
+            // The per-source story lives in the region reports table / dashboard.
 
-            // ---- Applied Research parent: Institutions + Library ----------------
-            var arPanel = makeGroup(wrapper, 'Applied Research', 30);
-            if (row.institutions > 0) {
-                var ib = pillButton('Institutions', row.institutions, 'vv-region-pill vv-pill-child');
-                ib.addEventListener('click', function (ev) {
+            // ---- Catalogue-only footer pills (restructured 2026-07-24):
+            // Applied Research retired as a parent — INSTITUTIONS opens its
+            // own index CARD (tiles by nation + all markers on the globe) and
+            // RESEARCH LIBRARY stands alone with no children (Troy). --------
+            if (isWorld && footer) {   // footer retired 2026-07-25 — these four
+                // controls now live in the chat terminal's header row.
+                // Idempotency for the parentless pills: the old guard keyed on
+                // .vv-pill-parent, which the Catalogue no longer grows.
+                if (footer.querySelector('[data-vv-inst-pill]')) return;
+                var instPill = pillButton('Institutions', row.institutions > 0 ? row.institutions : null, 'vv-region-pill');
+                instPill.setAttribute('data-vv-inst-pill', '1');
+                instPill.style.order = 30;
+                instPill.addEventListener('click', function (ev) {
                     ev.preventDefault(); ev.stopPropagation();
-                    if (document.querySelector('.vv-region-dropdown')) { closeDropdown(); return; }
-                    buildDropdown(ib, row.institutions + ' institutions — ' + regionName, institutionFetcher(fields));
+                    closeDropdown();
+                    announce('INST-INDEX');
                 });
-                arPanel.appendChild(ib);
-            }
-            var lib = pillButton('Library', null, 'vv-region-pill vv-pill-child');
-            lib.addEventListener('click', function (ev) {
-                ev.preventDefault(); ev.stopPropagation();
-                closeDropdown();
-                postToParent({ type: 'show-research-panel', scope: 'national', stateAbbr: '', stateName: '', orgs: null });
-            });
-            arPanel.appendChild(lib);
+                footer.appendChild(instPill);
 
-            // ---- In the News (standalone, LAST in the row — panels sit at 100) --
-            var np = newsPill(isWorld ? 'national' : 'state', isWorld ? '' : geo, isWorld ? '' : regionName);
-            np.style.order = 60;
-            wrapper.appendChild(np);
+                var lib = pillButton('Research Library', null, 'vv-region-pill');
+                lib.style.order = 35;
+                lib.addEventListener('click', function (ev) {
+                    ev.preventDefault(); ev.stopPropagation();
+                    closeDropdown();
+                    postToParent({ type: 'show-research-panel', scope: 'national', stateAbbr: '', stateName: '', orgs: null });
+                });
+                footer.appendChild(lib);
+
+                var np = newsPill('national', '', '');
+                np.style.order = 60;
+                footer.appendChild(np);
+            }
         }).catch(function (e) { console.warn('[VegaVault] region pills failed:', geo, e); });
     }
 
     // Institution cards: standalone News pill only (worldwide scope). The
     // card's display title - the institution's name - seeds the news query so
     // top results are about THIS institution, not generic worldwide coverage.
-    function injectInstitutionPills(frame) {
-        var wrapper = frame.querySelector('.tc-tags-wrapper');
-        if (!wrapper || wrapper.querySelector('.vv-news-pill')) return;
-        var instName = '';
-        try {
-            var tid = $tw.wiki.getTiddler(frame.getAttribute('data-tiddler-title'));
-            instName = String((tid && (tid.fields['custom-title'] || tid.fields.title)) || '')
-                .replace(/\s*\(INST-\d+\)$/, '');
-        } catch (e) {}
-        wrapper.appendChild(newsPill('national', '', '', instName));
-    }
+    // Institution cards carry no pills any more (2026-07-23): In the News is
+    // Catalogue-only, and the standalone institution News pill went with it.
+    function injectInstitutionPills(frame) { /* retired */ }
 
-    // Record cards: incident-region pill (navigates to that region card) +
-    // source pill (opens the original record; carries the full provenance —
-    // and for GEIPAN the CNES notice — in its tooltip). Fields are set by
-    // materializeUapCard in the parent-message-handler. The news pill left
-    // record cards 2026-07-16; institutions keep theirs.
-    function injectUapRecordPills(frame) {
-        var title = frame.getAttribute('data-tiddler-title');
-        if (!title || !window.$tw) return;
-        var tid = $tw.wiki.getTiddler(title);
-        if (!tid) return;
-        var wrapper = frame.querySelector('.tc-tags-wrapper');
-        if (!wrapper || wrapper.querySelector('.vv-region-pill')) return;
-        var f = tid.fields;
-
-        if (f['region-geo'] && f['region-label']) {
-            var rp = pillButton(f['region-label'], null, 'vv-region-pill vv-record-region-pill');
-            rp.title = 'Open the ' + f['region-label'] + ' card';
-            rp.addEventListener('click', function (ev) {
-                ev.preventDefault(); ev.stopPropagation();
-                closeDropdown();
-                announce('GEO-' + f['region-geo']);
-            });
-            wrapper.appendChild(rp);
-        }
-
-        if (f['source-label']) {
-            var sp;
-            if (f['source-url']) {
-                sp = document.createElement('a');
-                sp.href = f['source-url'];
-                sp.target = '_blank';
-                sp.rel = 'noopener noreferrer';
-                sp.className = 'vv-region-pill vv-source-pill';
-                var sfav = faviconImg(f['source-url']);
-                sp.innerHTML = esc(f['source-label']) + ' <span class="vv-pill-arrow">&#8599;</span>';
-                if (sfav) { sfav.style.cssText = 'width:14px;height:14px;margin-right:5px;border-radius:2px;vertical-align:-2px;'; sp.insertBefore(sfav, sp.firstChild); }
-            } else {
-                sp = pillButton(f['source-label'], null, 'vv-region-pill vv-source-pill');
-            }
-            // DOM title property — plain text, no TW attribute parsing.
-            if (f['source-prov']) sp.title = f['source-prov'];
-            wrapper.appendChild(sp);
-        }
-    }
+    // RECORD CARDS NO LONGER GET PILLS (Troy, 2026-07-20). They used to carry two,
+    // and both are gone from this band:
+    //   - the incident-region BUTTON, removed outright;
+    //   - the "Country | Agency" source pill, which MOVED INTO THE CARD BODY as the
+    //     Agency dashboard row (see cardBody() in the parent-message-handler).
+    // With the band empty on record cards it is collapsed in CSS, scoped to
+    // [data-tags~="UAPRecord"] so region and institution cards keep theirs.
+    //
+    // COMPLIANCE, do not lose this: the source pill's tooltip carried `source-prov`
+    // — the only record-card delivery of the CNES verbatim notice and the UK OGL
+    // sentence outside the source-text panel, which D-041 relies on being present
+    // whether or not the panel is opened. The Agency <dd> now carries that title.
+    // If pills ever come back here, do not re-add a second copy without checking
+    // which surface is the authoritative one.
+    //
+    // Region and institution cards are untouched — injectRegionPills and
+    // injectInstitutionPills below still run.
 
     function scan() {
         document.querySelectorAll('.tc-tiddler-frame').forEach(function (frame) {
             var tags = frame.getAttribute('data-tags') || '';
             if (tags.indexOf('Region') !== -1) injectRegionPills(frame);
-            else if (tags.indexOf('UAPRecord') !== -1) injectUapRecordPills(frame);
             else if (tags.indexOf('Institution') !== -1) injectInstitutionPills(frame);
         });
     }

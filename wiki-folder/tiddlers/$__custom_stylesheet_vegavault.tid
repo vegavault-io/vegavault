@@ -396,7 +396,7 @@ body.tc-body:has(.tc-sidebar-header:not(:empty)) .tc-topbar-left:hover {
 
 /* Full logo SVG */
 .tc-topbar-logo-svg {
-  height: 26px !important;
+  height: 21px !important;
   width: auto !important;
 }
 
@@ -974,6 +974,101 @@ body.sidebar-account-open .tc-home-chevron svg {
 .tc-tab-sponsors .tc-tab-icon { color: #B9852A !important; }
 .tc-tab-account .tc-tab-icon { color: #94989F !important; }
 .tc-tab-admin .tc-tab-icon { color: #94989F !important; }
+
+/* Arcade — the ONE topbar control drawn as a pill.
+   Every other button here is an archive function and reads as a bare icon;
+   the arcade is not, and the hairline box says so without spending a colour
+   on it. Word at wide widths, gamepad glyph once .iconified (phase 1 of the
+   responsive cascade), gone entirely at the narrowest (phase 3, first out). */
+.tc-topbar-left .tc-topbar-tab-btn.tc-tab-arcade {
+  border: 1px solid #3B3E43 !important;
+  border-radius: 2px !important;
+  padding: 3px 7px !important;
+  gap: 4px !important;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease !important;
+}
+.tc-topbar-left .tc-topbar-tab-btn.tc-tab-arcade:hover {
+  border-color: rgba(255, 176, 0, 0.5) !important;
+  background: rgba(255, 176, 0, 0.08) !important;
+}
+.tc-tab-arcade .tc-tab-label,
+.tc-tab-arcade .tc-tab-icon { color: #C3C7CD !important; }
+.tc-tab-arcade:hover .tc-tab-label,
+.tc-tab-arcade:hover .tc-tab-icon { color: rgba(255, 176, 0, 0.87) !important; }
+/* Square the box up when the label goes, so the pill doesn't read as a
+   stretched rectangle around a 14px glyph. */
+.tc-topbar-left .tc-topbar-tab-btn.tc-tab-arcade.iconified { padding: 3px 5px !important; }
+
+/* The arcade pill needs its OWN breakpoint. The shared cascade in
+   $:/custom/topbar-responsive only collapses when the bar actually runs out
+   of room, and in production (Admin/Tools/More stripped) the whole button row
+   measures ~122px against a bar that is never narrower than ~325px — so it
+   never fires, and the word would simply never collapse. Measured against the
+   WIKI IFRAME's width, which is what this media query sees, not the viewport.
+   With the wiki leading the split at 60% (2026-07-19) a 1400px viewport gives
+   the wiki ~837px and an 800px viewport ~477px; below 768px the app goes
+   portrait and the wiki takes the full width. 520px is the threshold at which
+   the pane is genuinely tight. */
+@media (max-width: 520px) {
+  .tc-topbar-left .tc-topbar-tab-btn.tc-tab-arcade .tc-tab-label { display: none !important; }
+  .tc-topbar-left .tc-topbar-tab-btn.tc-tab-arcade .tc-tab-icon  { display: inline-flex !important; }
+  .tc-topbar-left .tc-topbar-tab-btn.tc-tab-arcade { padding: 3px 5px !important; }
+}
+
+/* Power LED — a slow, faded amber blink. It sits in the bowl of the "D" in the
+   word, and on the controller body in the glyph, so the light is present in
+   BOTH states rather than appearing only when the label collapses. Kept dim on
+   purpose: this is a standby lamp, not an alert. */
+/* A REAL element, not a ::after — the colour is driven from JS
+   ($:/custom/arcade-topbar) so the hue order varies run to run, and a
+   pseudo-element cannot be reached by inline style. CSS owns only the blink.
+   Centred on the BUTTON, which is why one element covers every state: word or
+   glyph, ARCADE or VAULT. It sits ABOVE the label (a lamp you cannot see is
+   not a lamp) but is small and dim enough not to eat the letter behind it. */
+.tc-arcade-led-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  /* Doubled 2026-07-19 (2.5px -> 5px). The halo doubles with it so the lamp
+     keeps its proportions; a 5px dot under the old 3px glow would read as a
+     flat blob rather than a light. Margins are -half the size or it drifts
+     off the button's centre. */
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: 50%;
+  background: rgba(255, 176, 0, 0.9);
+  box-shadow: 0 0 6px 1px rgba(255, 176, 0, 0.55);
+  animation: vvArcadeLed 1.3s ease-in-out infinite;
+  pointer-events: none;
+  transition: background 220ms linear, box-shadow 220ms linear;
+}
+/* The pill is the lamp's positioning context. */
+.tc-topbar-left .tc-topbar-tab-btn.tc-tab-arcade { position: relative; }
+
+/* CSS owns the BLINK only; the hue is set from JS so the order differs each
+   pass (see $:/custom/arcade-topbar). The colour transition is longer than the
+   dim phase, so a swap lands while the lamp is nearly out and reads as a clean
+   change of state rather than a muddy crossfade of two saturated hues. */
+@keyframes vvArcadeLed {
+  0%, 100% { opacity: 0.16; }
+  50%      { opacity: 0.82; }
+}
+
+/* A blinking light is exactly the kind of motion that should stop when the
+   user has asked for less of it. Hold it at a steady low glow instead. */
+@media (prefers-reduced-motion: reduce) {
+  .tc-arcade-led-dot { animation: none !important; opacity: 0.45 !important; }
+}
+
+/* Vault state — while the arcade is open the pill becomes the way BACK to the
+   archive. Same geometry, no lamp: the light advertises the arcade, and once
+   you are in it there is nothing left to advertise. */
+.tc-topbar-left .tc-topbar-tab-btn.tc-tab-arcade-back { border-color: #44474D !important; }
+.tc-tab-arcade-back .tc-tab-label,
+.tc-tab-arcade-back .tc-tab-icon { color: #C3C7CD !important; }
+.tc-topbar-left .tc-topbar-tab-btn.tc-tab-arcade-back:hover { border-color: rgba(255, 176, 0, 0.5) !important; }
 
 /* Home button - Globe + Vega Vault wordmark */
 .tc-topbar-home-btn {
@@ -1555,6 +1650,12 @@ body.tc-dark-mode .tc-tab-dark .tc-dark-icon-sun { display: inline-flex !importa
 }
 
 /* About - Navy */
+.tc-sidebar-scrollable.sidebar-tab-arcade .tc-tab-content {
+  background: rgba(255, 255, 255, 0.03) !important;
+  /* Amber rail: the only sidebar tab that is not an archive function. */
+  border-left: 3px solid rgba(255, 176, 0, 0.45) !important;
+}
+
 .tc-sidebar-scrollable.sidebar-tab-about .tc-tab-content {
   background: rgba(255, 255, 255, 0.03) !important;
   border-left: 3px solid #4D5158 !important;
@@ -1635,6 +1736,22 @@ html body.tc-body .tc-sidebar-scrollable {
   overflow-x: hidden !important;
   z-index: 999 !important;
   background: transparent !important;  /* Let body scanline show through */
+}
+
+/* ARCADE ONLY: the poster shelf is three rows of two, and 50vh cuts the third
+   row off. Raised here rather than globally — every other tab is a list that
+   is meant to be scrolled, and giving them 88vh would push the story river
+   off-screen. Scoped to the class $:/custom/sidebar-color-handler stamps.
+
+   The cap is measured from the TOP OF THE SIDEBAR, not as a fraction of the
+   viewport. 88vh was tuned on a 900px-tall window and silently regressed on
+   shorter ones: the shelf needs 672px, and 88vh only clears that above ~764px,
+   so a 1280x720 laptop got 634px and clipped the bottom row — the exact failure
+   the raise was meant to cure. The sidebar starts at y=32, so 100vh-44px leaves
+   it a 12px foot and fits all three rows from 720px up. Below that it scrolls,
+   which is honest: the content genuinely does not fit. */
+html body.tc-body .tc-sidebar-scrollable.sidebar-tab-arcade {
+  max-height: calc(100vh - 44px) !important;
 }
 
 /* MOBILE OVERRIDE: Smaller height cap on mobile */
@@ -3365,10 +3482,10 @@ span.tc-tag-label {
    JS (makeGroup) so it always drops BELOW the whole parent row. */
 .vv-region-pill {
   display: inline-flex; align-items: center; gap: 3px;
-  margin: 1px 0;
+  margin: 0;
   background: transparent;
   border: 1px solid #3B3E43; border-radius: 3px;
-  padding: 1px 7px; cursor: pointer;
+  padding: 0 7px; cursor: pointer;              /* denser rows (Troy, 2026-07-25) */
   color: #C3C7CD;
   font: 600 11px "Chakra Petch", system-ui, sans-serif;
   letter-spacing: .02em; text-transform: uppercase; white-space: nowrap;
@@ -7733,6 +7850,9 @@ span.tc-drop-down.tc-popup,
 
 [data-tiddler-title="Catalogue"] .tc-tiddler-body {
   overflow: visible !important;
+  /* The nation grid starts hard against the title bar (Troy, 2026-07-23) —
+     the section header went, and this reclaims the body's top inset with it. */
+  padding-top: 4px !important;
 }
 
 /* ============================================
@@ -7923,6 +8043,76 @@ html body.tc-body .tc-story-river div.tc-tiddler-frame[data-tiddler-title="Catal
 html body.tc-body .tc-story-river div.tc-tiddler-frame[data-tiddler-title="Catalogue"] .title-icon.vv-home-icon svg {
   width: 16px !important;
   height: 16px !important;
+}
+
+/* Catalog mascot doubled 2026-07-19: 22x12pt -> 44x24pt. The title bar is a
+   FIXED 24px row and stays that way — the glyph is allowed to overflow it
+   instead of growing it, which is why the fold area's overflow:hidden is
+   lifted here (Catalog frame only) and the icon slot is zero-height with the
+   art centred on the line box. Nothing else in the row moves. */
+html body.tc-body .tc-story-river div.tc-tiddler-frame[data-tiddler-title="Catalogue"] .tc-titlebar,
+html body.tc-body .tc-story-river div.tc-tiddler-frame[data-tiddler-title="Catalogue"] .tc-titlebar-fold-area {
+  overflow: visible !important;
+}
+html body.tc-body .tc-story-river div.tc-tiddler-frame[data-tiddler-title="Catalogue"] .tc-titlebar .title-icon:has(img.vv-mascot) {
+  height: 0 !important;
+  align-self: center !important;
+}
+html body.tc-body .tc-story-river div.tc-tiddler-frame[data-tiddler-title="Catalogue"] .tc-titlebar img.vv-mascot {
+  /* The art is a SQUARE globe. object-fit:contain height-constrains it to 32px
+     (= 24pt), so a 44pt width painted only 32px of glyph and reserved ~26px of
+     empty box — in a flex-shrink:0 slot, that stole ~26px from the flex:1 title
+     h2 (it ellipsised early) and shrank the fold-toggle hit area. Width now
+     matches the rendered square: the mascot is still visually doubled (32px vs
+     the original 16px), it just stops hogging the row. */
+  width: 24pt !important;
+  height: 24pt !important;
+  object-fit: contain !important;
+  vertical-align: middle !important;
+  position: relative !important;
+  display: block !important;
+  margin: -16px 0 !important;   /* half the 32px art, so it centres on the row */
+  /* This mascot is the chat launcher (see $:/custom/parent-action-bridge).
+     It must read as pressable, not decorative. */
+  cursor: pointer !important;
+  transition: filter 0.15s ease !important;
+}
+html body.tc-body .tc-story-river div.tc-tiddler-frame[data-tiddler-title="Catalogue"] .tc-titlebar img.vv-mascot:hover {
+  filter: drop-shadow(0 0 4px rgba(255, 176, 0, 0.45)) !important;
+}
+/* While the chat is open the mascot becomes a close X (Troy, 2026-07-22).
+   The shell broadcasts chat-open-state; parent-action-bridge mirrors it onto
+   BODY (a body class survives story-river re-renders where a class on the
+   recreated span would vanish). The img hides and the slot's ::after draws
+   the X — the slot keeps its 32px box, so nothing in the title row reflows
+   and the click target does not move under the pointer. */
+html body.vv-chat-open.tc-body .tc-story-river div.tc-tiddler-frame[data-tiddler-title="Catalogue"] .tc-titlebar img.vv-mascot {
+  display: none !important;
+}
+/* No replacement control while the chat is open — a BLANK SPOT (Troy,
+   2026-07-24, retiring 07-23's labelled "CLOSE CHAT TERMINAL" pill): the
+   terminal has its own red ✕ now, and the slot keeps its 32px box so the
+   title row does not reflow. The slot click still closes (bridge behavior),
+   but nothing advertises it. */
+html body.vv-chat-open.tc-body .tc-story-river div.tc-tiddler-frame[data-tiddler-title="Catalogue"] .tc-titlebar .title-icon:has(img.vv-mascot) {
+  cursor: default !important;
+  position: relative !important;
+}
+/* No whole-bar flash when the mascot (the chat launcher) is pressed. The mascot
+   sits INSIDE the full-width fold <button>, so pressing it lit the UA
+   tap-highlight on that button and the .tc-titlebar:hover amber glow — both span
+   100% of the row. JS stopPropagation blocks the fold action but cannot cancel
+   native pointer paint, so the fix is CSS: kill the tap rectangle, and neutralise
+   the bar-wide hover glow on THIS card (the mascot has its own hover affordance
+   above, so the bar itself no longer needs to flag interactivity). Scoped to the
+   Catalogue frame — every other card keeps its titlebar glow. */
+html body.tc-body .tc-story-river div.tc-tiddler-frame[data-tiddler-title="Catalogue"] .tc-titlebar,
+html body.tc-body .tc-story-river div.tc-tiddler-frame[data-tiddler-title="Catalogue"] .tc-titlebar-fold-area {
+  -webkit-tap-highlight-color: transparent !important;
+}
+html body.tc-body .tc-story-river div.tc-tiddler-frame[data-tiddler-title="Catalogue"] .tc-titlebar:hover {
+  background: rgba(42, 44, 49, 0.96) !important;
+  box-shadow: none !important;
 }
 
 /* US card only - reorder: chevron, flag, title, home icon */
@@ -8371,13 +8561,13 @@ html body .tc-reveal.tc-share-popup-reveal.tc-popup {
   border: 1px solid #3B3E43;
   border-radius: 3px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.08), 0 18px 44px rgba(0, 17, 46, 0.28);
-  padding: 24px 26px 22px;
+  padding: 14px 14px 12px;   /* densified 2026-07-24 */
   position: relative;
   z-index: 1;
   /* A real width keeps the fixed-column tile grid deterministic. The parent
      overlay handles centring + scroll (margin:auto), so no inner max-height
      is needed — that is what guarantees the header is never clipped. */
-  width: min(380px, 92vw);
+  width: min(340px, 92vw);
   /* Cap to the overlay (inset:0 = the real wiki pane), NOT dvh — dvh inside
      the iframe resolves against the phone viewport, so it never capped on a
      short pane. With this, a short pane scrolls the popup internally (header
@@ -8426,12 +8616,12 @@ html body .tc-reveal.tc-share-popup-reveal.tc-popup {
 
 .tc-share-header {
   font-family: 'Chakra Petch', 'Public Sans', sans-serif);
-  font-size: 15px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   color: #C3C7CD;
-  margin: 0 0 18px;
+  margin: 0 0 10px;
   padding: 0 30px;
   text-align: center;
 }
@@ -8464,12 +8654,12 @@ body.vv-native-share .tc-share-tiles:not(.tc-share-tiles-socials) {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 9px;
+  gap: 5px;
   /* Fill the grid cell so every tile (incl. the <button> ones) is the same
      width; otherwise content-sizing left Copy Link narrow and its svg got
      capped by max-width:100% of the skinny button. */
   width: 100% !important;
-  min-height: 72px;
+  min-height: 54px;
   padding: 0;
   margin: 0;
   background: transparent;
@@ -8491,8 +8681,8 @@ body.vv-native-share .tc-share-tiles:not(.tc-share-tiles-socials) {
      popup renders inside .tc-tiddler-controls, so the <button> tiles (Socials,
      Copy Link) were shrunk + faded while the <a> tiles (Text/Email/More) were
      not. Restore size, full opacity, and stroke weight so all tiles match. */
-  width: 26px !important;
-  height: 26px !important;
+  width: 21px !important;
+  height: 21px !important;
   max-width: none !important;
   opacity: 1 !important;
   stroke-width: 1.7 !important;
@@ -11817,7 +12007,7 @@ body.tc-body.tc-dark-mode .tc-install-description {
    rather than being painted under it.  Translucent red pin body,
    navy outline at 8% transparency for a softer read. */
 .tc-topbar-controls .tc-topbar-location-btn .tc-location-icon-rest path {
-    fill: #E86A5C !important;
+    fill: rgba(255, 176, 0, 0.45) !important;
     fill-rule: evenodd !important;
     stroke: rgba(195, 199, 205, 0.92) !important;
     stroke-width: 2 !important;
@@ -12949,33 +13139,87 @@ html body.tc-body .tc-story-river .tc-tiddler-frame .tc-tags-wrapper button.tc-t
 }
 
 /* ============================================================
-   FLOATING FOOTER (Get the App / Help / Terms / Credits)
+   CARD FOOTER — the pills' home, and the Catalogue's app buttons
    ============================================================
-   Subtle button row pinned to the bottom-RIGHT of the wiki view, on a
-   single line.  The footer is fixed INSIDE the wiki iframe, so this hugs
-   the right edge of the wiki pane (the Split gutter on desktop) — well
-   clear of the Oracle chat FAB, which lives in the parent frame's far
-   bottom-right (over the globe pane).
-   Injected by $:/custom/floating-footer (RawMarkup).  Buttons wear the
-   same translucent navy "glass" treatment as the Oracle chat panel, and
-   are shown only while that chat panel is open. */
-#vv-floating-footer {
-    position: fixed !important;
-    bottom: 6px !important;
-    right: 6px !important;
-    z-index: 900 !important;
-    display: flex !important;
-    gap: 4px !important;
-    flex-wrap: nowrap !important;
-    justify-content: flex-end !important;
-    /* Cap width to the wiki pane; the row clips from the left if ever too wide. */
-    max-width: calc(100vw - 12px) !important;
-    pointer-events: auto !important;
+   2026-07-22 (Troy): the tag row is for tags; controls close the card from
+   the bottom. Applied Research / Get Involved / In the News mount here
+   (region-pills.tid, ensureCardFooter), and on the CATALOGUE card the
+   About/App/Help/Arcade/Terms/Credits buttons ride in their own full-width
+   sub-row (.vv-cat-links, injected by $:/custom/floating-footer — which
+   used to be a fixed strip shown only with the chat, now retired).
+   Same flex-wrap grammar as the tag row, so the accordion band machinery
+   (vv-pill-panel + panelOrderForRow) works here unchanged. */
+.vv-card-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 12px 10px;
+    margin-top: 2px;
+    border-top: 1px solid #3B3E43;
 }
-/* Hidden while the Oracle chat is collapsed (toggled by $:/custom/floating-footer).
-   Needs !important to beat the base display:flex above. */
-#vv-floating-footer.ff-hidden { display: none !important; }
-#vv-floating-footer .ff-btn {
+/* An empty band is a stray rule line — hide until a script fills it. */
+.vv-card-footer:empty { display: none; }
+/* Folded cards fold their footer with the body, mirroring the tag-row rule
+   at ~3524 — only the active/expanded card shows its controls. */
+.tc-tiddler-frame:has(.tc-tiddler-body[hidden]) .vv-card-footer {
+    display: none !important;
+}
+/* While the chat terminal is OPEN the globe pane's #vv-globe-links strip
+   carries these exact buttons (shell side) — showing both sets at once
+   doubled every control (Troy, 2026-07-24: strip on globe while chat open,
+   footer on the Catalogue while it is closed). vv-chat-open rides on body
+   via the parent-action-bridge chat-open-state listener. */
+body.vv-chat-open .vv-card-footer {
+    display: none !important;
+}
+/* The Catalogue's app-button sub-row: a full-width closing line under the
+   pills, right-justified like the old strip was. */
+.vv-cat-links {
+    flex: 0 0 100%;
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    padding-top: 6px;
+}
+
+/* The footer's TOP-LEVEL pills — Applied Research, Get Involved, In the News —
+   wear the same amber-phosphor recipe as the About/App/Terms/Credits buttons
+   (Troy, 2026-07-22), so the card's closing band reads as ONE family of quiet
+   controls instead of two styles sharing a row. Direct children only: the
+   child pills inside the expanded bands are content rows and keep the
+   standard pill look. */
+.vv-card-footer > .vv-region-pill {
+    height: 20px;
+    margin: 0;
+    padding: 0 8px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    color: rgba(255, 176, 0, 0.55);
+    background: rgba(255, 176, 0, 0.05);
+    border-color: rgba(255, 176, 0, 0.22);
+    opacity: 0.6;
+    transition: background 0.15s ease, color 0.15s ease,
+                border-color 0.15s ease, opacity 0.15s ease;
+}
+.vv-card-footer > .vv-region-pill:hover {
+    color: rgba(255, 194, 77, 0.9);
+    background: rgba(255, 176, 0, 0.18);
+    border-color: rgba(255, 176, 0, 0.6);
+    opacity: 1;
+}
+/* An OPEN accordion parent is the one live control on the band — full
+   presence, same amber grammar as everywhere else. */
+.vv-card-footer > .vv-pill-parent.is-active {
+    color: rgba(255, 176, 0, 0.87);
+    background: rgba(255, 176, 0, 0.10);
+    border-color: rgba(255, 176, 0, 0.55);
+    opacity: 1;
+}
+.vv-card-footer .ff-btn {
     display: inline-flex !important;
     align-items: center !important;
     gap: 3px !important;
@@ -12997,18 +13241,94 @@ html body.tc-body .tc-story-river .tc-tiddler-frame .tc-tags-wrapper button.tc-t
     transition: background 0.15s ease, color 0.15s ease, opacity 0.15s ease !important;
     line-height: 1 !important;
     white-space: nowrap !important;
-    /* Quieter while the chat is open (the only time this footer shows) -
-       full presence returns on hover (2026-07-16). */
+    /* Quiet at rest — full presence on hover. */
     opacity: 0.6;
 }
-#vv-floating-footer .ff-btn:hover {
+.vv-card-footer .ff-btn:hover {
     background: rgba(255, 176, 0, 0.18) !important;
     color: rgba(255, 194, 77, 0.9) !important;
     border-color: rgba(255, 176, 0, 0.6) !important;
     opacity: 1;
 }
-#vv-floating-footer .ff-btn svg {
+.vv-card-footer .ff-btn svg {
     color: rgba(255, 176, 0, 0.87) !important;
+}
+
+/* App-chrome buttons relocated to the Catalogue TITLE BAR (Troy, 2026-07-25).
+   The bare .vv-cat-links above is a full-width footer sub-row; inside the 24px
+   flex title bar it must be a compact, right-aligned inline group (the fold-area
+   holds flex:1 and pushes it toward the controls cluster). Scoped to the
+   Catalogue so no other card's title bar is affected. */
+.tc-tiddler-frame[data-tiddler-title="Catalogue"] .tc-titlebar .vv-cat-links {
+    flex: 0 0 auto;          /* never shrink — the title (fold-area, flex:1) absorbs
+                                the squeeze and truncates its count, so no button
+                                ever clips (mobile "BOUT" fix, 2026-07-25) */
+    width: auto;
+    padding-top: 0;
+    gap: 4px;
+    flex-wrap: nowrap;
+    align-items: center;
+}
+.tc-tiddler-frame[data-tiddler-title="Catalogue"] .tc-titlebar .ff-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 3px !important;
+    height: 18px !important;
+    padding: 0 7px !important;
+    font-size: 9.5px !important;
+    font-family: 'Chakra Petch', sans-serif !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.03em !important;
+    text-transform: uppercase !important;
+    color: rgba(255, 176, 0, 0.6) !important;
+    background: rgba(255, 176, 0, 0.05) !important;
+    border: 1px solid rgba(255, 176, 0, 0.22) !important;
+    border-radius: 3px !important;
+    cursor: pointer !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+    opacity: 0.75;
+    transition: background 0.15s ease, color 0.15s ease, opacity 0.15s ease !important;
+}
+.tc-tiddler-frame[data-tiddler-title="Catalogue"] .tc-titlebar .ff-btn:hover {
+    background: rgba(255, 176, 0, 0.18) !important;
+    color: rgba(255, 194, 77, 0.9) !important;
+    border-color: rgba(255, 176, 0, 0.6) !important;
+    opacity: 1;
+}
+.tc-tiddler-frame[data-tiddler-title="Catalogue"] .tc-titlebar .ff-btn svg {
+    color: rgba(255, 176, 0, 0.87) !important;
+}
+/* Narrow (mobile) Catalogue title bar: hide the " records found" suffix and tighten
+   the App-chrome buttons so the record COUNT and the buttons both fit (2026-07-25). */
+@media (max-width: 768px) {
+    /* "records" wraps UNDER the number, small + tight (like the LOG IN button),
+       instead of hiding — the Catalogue count reads "5,419" over "records". */
+    .tc-tiddler-frame[data-tiddler-title="Catalogue"] .vv-title-count {
+        display: inline-block; vertical-align: middle; line-height: 1;
+    }
+    /* Centre on the NUMBER's own box, not the whole count: the leading "|" is
+       outside this span, so the suffix sits squarely under 5,419 and is not
+       dragged left by the pipe (Troy, 2026-07-25). */
+    .tc-tiddler-frame[data-tiddler-title="Catalogue"] .vv-count-num {
+        display: inline-block; text-align: center; line-height: 1;
+        vertical-align: top;
+    }
+    .vv-count-suffix {
+        display: block; margin-left: 0;
+        font-size: 6.5px; line-height: 1; letter-spacing: 0.06em;
+        text-transform: uppercase; opacity: 0.8;
+        text-align: center;
+    }
+    .tc-tiddler-frame[data-tiddler-title="Catalogue"] .tc-titlebar .vv-cat-links { gap: 2px; }
+    .tc-tiddler-frame[data-tiddler-title="Catalogue"] .tc-titlebar .ff-btn {
+        height: 16px !important;
+        padding: 0 4px !important;
+        font-size: 8.5px !important;
+        letter-spacing: 0.01em !important;
+        gap: 2px !important;
+    }
+    .tc-tiddler-frame[data-tiddler-title="Catalogue"] .tc-titlebar .ff-btn svg { width: 8px !important; height: 8px !important; }
 }
 
 /* Saved + Map always icon-only.  Label hidden at every width.  We also
@@ -13164,7 +13484,7 @@ body.tc-dark-mode .tc-topbar-left .tc-topbar-tab-btn.tc-tab-dark .tc-dark-icon-s
     justify-content: space-between !important;
 }
 .tc-auth-compact .tc-social-btn-icon {
-    width: 26px !important;
+    width: 21px !important;
     height: 22px !important;
     border-radius: 2px !important;
     border: 1px solid #3B3E43 !important;
@@ -13291,8 +13611,8 @@ body.tc-body.tc-dark-mode .tc-auth-compact .tc-auth-signin-note {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    width: 26px !important;
-    height: 26px !important;
+    width: 21px !important;
+    height: 21px !important;
     border-radius: 3px !important;
     color: #C3C7CD !important;
     background: rgba(255, 255, 255, 0.03) !important;
@@ -13751,8 +14071,27 @@ html body.tc-body .tc-story-river div.tc-tiddler-frame .tc-tags-wrapper button.t
 
 /* Case № badge + source badge - now grid rows, not a floating header.
    The Case № badge is an <a> to the primary source document when one exists. */
-.vv-card-eid { font: 500 10.5px "IBM Plex Mono", monospace; letter-spacing: .06em;
-               color: rgba(255, 176, 0, 0.87); border: 1px solid rgba(255,176,0,0.35); border-radius: 2px; padding: 1px 6px; }
+/* THE BOTTOM EDGE, take two (Troy: "missing its bottom outline" 2026-07-24,
+   then "case field needs a bottom edge outline line" 2026-07-25 — the first
+   fix shipped and the border was still not there).
+   Take one made the chip an inline-block with an explicit line-height. That
+   was not enough, because an inline-block still sits ON THE TEXT BASELINE:
+   the chip's box is 10.5px x 1.45 + 2px padding + 2px border ~= 19.2px and
+   hangs ~5.5-6px below its own baseline, while the dd's 13px/1.35 strut only
+   reserves ~5.4px under the baseline. The last ~1px — exactly the border —
+   fell outside the row box and the next grid row (gap: 3px) painted over it.
+   Adding line-height can never fix that; only leaving inline layout can.
+   So the dd that holds the chip becomes a FLEX container: a flex item has no
+   baseline alignment to overhang, its margin box is laid out whole, and the
+   grid row grows to contain it. Scoped with :has() so the other dd rows keep
+   normal inline flow (Location's value + its round hint must stay on one
+   text line). */
+.vv-card-grid dd:has(> .vv-card-eid) { display: flex; align-items: center; }
+.vv-card-eid { display: inline-block; line-height: 1.45; font: 500 10.5px/1.45 "IBM Plex Mono", monospace; letter-spacing: .06em;
+               color: rgba(255, 176, 0, 0.87); border: 1px solid rgba(255,176,0,0.35); border-radius: 2px; padding: 1px 6px;
+               /* Fallback for the no-:has() case: pulls the chip up so its box
+                  centres on the strut instead of hanging off the baseline. */
+               vertical-align: middle; }
 a.vv-card-eid { text-decoration: none; }
 a.vv-card-eid:hover { border-color: rgba(255, 176, 0, 0.87); background: rgba(255,176,0,0.08); text-decoration: none; }
 .vv-card-src { font: 600 9.5px "IBM Plex Mono", monospace; letter-spacing: .1em; text-transform: uppercase;
@@ -13760,12 +14099,30 @@ a.vv-card-eid:hover { border-color: rgba(255, 176, 0, 0.87); background: rgba(25
                text-decoration: none; white-space: nowrap; }
 a.vv-card-src:hover { color: rgba(255, 176, 0, 0.87); border-color: rgba(255, 176, 0, 0.87); background: rgba(255,176,0,0.08); text-decoration: none; }
 
-/* the spec grid — label/value pairs, tight, on a washed neutral panel.
+/* SOURCE OF TRUTH (Troy, 2026-07-21) — the one control on a re-hosted-asset card
+   that points back at the archive itself. Amber-bordered chip, right-aligned above
+   the dash; the tooltip carries the "rendered from <agency> <copyright>" line. */
+.vv-card-truthrow { display: flex; justify-content: flex-end; margin: 0 0 6px; }
+.vv-card-truth { font: 700 9.5px "IBM Plex Mono", monospace; letter-spacing: .14em;
+  color: rgba(255,176,0,0.87); text-decoration: none; border: 1px solid rgba(255,176,0,0.45);
+  border-radius: 2px; padding: 3px 8px; background: rgba(255,176,0,0.07); cursor: help; }
+.vv-card-truth:hover { background: rgba(255,176,0,0.14); color: #FFD23F; text-decoration: none; }
+
+/* THE DASH (Troy, 2026-07-21) — the bordered instrument panel. It now owns the
+   border/background that used to live on .vv-card-grid, because the panel has to
+   contain THREE things: the thumbnail shelf, the field grid beside it, and the
+   collapsed source-text panel as its footer. Only the brief sits below it.
+   overflow:hidden so the paper footer's square corners are clipped by the
+   dash's radius instead of poking out of it. */
+.vv-card-dash { margin: 0 0 7px; border: 1px solid #44474D; border-radius: 3px;
+                background: rgba(160,164,171,0.07); overflow: hidden; }
+
+/* the spec grid — label/value pairs, tight. The panel chrome (border, wash,
+   padding) moved UP to .vv-card-dash; this is now purely the layout.
    dt/dd center against each other per row (labels are 9.5px mono, values
    13px + bordered chips — baseline alignment read ragged). */
 .vv-card-grid { display: grid; grid-template-columns: max-content 1fr; gap: 3px 12px;
-                margin: 0 0 7px; padding: 7px 10px; border: 1px solid #44474D; border-radius: 3px;
-                background: rgba(160,164,171,0.07); align-content: start; }
+                margin: 0; align-content: start; }
 .vv-card-grid dt { font: 600 9.5px/1.35 "IBM Plex Mono", monospace; letter-spacing: .12em; text-transform: uppercase;
                    color: #A4A8AF; align-self: center; }
 .vv-card-grid dd { margin: 0; font: 13px/1.35 "Chakra Petch", system-ui, sans-serif; color: #ECEEF0; align-self: center; }
@@ -13799,41 +14156,180 @@ a.vv-card-src:hover { color: rgba(255, 176, 0, 0.87); border-color: rgba(255, 17
 .vv-inst-site .vv-inst-site-icon { width: 26px; height: 26px; border-radius: 4px;
   background: rgba(255,255,255,0.06); object-fit: contain; }
 
-/* Card head: spec grid + source-file tile column side by side. The tiles sit
-   BESIDE the bordered grid panel (inside the <dl> they'd be invalid HTML and
-   double-box the dark art on the washed panel). The grid keeps its NATURAL
-   width (flex-grow 0) so the tiles hug its right edge instead of being pushed
-   across the row by a stretched panel; shrink+min-width:0 still lets long
-   values wrap when the card is narrower than the grid's content. */
-.vv-card-head { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 7px; }
-.vv-card-head .vv-card-grid { flex: 0 1 auto; min-width: 0; margin: 0; }
-.vv-card-head .vv-card-files { flex: 0 0 auto; flex-direction: column; flex-wrap: nowrap; margin: 0; }
-/* Narrow iframe: tiles drop below the grid, back to the horizontal shelf.
-   The wiki lives in an iframe, so this media query reads the IFRAME width —
-   a container query for free (desktop split ≈ 50vw). */
+/* RECORD CARDS HAVE NO TAG BAND (Troy, 2026-07-20). It held exactly two things:
+   the incident-region button (removed) and the "Country | Agency" source pill
+   (moved into the card body as the Agency row). Empty, it still cost ~13px of
+   padding + margin above every record card, so it is collapsed outright.
+   Scoped with ~= so REGION and INSTITUTION cards keep their bands — those still
+   carry live pills (Sources, Applied Research, Get Involved, In the News). */
+.tc-tiddler-frame[data-tags~="UAPRecord"] .tc-tags-wrapper { display: none !important; }
+
+/* The source pill, now living in the Agency <dd>. It is the same four payloads
+   the pill carried: label, canonical link, favicon, and the provenance tooltip
+   that discharges the CNES and OGL notices (D-041, D-022) — styled as a link on
+   the grid rather than as a chip. */
+.vv-card-source { display: inline-flex; align-items: center; text-decoration: none; color: inherit; }
+.vv-card-source:hover { color: rgba(255, 176, 0, 0.87); }
+.vv-card-source .vv-favicon { width: 13px; height: 13px; margin-right: 5px; flex: 0 0 auto; }
+
+/* Card head: source-file TILES LEFT, spec grid right (Troy, 2026-07-20 — the
+   tiles were on the right until then). Tiles sit BESIDE the bordered grid panel
+   (inside the <dl> they'd be invalid HTML and double-box the art). The tile
+   block is a FIXED-WIDTH shelf so the grid's left edge is the same on every
+   card regardless of how many files a record has; the grid takes the rest. */
+/* A GRID, not flex (Troy, 2026-07-21). The two columns must share ONE row height
+   so the shelf can stretch to whatever the field list measures — that is exactly
+   the ask: "thumbnails resize to fill that space vertically depending on how high
+   the dashboard record fields are." align-items:stretch does the filling;
+   minmax(0,1fr) on the fields column keeps a long value ellipsizing rather than
+   widening the row. The shelf column keeps the responsive clamp: narrow → ~1 tile
+   wide (tiles stack); wider pane → the auto-fill grid splits them into columns. */
+/* NOTE ON THE CLAMP: vw here is the IFRAME's width, not the window's — the wiki
+   is framed, so 15vw resolved to ~129px on a 1440px desktop, which is one tile
+   column, which is why four Canada scans stacked into 23px slivers. 20vw with a
+   112px floor gives ~172px = two columns at desktop and still degrades to one on
+   a narrow pane. (Measured, not assumed: scripts/verify-cards.mjs asserts it.) */
+.vv-card-head { display: grid; grid-template-columns: clamp(112px, 20vw, 232px) minmax(0, 1fr);
+                gap: 10px; align-items: stretch; margin: 0; padding: 7px 10px; }
+/* No files (institutions, and records carrying none): fields take the full width
+   rather than being indented past an empty shelf column. */
+.vv-card-head.is-tileless { grid-template-columns: minmax(0, 1fr); }
+/* THE SHELF CONTRIBUTES NO HEIGHT. This is the whole mechanism: a grid row is as
+   tall as its TALLEST item, so if the tile stack measured normally the tiles would
+   set the height and the fields would stretch to match — the exact inverse of the
+   requirement (a 6-scan Canada record measured a 975px dash that way). The wrapper
+   is the only thing in the column, it has no content of its own, and the tile grid
+   is taken out of flow inside it. The row is therefore sized by the FIELDS, and the
+   tiles then fill whatever that turned out to be.
+   overflow-y:auto is the release valve: many tiles beside a short field list hit
+   the 40px row floor and scroll within the shelf instead of blowing the dash. */
+.vv-card-head .vv-card-shelf { position: relative; min-height: 0; align-self: stretch; }
+/* The row FLOOR is the old fixed tile height on purpose. Few tiles (the common
+   case — most records carry one) stretch to fill the panel; many tiles stop
+   shrinking at a size that is still a readable thumbnail and the shelf scrolls
+   instead. A 1fr row with no floor produced 23px images under a 13px caption. */
+.vv-card-head .vv-card-shelf .vv-card-files { position: absolute; inset: 0; margin: 0;
+  overflow-y: auto; overflow-x: hidden; grid-auto-rows: minmax(66px, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); }
+.vv-card-head .vv-card-grid { min-width: 0; margin: 0; }
+/* Set by fitShelves() when the row had to grow so every tile is visible without
+   scrolling (Troy, 2026-07-25). The fields then SPREAD into the height they were
+   given instead of bunching at the top over a column of dead space — which is
+   what "space the dashboard fields vertically" asks for. Only on fitted rows:
+   on a normal one-tile card the rows must stay tight together. */
+.vv-card-head.vv-shelf-fitted .vv-card-grid { align-content: space-between; }
+/* Narrow iframe: tiles stay to the LEFT of the fields (Troy, 2026-07-21 — they
+   used to stack to the top via flex-direction:column). Keep the row and shrink
+   the shelf so both fit. The wiki lives in an iframe, so this media query reads
+   the IFRAME width — a container query for free (desktop split ≈ 50vw). */
 @media (max-width: 600px) {
-  .vv-card-head { flex-direction: column; }
-  .vv-card-head .vv-card-files { flex-direction: row; flex-wrap: wrap; }
+  /* Keep tiles LEFT of the fields on narrow (never stack to the top); the shelf
+     clamp already keeps it ~1 tile wide here so tiles stack within it. The grid
+     columns hold that arrangement on their own — only the spacing tightens. */
+  .vv-card-head { gap: 8px; padding: 6px 8px; }
 }
 
 /* Source-document tiles: stylized SVG placeholders (thumbnails/<kind>-<v>.svg),
    NOT previews of the actual files — war.gov blocks hotlinking (D-006) and the
-   archives serve no thumbnails. Fixed-height tiles; each tile's width follows
-   its aspect variant, picked deterministically per card. Renders inside
-   .vv-card-head (stacked column beside the grid); the row rules below are the
-   narrow-viewport presentation. */
-.vv-card-files { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; margin: 0 0 8px; }
-/* flex-start (not the stretch default), or a caption wider than the art would
-   inflate the bordered img box into letterboxed dead space; the width:0 +
-   min-width:100% caption trick makes long labels wrap to the art's width
-   without contributing to it. */
-.vv-card-file { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 3px; max-width: 100%; text-decoration: none; }
-.vv-card-file img { height: 76px; width: auto; max-width: 100%; display: block;
-  border: 1px solid #44474D; border-radius: 3px; background: #14171B; }
-.vv-card-file:hover img, .vv-card-file:focus-visible img { border-color: rgba(255, 176, 0, 0.87); box-shadow: 0 0 0 1px rgba(255,176,0,0.25); }
+   archives serve no thumbnails.
+
+   TILES ARE A UNIFORM GRID NOW (Troy, 2026-07-20). They used to be a nowrap
+   COLUMN of art at a fixed 76px height with width:auto, so each tile's width
+   came from its aspect variant — 57px to 182px, a 3.2x spread that made the
+   column's edge ragged card to card. Worse, the column grew without limit: a
+   6-scan Canada record (153 of them exist) stacked to ~590px beside a ~134px
+   field grid, leaving a huge gutter.
+
+   So the art now fills a fixed box (object-fit: cover) and the tiles wrap
+   within a 152px shelf, stepping DOWN in size as the count goes up so the shelf
+   never outgrows the fields beside it. Ceiling is 6 tiles (build-canada-data
+   slices there). This changes only how the art is DISPLAYED — the variant is
+   still THUMB_VARIANTS[(seed + i) % 6], a pure function of gislink + index, as
+   D-020 requires: a re-opened cached tiddler must render identically. */
+/* Tiles STACK, then form columns as the shelf widens (Troy 2026-07-21) — an
+   auto-fill grid, not the old count-based 2-up/3-up flex. The shelf width is
+   responsive (see .vv-card-head below), so a 1-tile-wide column stacks on a narrow
+   pane and splits into columns when the pane/gutter is dragged wider. */
+/* HEIGHT NOW COMES FROM THE FIELDS (Troy, 2026-07-21). The shelf stretches to the
+   dash's row height and grid-auto-rows:1fr splits that height between however many
+   tiles there are, so the art fills the panel instead of floating at a fixed 66px.
+   The minmax() floor is the guard against the degenerate case: six tiles beside a
+   three-field record would otherwise be 20px slivers — below 44px the shelf grows
+   the dash instead of shrinking further. */
+.vv-card-files { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  grid-auto-rows: minmax(44px, 1fr); align-content: stretch; gap: 6px; margin: 0; min-height: 0; }
+.vv-card-file { position: relative; display: flex; flex-direction: column; align-items: stretch;
+  gap: 3px; min-width: 0; min-height: 0; text-decoration: none; }
+/* DIRECT-CHILD selector, load-bearing: the caption holds the agency favicon <img>
+   too — a bare `.vv-card-file img` would size THAT to the tile box. Keep the `>`.
+   flex:1 1 auto (was a hard height:66px) is what lets the art absorb the tile's
+   share of the panel height; the caption keeps its intrinsic line. */
+.vv-card-file > img { width: 100%; height: 66px; object-fit: cover; display: block;
+  border: 1px solid #44474D; border-radius: 3px; background: #14171B; transition: filter .45s ease; }
+/* Inside the dash shelf ONLY, the art fills its share of the panel height instead
+   of standing at 66px. flex-basis:0 + min-height:0 is what makes the image ignore
+   its intrinsic size and take exactly the space the row hands it; object-fit:cover
+   (above) crops rather than distorts. Scoped so any other .vv-card-file usage
+   keeps the old fixed tile. */
+.vv-card-shelf .vv-card-file { min-height: 0; }
+.vv-card-shelf .vv-card-file > img { height: auto; flex: 1 1 0; min-height: 0; }
+/* Placeholder tiles show a recipe-E composite per kind (D-043 amendment); default
+   object-fit: cover fills the tile, the centered glyph survives the crop. */
+/* Theatrical READY reveal (Troy 2026-07-21): the thumbnail is dark + blurred while
+   the LED "loads", then snaps sharp when the LED turns green. Placeholders reveal to
+   their recipe-E composite (intentionally not a sharp photo). */
+.vv-card-file.is-loading > img { filter: blur(9px) brightness(.3); }
+/* PLACEHOLDER TILES ARE NOT LOADING (Troy, 2026-07-21 — "the remaining partially
+   blurred placeholder thumbnails look like loading bugs"). A .vv-card-file-ph tile
+   is the FINAL state for a record with no reusable preview: no sharper image is
+   ever coming. Wearing the reveal blur made it indistinguishable from a thumbnail
+   stuck mid-load, which is precisely how it was being read. These stay sharp from
+   first paint and label themselves instead.
+   THE EXCLUSION MATTERS: .vv-card-file-teaser tiles are deliberately degraded
+   previews (D-036 disclosure) and MUST keep their soft treatment. This rule is
+   scoped to -ph only, and the two never co-occur (isPh = !t.thumb). */
+.vv-card-file-ph.is-loading > img, .vv-card-file-ph > img { filter: none; }
+/* No 'NO PREVIEW' tag any more (Troy, 2026-07-23): the placeholder art is
+   openly a placeholder — a glitch wash with the type glyph — and a caption
+   announcing the absence just added chrome to nothing. */
+.vv-card-file:hover > img, .vv-card-file:focus-visible > img { border-color: rgba(255, 176, 0, 0.87); box-shadow: 0 0 0 1px rgba(255,176,0,0.25); }
 .vv-card-file:focus-visible { outline: none; }
-.vv-card-file-cap { width: 0; min-width: 100%; font: 600 9.5px "IBM Plex Mono", monospace; letter-spacing: .06em;
+/* READY LED, top-right of each tile. runTileLed() blinks it red once, amber a random
+   2–6 times (staggering the finish), then green + a "READY" flash, then it fades. */
+.vv-tile-led { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%;
+  background: #262A31; box-shadow: inset 0 0 0 1px rgba(0,0,0,.55); z-index: 3; transition: opacity .45s ease; }
+.vv-tile-led.is-red { background: #2B211F; }
+.vv-tile-led.is-amber { background: #2B2415; }
+.vv-tile-led.is-on.is-red { background: #E86A5C; box-shadow: 0 0 7px #E86A5C; }
+.vv-tile-led.is-on.is-amber { background: rgba(255,176,0,.95); box-shadow: 0 0 7px rgba(255,176,0,.9); }
+/* READY state: the dot BECOMES a breathing external-link arrow (Troy,
+   2026-07-24) — the tile is a link out, and the LED says so. */
+.vv-tile-led.is-green { background: transparent; box-shadow: none; z-index: 4; width: 11px; height: 11px; }
+.vv-tile-led.is-green::before { content: "↗";   /* literal char — a 97 escape got re-escaped by the bake */ position: absolute; top: -1px; left: 0;
+  font: 800 10px/1 "IBM Plex Mono", monospace; color: #78C39A;
+  text-shadow: 0 0 7px rgba(120,195,154,.9); animation: vvLedBreathe 2.2s ease-in-out infinite; }
+@keyframes vvLedBreathe { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+/* the fine line that scans the pane as the tile turns READY */
+.vv-card-file.vv-scan::after { content: ""; position: absolute; top: 0; bottom: 0; left: -6%; width: 2px;
+  background: linear-gradient(180deg, transparent, #8BE0AE, transparent);
+  box-shadow: 0 0 9px #8BE0AE; z-index: 5; animation: vvTileScan .46s linear forwards; }
+@keyframes vvTileScan { to { left: 104%; } }
+/* The green READY dot AND the "READY" word both PERSIST on top of the thumbnail
+   (Troy 2026-07-21) — no fade, so the LED never vanishes on network-loaded thumbs. */
+.vv-tile-led.is-green::after { content: attr(data-ready); animation: vvLedBreathe 2.2s ease-in-out infinite; position: absolute; top: 0; right: 12px;
+  font: 700 7px "IBM Plex Mono", monospace; letter-spacing: .12em; color: #8BE0AE; white-space: nowrap;
+  text-shadow: 0 0 6px rgba(120,195,154,.6); }
+/* The old width:0 + min-width:100% trick is gone: it existed to stop a long
+   caption inflating an auto-width tile, and tiles now have an explicit width.
+   Captions clip instead of wrapping (a 46px-wide tile cannot hold "Document
+   scan 1 (LAC)"), so the full label rides in the anchor's title — the caption
+   is a D-020 disclosure surface and must not silently lose its text. */
+.vv-card-file-cap { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 600 9.5px "IBM Plex Mono", monospace; letter-spacing: .06em;
   text-transform: uppercase; color: #A4A8AF; }
+/* Labels NEVER wrap (Troy, 2026-07-21) — even the single-tile caption clips with
+   an ellipsis; the full label lives in the anchor title. (Was white-space:normal.) */
+.vv-card-file:only-child .vv-card-file-cap { white-space: nowrap; }
 .vv-card-file:hover .vv-card-file-cap, .vv-card-file:focus-visible .vv-card-file-cap { color: rgba(255, 176, 0, 0.87); }
 .vv-tile-fav { width: 11px; height: 11px; vertical-align: -1px; margin-right: 4px; border-radius: 2px; }
 
@@ -13849,45 +14345,222 @@ a.vv-card-src:hover { color: rgba(255, 176, 0, 0.87); border-color: rgba(255, 17
    soft top light, an edge vignette and an inset shadow over a quiet
    parchment base. Zero network requests. Text is dense typewriter mono —
    the box reads as the document it quotes. */
-.vv-card-doc { margin: 0 4px 7px; border: 1px solid #6a5f4c; border-radius: 3px;
-  background-color: #d9d0bb;
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.30 0 0 0 0 0.24 0 0 0 0 0.14 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"),
-    radial-gradient(115% 85% at 50% 0%, rgba(255,251,238,0.45), rgba(255,251,238,0) 55%),
-    radial-gradient(130% 110% at 50% 115%, rgba(92,72,42,0.13), rgba(92,72,42,0) 55%);
-  box-shadow: inset 0 0 24px rgba(96,76,44,0.13), inset 0 0 2px rgba(70,54,30,0.18); }
-/* Centered label with a matching chevron on EACH side (flex items either
-   side of the text); standard down-triangle = expand, up-triangle = collapse. */
-.vv-card-doc > summary { cursor: pointer; padding: 5px 10px; list-style: none;
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  font: 11px "Special Elite", "IBM Plex Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: #6f6046; }
+/* THE PAPER IS THE DASH'S FOOTER NOW (Troy, 2026-07-21). It is no longer a
+   free-floating block under the card, so it gives up its own margin, radius and
+   side/bottom borders and keeps a single top hairline against the field area;
+   the dash's overflow:hidden clips its bottom corners to the dash radius.
+
+   DARKENED + FABRIC (same date). The stock was #d9d0bb, which read as a bright
+   slab sitting under the slate dash. It is now an aged, darker sheet with a woven
+   linen grain: two crosshatched repeating gradients at ~5% laid over the existing
+   fractal-noise tooth, plus a deeper bottom vignette. The ink (#33291c) is
+   unchanged and still clears ~6:1 on the new base, so nothing gets harder to read
+   — the sheet just stops glowing. */
+/* 2026-07-23 (Troy): the COLLAPSED cue is a SOLID BLACK TERMINAL STRIP again -
+   but only the strip; the dropped-down text keeps the parchment (moved onto
+   .vv-card-doc-body below). This is NOT the 07-20 slate bar coming back: that
+   put machine chrome over the paper's own header; this makes the strip the
+   TERMINAL and the paper a page that comes down out of it - two systems on
+   purpose, machine above, document below. */
+.vv-card-doc { margin: 0; border: 0; border-top: 1px solid #24262B; border-radius: 0;
+  background: #04060A; }
+/* THE HEADER IS PART OF THE DOCUMENT (Troy, 2026-07-20). This shipped that
+   morning as a dark slate "terminal strip" in the arcade palette — machine
+   above, paper below. Seen in place it read as two design systems stacked, so
+   the header came back onto the parchment: same aged stock, typewriter ink, no
+   bar. The `<://` marker SURVIVES the move, in paper ink — it now reads as a
+   telex instruction stamped on the document rather than a machine bezel over
+   it. Do not restore the slate bar; it was tried.
+
+   The cue TEXT lives here, not in the card HTML, keyed off data-state. That is
+   deliberate: nothing the chrome says can then be confused for the record's own
+   words, and the state machine has exactly one place to change copy. */
+/* THE CUE IS A TERMINAL LINE ACROSS THE PANEL (Troy, 2026-07-20). Three equal
+   columns: the left bracket is CENTRED in the left third, the words in the
+   middle third, the right bracket CENTRED in the right third. The language
+   control is OUTSIDE the closing bracket — absolutely positioned at the right
+   edge so it stays out of the three-column flow (a fourth flex/grid child would
+   break the thirds). */
+/* COLUMNS ARE auto | 1fr | auto, NOT 1fr 1fr 1fr (Troy, 2026-07-21 — the mobile
+   "…" bug). Three EQUAL columns capped the label at a third of the panel, so on a
+   narrow card "RENDER SOURCE TEXT:" could not fit its third and ellipsized to
+   "RENDER SOU…". Nothing was actually truncated — the label was being clipped by
+   its own column. Brackets are now shrink-to-fit at the two edges and the words
+   get every pixel between them, which is what the three-column look was after
+   anyway. Note this is WIDTH-triggered, not breakpoint-gated: no @media ever
+   guarded it, which is why it reproduced on any narrow pane, not just phones. */
+.vv-card-doc > summary { cursor: pointer; padding: 6px 10px; list-style: none; position: relative;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px;
+  font: 11px "IBM Plex Mono", ui-monospace, monospace; letter-spacing: .06em;
+  text-transform: uppercase; color: rgba(255, 176, 0, 0.75); }
+/* The language control is absolutely positioned at right:9px and is OUTSIDE the
+   grid flow, so once the right bracket moved to the true right edge it had to be
+   given room or the two would overlap. The attribute exists only on cards that
+   actually carry a translation toggle, so no other card pays the padding. */
+.vv-card-doc[data-orig-lang] > summary { padding-right: 68px; }
+@media (max-width: 480px) {
+  /* Last-resort breathing room for the longest label on the smallest panes. */
+  .vv-card-doc > summary { padding-left: 7px; padding-right: 7px; gap: 4px;
+    font-size: 10px; letter-spacing: .02em; }
+  .vv-card-doc[data-orig-lang] > summary { padding-right: 62px; }
+}
 .vv-card-doc > summary::-webkit-details-marker { display: none; }
-.vv-card-doc > summary::before,
-.vv-card-doc > summary::after { content: '\25BE'; font-size: 11px; line-height: 1; color: #6f6046; }
-.vv-card-doc[open] > summary::before,
-.vv-card-doc[open] > summary::after { content: '\25B4'; color: #33291c; }
-.vv-card-doc > summary:hover { color: #33291c; }
-.vv-card-doc > summary:hover::before,
-.vv-card-doc > summary:hover::after { color: #33291c; }
-.vv-card-doc[open] > summary { color: #33291c; border-bottom: 1px solid #a8946f; }
+.vv-card-doc > summary:hover { color: rgba(255, 194, 77, 0.95); }
+.vv-card-doc[open] > summary { color: rgba(255, 176, 0, 0.87); }
+.vv-card-doc > summary:focus-visible { outline: 1px solid rgba(255,176,0,0.5); outline-offset: -2px; }
+/* Label rides LEFT, straight after the opening bracket (Troy, 2026-07-23) -
+   the centred three-column telex line is gone; a terminal prompt starts at
+   the margin. The right bracket stays shrink-to-fit at the far edge. */
+.vv-doc-brk { justify-self: start; }
+.vv-doc-brk-r { justify-self: end; }
+.vv-doc-mid { min-width: 0; display: flex; justify-content: flex-start;
+  align-items: baseline; gap: 2px; overflow: hidden; }
+
+/* The words. Only THIS is underlined — not the brackets, not the cursor — so
+   .vv-doc-words shrink-wraps its content (inline-block) and the rule is its own
+   bottom border, exactly as wide as the label.
+
+   WHY THE ESCAPES: this tiddler has no `type:` field, so it is parsed as
+   text/vnd.tiddlywiki BEFORE it is ever served as CSS — and a double slash is
+   wikitext ITALIC markup. Writing the marker literally silently ate it out of
+   the built wiki once (caught by screenshot, not by any assertion). \2F is '/'.
+   Here the words carry no slash, so no escape is needed on them — but the
+   brackets are HTML (&lt;// in docShell), not CSS content, so they sidestep it.
+   ANY new CSS rule that needs a double slash must use \2F\2F. */
+.vv-doc-words { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; }
+.vv-card-doc[data-state="sealed"]     .vv-doc-words::before { content: 'TRANSCRIBE RECORD:'; }
+.vv-card-doc[data-state="rendering"]  .vv-doc-words::before { content: 'TRANSCRIBING'; }
+.vv-card-doc[data-state="open"]       .vv-doc-words::before { content: 'Transcribed record:'; }
+.vv-card-doc[data-state="failed"]     .vv-doc-words::before { content: 'ARCHIVE UNREACHABLE — CLICK TO RETRY:'; }
+.vv-card-doc[data-state="empty"]      .vv-doc-words::before { content: 'NO SOURCE TEXT ON FILE'; }
+/* 'Source text:' is the one label with real letter-case, so the summary's
+   uppercase is undone for it. */
+.vv-card-doc[data-state="open"] .vv-doc-words { text-transform: none; }
+
+/* Cursor and ellipsis are both in the DOM; CSS shows the one the state wants.
+   sealed → pipe after the colon; rendering → ellipsis INSTEAD of a colon (the
+   label already dropped its colon above), no pipe. */
+.vv-doc-cursor, .vv-doc-ell { font-weight: 700; color: rgba(255, 176, 0, 0.87); }
+.vv-doc-cursor { display: none; }
+.vv-doc-ell { display: none; }
+.vv-card-doc[data-state="sealed"] .vv-doc-cursor { display: inline; }
+.vv-card-doc[data-state="rendering"] .vv-doc-ell { display: inline; }
+
+/* THE BLINK. Two phases at 900ms steps(1,end). The CURSOR/ELLIPSIS run vvDocOn.
+   The two BRACKETS **and the underline** run the opposite phase — vvDocAlt for
+   the brackets (opacity), vvDocRule for the rule (border colour) — so <//, >
+   and the underline pulse TOGETHER, against the cursor (Troy, 2026-07-20; the
+   underline used to blink with the cursor). The rule is border colour, never
+   opacity on the text, so the label stays readable under it; vvDocRule's phase
+   is locked to vvDocAlt's — bright at the edges, dim at 50% — change one and you
+   change the other. */
+@keyframes vvDocOn  { 0%, 100% { opacity: .18 } 50% { opacity: 1 } }
+@keyframes vvDocAlt { 0%, 100% { opacity: 1 } 50% { opacity: .30 } }
+.vv-doc-cursor, .vv-doc-ell { animation: vvDocOn 900ms steps(1, end) infinite; }
+/* (The vvDocRule underline blink went with the underline itself, 2026-07-23 -
+   the label carries no rule on the terminal strip.) */
+.vv-card-doc[data-state="sealed"] .vv-doc-brk,
+.vv-card-doc[data-state="rendering"] .vv-doc-brk { animation: vvDocAlt 900ms steps(1, end) infinite; }
+/* open/failed/empty: no cursor, no ellipsis, no rule, no bracket blink. (failed
+   keeps its brackets and words static — the retry affordance is the pointer.) */
+.vv-card-doc[data-state="empty"] > summary { cursor: default; color: #5A5E66; }
+.vv-card-doc[data-state="empty"] > summary:hover { color: #5A5E66; }
+@media (prefers-reduced-motion: reduce) {
+  .vv-doc-cursor, .vv-doc-ell,
+  .vv-card-doc[data-state="sealed"] .vv-doc-brk,
+  .vv-card-doc[data-state="rendering"] .vv-doc-brk { animation: none; opacity: 1; }
+}
+
+/* Per-card language control (Troy, 2026-07-19). Absolutely positioned at the
+   right edge so it stays OUTSIDE the closing bracket AND out of the summary's
+   three-column grid — a fourth grid child would break the equal thirds the
+   brackets are centred in. Visible while the panel is still SEALED so the reader
+   knows they are about to get our English translation and can take the source's
+   own language instead (D-032). Paper ink — it sits ON the document. */
+.vv-doc-langbar { position: absolute; right: 9px; top: 50%; transform: translateY(-50%);
+  display: flex; gap: 3px; }
+.vv-doc-langbtn { cursor: pointer; padding: 1px 6px; border: 1px solid rgba(255,176,0,0.3); border-radius: 2px;
+  background: transparent; color: rgba(255,176,0,0.6); font: 700 9px "IBM Plex Mono", monospace;
+  letter-spacing: .06em; }
+.vv-doc-langbtn:hover { color: rgba(255,194,77,0.95); border-color: rgba(255,176,0,0.6); }
+.vv-doc-langbtn.is-active { background: rgba(255,176,0,0.14); color: rgba(255,194,77,0.95); border-color: rgba(255,176,0,0.6); }
+
+/* THE SWEEP. A geometric mask travelling down the box, NOT a per-paragraph
+   stagger: 714 of the 4,648 panels are a single paragraph (every Chilean case,
+   most Blue Book), where a paragraph-granular reveal is just a fade. Masking the
+   box is indifferent to how the source happens to be chunked, composites without
+   relayout, and is O(1) in paragraph count — the 2,827-paragraph war.gov record
+   costs what a one-liner costs. 700ms MUST equal SWEEP_MS in the handler.
+
+   Animating mask-POSITION over a fixed gradient, not a registered @property:
+   if @property were unsupported the mask would pin at 0% and the record would be
+   invisible rather than merely un-animated. The mask also exists ONLY under
+   .is-revealing, which the handler always removes (timeout, click-to-skip,
+   Escape, reseal) — so every failure path ends with plain visible text. */
+/* Print-out reveal (Troy, 2026-07-24): the paper prints out like line-printer
+   output — row by row, each row leaning left-to-right, advancing in rapid
+   discrete steps (steps() is the mechanical "printing" tell), not a smooth
+   sweep. Hard mask edge so rows appear as printed lines, not a fade. The
+   near-vertical 93deg angle gives the left-to-right lean within each row while
+   the front descends top to bottom. SWEEP_MS in the handler MUST equal this
+   duration. */
+.vv-card-doc.is-revealing .vv-doc-scroll {
+  -webkit-mask-image: linear-gradient(93deg, #000 0%, #000 49.5%, transparent 50%, transparent 100%);
+          mask-image: linear-gradient(93deg, #000 0%, #000 49.5%, transparent 50%, transparent 100%);
+  -webkit-mask-size: 100% 215%;  mask-size: 100% 215%;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  animation: vvDocPrint 620ms steps(18, end) forwards;
+}
+@keyframes vvDocPrint {
+  from { -webkit-mask-position: 0 -115%; mask-position: 0 -115%; }
+  to   { -webkit-mask-position: 0 0%;    mask-position: 0 0%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vv-card-doc.is-revealing .vv-doc-scroll { -webkit-mask-image: none; mask-image: none; animation: none; }
+}
 .vv-card-doc-cap { padding: 5px 10px; border-bottom: 1px solid #a8946f;
   font: 11px "Special Elite", "IBM Plex Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: #6f6046; }
-.vv-card-doc-body { max-height: 340px; overflow-y: auto; padding: 7px 10px; }
-.vv-card-doc-body p { margin: 0 0 6px; font: 11.5px/1.35 "IBM Plex Mono", monospace;
+/* The scrollbox moved DOWN from .vv-card-doc-body to .vv-doc-scroll so the
+   notices can sit above it and stay on screen. Previously a notice appended
+   after a long body was below the fold of a 340px scroller — the CNES notice
+   was already unreachable that way on many GEIPAN cards. */
+/* THE PAGE (2026-07-23). Parchment lives HERE now, not on the <details>: the
+   body is a sheet coming down OUT of the black terminal strip, and it is
+   deliberately narrower than the strip so it reads as a page, not a panel. */
+.vv-card-doc-body { padding: 7px 12px 8px;
+  max-width: calc(100% - 36px); margin: 0 auto 8px;
+  background-color: #bcae92;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(62,48,26,0.05) 0 1px, rgba(62,48,26,0) 1px 3px),
+    repeating-linear-gradient(0deg, rgba(62,48,26,0.05) 0 1px, rgba(62,48,26,0) 1px 3px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.30 0 0 0 0 0.24 0 0 0 0 0.14 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(115% 85% at 50% 0%, rgba(255,251,238,0.30), rgba(255,251,238,0) 55%),
+    radial-gradient(130% 110% at 50% 115%, rgba(58,44,22,0.20), rgba(58,44,22,0) 60%);
+  box-shadow: inset 0 0 26px rgba(72,56,30,0.20), inset 0 0 2px rgba(52,40,20,0.26),
+              0 6px 14px -8px rgba(0,0,0,0.7);
+  border-radius: 0 0 2px 2px; }
+.vv-doc-scroll { max-height: 340px; overflow-y: auto; }
+.vv-doc-scroll:focus { outline: none; }
+/* CONDENSED (Troy, 2026-07-25). A transcript is a printed page, and printed
+   pages set their lines tight — 1.3 with a 3px gap put nearly half a line of
+   air between every row, so a short record read as a mostly-empty sheet. */
+.vv-card-doc-body p { margin: 0 0 1px; font: 11.5px/1.22 "IBM Plex Mono", monospace;
   letter-spacing: -.01em; color: #33291c; white-space: pre-wrap; }
+/* The FIRST line keeps a slightly different register (typewriter face + darker
+   ink, like a form header) but is the SAME SIZE as the body rows now (Troy,
+   2026-07-24) — it no longer steps up in size, and the panel spacing is tighter. */
+.vv-doc-scroll p:first-of-type { font: 11.5px/1.3 "Special Elite", "IBM Plex Mono", monospace;
+  letter-spacing: .01em; color: #2c2418; }
 /* two classes so it beats `.vv-card-doc-body p` — the truncation disclaimer
    must not render indistinguishable from the source text it disclaims */
 .vv-card-doc-body .vv-card-doc-note { margin: 6px 0 0; padding-top: 6px; border-top: 1px solid #a8946f;
   font: 10px/1.35 "IBM Plex Mono", monospace; color: #6f6046; }
-/* Language toggle (D-032): English default + original-language pill on the
-   translated bodies. Sits on the aged-paper panel, so it uses the panel's
-   ink tones rather than the app's neutral chrome. */
-.vv-doc-langbar { display: flex; gap: 4px; margin: 0 0 7px; }
-.vv-doc-langbtn { cursor: pointer; padding: 2px 9px; border: 1px solid #a8946f; border-radius: 2px;
-  background: transparent; color: #6f6046; font: 700 9px "IBM Plex Mono", monospace;
-  letter-spacing: .06em; text-transform: uppercase; }
-.vv-doc-langbtn:hover { color: #33291c; border-color: #6a5f4c; }
-.vv-doc-langbtn.is-active { background: rgba(106,95,76,0.16); color: #33291c; border-color: #6a5f4c; }
+/* The notice sits under the text but OUTSIDE .vv-doc-scroll, so it is pinned to
+   the bottom of the panel rather than scrolling away past the fold. */
+.vv-doc-notes { margin: 7px 0 0; padding-top: 5px; border-top: 1px solid #a8946f; }
+.vv-doc-notes .vv-card-doc-note { margin: 0; padding-top: 0; border-top: 0; }
+.vv-doc-notes .vv-card-doc-note + .vv-card-doc-note { margin-top: 4px; }
 
 /* Topbar language selector (D-032) — neutral app chrome, unlike the on-paper
    per-card toggle above. Injected into .tc-topbar-right. */
@@ -13929,48 +14602,100 @@ a.vv-card-src:hover { color: rgba(255, 176, 0, 0.87); border-color: rgba(255, 17
 
 /* Region reports table (.vv-region-reports mounts on region cards at all
    levels) — a paginated, sortable/filterable "file-system" listing of the
-   region's records. File № column is typewritten (Special Elite); data cells
-   are IBM Plex Mono. Amber-phosphor header/hover, slate chrome, hairlines —
-   hardcoded hex (the --cp-* vars are dead in this stylesheet). */
+   region's records. Amber-phosphor header/hover, slate chrome, hairlines —
+   hardcoded hex (the --cp-* vars are dead in this stylesheet).
+   2026-07-21 (Troy): three columns (Title/Types/Date), 12 rows/page, zero
+   vertical row padding, drag-resizable columns, amber→green load word. */
 .vv-rrt-wrap { margin: 8px 0 0; border: 1px solid #3B3E43; border-radius: 3px;
   background: rgba(33,35,39,0.5); overflow: hidden; }
-.vv-rrt-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
-  padding: 7px 9px; border-bottom: 1px solid #3B3E43; background: rgba(42,44,49,0.5); }
-.vv-rrt-title { font: 500 11px "IBM Plex Mono", monospace; letter-spacing: .16em;
-  text-transform: uppercase; color: rgba(255,176,0,0.87); }
+.vv-rrt-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+  padding: 2px 9px; border-bottom: 1px solid #3B3E43; background: rgba(42,44,49,0.5); }
+/* Status word: amber while the page is in flight, CRT green once it lands. */
+.vv-rrt-title { font: 500 11px "IBM Plex Mono", monospace; letter-spacing: .06em;
+  text-transform: uppercase; color: rgba(255,176,0,0.87); transition: color .35s ease; }
+.vv-rrt-title.is-ready { color: #78C39A; }
+.vv-rrt-dots { font: 500 11px "IBM Plex Mono", monospace; letter-spacing: .06em;
+  color: rgba(255,176,0,0.87); min-width: 16px; margin-left: -4px; transition: color .35s ease; }
+.vv-rrt-dots.is-ready { color: #78C39A; }
 .vv-rrt-filters { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-left: auto; }
 .vv-rrt-search, .vv-rrt-sel { background: #26282C; border: 1px solid #3B3E43; border-radius: 2px;
-  color: #C3C7CD; font: 11px "IBM Plex Mono", monospace; padding: 3px 6px; }
+  color: #C3C7CD; font: 11px "IBM Plex Mono", monospace; padding: 1px 6px; }
 .vv-rrt-search { min-width: 160px; }
+/* Narrow cards (mobile): the Catalogue's three-column region grid squeezed the
+   longer names — "Moon Records" clipped to "Moon Recor" (Troy, 2026-07-25). Two
+   columns give every pill room for its glyph, full name and count. The grid is
+   built inline by vega-dashboard, so this override carries !important. */
+@media (max-width: 768px) {
+    .vv-region-dash > div[style*="grid"] {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}
+/* Narrow cards (mobile): the 160px search + a full-width select forced the
+   filter cluster to wrap into ~89px of stacked rows. Let them share ONE dense
+   row that matches the desktop band (2026-07-25). */
+@media (max-width: 768px) {
+    .vv-rrt-head { flex-wrap: nowrap; gap: 4px; }
+    .vv-rrt-filters { flex-wrap: nowrap; gap: 4px; min-width: 0; flex: 1 1 auto; }
+    .vv-rrt-search { min-width: 0; flex: 1 1 auto; width: 100%; }
+    .vv-rrt-sel { flex: 0 1 auto; min-width: 0; max-width: 33%; }
+    .vv-rrt-search, .vv-rrt-sel { font-size: 9.5px; padding: 1px 3px; }
+    .vv-rrt-title { flex: 0 0 auto; font-size: 9.5px; letter-spacing: .02em; }
+}
 .vv-rrt-search::placeholder { color: #71757C; }
 .vv-rrt-search:focus, .vv-rrt-sel:focus { outline: none; border-color: rgba(255,176,0,0.4);
   box-shadow: 0 0 8px rgba(255,176,0,0.15); }
 .vv-rrt-scroll { overflow-x: auto; }
-.vv-rrt { width: 100%; border-collapse: collapse; font: 11.5px "IBM Plex Mono", monospace; }
-.vv-rrt-th { text-align: left; padding: 5px 8px; border-bottom: 1px solid #4D5158;
-  color: #94989F; font: 10px "IBM Plex Mono", monospace; letter-spacing: .06em; text-transform: uppercase;
-  white-space: nowrap; cursor: pointer; user-select: none; }
+/* table-layout:fixed + the <colgroup> the renderer emits is what lets each
+   column be dragged to a new width; without it the browser re-derives widths
+   from content on every repaint and the drag has no effect. */
+.vv-rrt { width: 100%; border-collapse: collapse; table-layout: fixed;
+  font: 11.5px "IBM Plex Mono", monospace; }
+.vv-rrt-th { position: relative; text-align: left; padding: 4px 8px; border-bottom: 1px solid #4D5158;
+  color: #94989F; font: 10px "IBM Plex Mono", monospace; letter-spacing: .02em; text-transform: uppercase;
+  white-space: nowrap; cursor: pointer; user-select: none; overflow: hidden; }
 .vv-rrt-th:hover { color: rgba(255,176,0,0.87); background: rgba(255,176,0,0.06); }
 .vv-rrt-th.is-sorted { color: rgba(255,176,0,0.87); }
 .vv-rrt-th:focus-visible { outline: 1px solid rgba(255,176,0,0.4); outline-offset: -1px; }
 .vv-rrt-arrow { margin-left: 5px; font-size: 8px; color: #B9852A; }
+/* resize handle — only hints on hover so the header stays quiet at rest */
+.vv-rrt-grip { border-right: 1px solid transparent; }
+.vv-rrt-th:hover .vv-rrt-grip { border-right-color: rgba(255,176,0,0.35); }
 .vv-rrt-row { cursor: pointer; border-bottom: 1px solid rgba(59,62,67,0.6); }
 .vv-rrt-row:hover { background: rgba(255,176,0,0.08); }
 .vv-rrt-row:focus-visible { outline: 1px solid rgba(255,176,0,0.4); outline-offset: -1px; }
-.vv-rrt td { padding: 4px 8px; color: #C3C7CD; vertical-align: top; white-space: nowrap; }
-.vv-rrt-id { font-family: "Special Elite", "IBM Plex Mono", monospace; color: #E9EBEE; letter-spacing: .02em; }
-.vv-rrt-ttl { color: #E9EBEE; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
-.vv-rrt-src { color: #94989F; max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
-.vv-rrt-typ { color: #C3C7CD; text-transform: uppercase; font-size: 10.5px; letter-spacing: .04em; }
+/* No vertical padding inside a row — density comes from line-height alone. */
+.vv-rrt td { padding: 0 8px; color: #C3C7CD; vertical-align: middle; white-space: nowrap;
+  line-height: 1.65; overflow: hidden; text-overflow: ellipsis; }
+.vv-rrt-ttl { color: #E9EBEE; letter-spacing: -0.01em; }
+.vv-rrt-typ { color: #C3C7CD; }
+/* one chip per type, so a record carrying several renders as several */
+.vv-rrt-type { display: inline-block; text-transform: uppercase; font-size: 10px; letter-spacing: .05em;
+  color: #C3C7CD; border: 1px solid #4D5158; border-radius: 2px; padding: 0 5px; line-height: 1.5;
+  margin-right: 4px; background: rgba(160,164,171,0.07); }
 .vv-rrt-dat { color: #B9852A; letter-spacing: .03em; }
-.vv-rrt-loc { color: #94989F; max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
-.vv-rrt-status td { padding: 14px 8px; text-align: center; color: #71757C; font-style: italic; white-space: normal; }
-.vv-rrt-foot { display: flex; align-items: center; justify-content: center; gap: 14px;
-  padding: 7px 9px; border-top: 1px solid #3B3E43; background: rgba(42,44,49,0.4); }
+.vv-rrt-status td { padding: 14px 8px; text-align: center; color: #71757C; font-style: italic;
+  white-space: normal; line-height: 1.4; }
+.vv-rrt-foot { display: flex; align-items: center; justify-content: center; gap: 12px;
+  padding: 2px 9px; border-top: 1px solid #3B3E43; background: rgba(42,44,49,0.4); }
 .vv-rrt-pg { background: transparent; border: 1px solid #3B3E43; border-radius: 2px; color: #C3C7CD;
   font: 10.5px "IBM Plex Mono", monospace; letter-spacing: .04em; text-transform: uppercase;
-  padding: 3px 10px; cursor: pointer; }
+  padding: 1px 10px; cursor: pointer; }
 .vv-rrt-pg:hover:not(:disabled) { border-color: rgba(255,176,0,0.4); color: rgba(255,176,0,0.87); background: rgba(255,176,0,0.08); }
+
+/* COMPACT MODE — regions holding fewer than COMPACT_MAX records (see
+   region-reports-table.tid). The table sheds its filters, column headers and
+   pager and reads as a plain list. Three selects that filter nothing and a
+   pager for one page are scaffolding; the rows are the point. The rows keep
+   their own styling, so this is subtraction only. */
+.vv-rrt-wrap.is-compact .vv-rrt-filters,
+.vv-rrt-wrap.is-compact .vv-rrt-foot,
+.vv-rrt-wrap.is-compact thead { display: none; }
+/* The head keeps the status word ("Reports:") and its blinking ellipsis, which
+   is the only thing left in that row — so it no longer needs to reserve space
+   for a filter cluster that is not there. */
+.vv-rrt-wrap.is-compact .vv-rrt-head { padding-bottom: 4px; }
+/* Without a header row the first rule reads as a stray line above the list. */
+.vv-rrt-wrap.is-compact .vv-rrt-scroll { border-top: 1px solid #3B3E43; }
 .vv-rrt-pg:disabled { opacity: .4; cursor: default; }
 .vv-rrt-info { font: 10.5px "IBM Plex Mono", monospace; color: #94989F; letter-spacing: .05em; white-space: nowrap; }
 

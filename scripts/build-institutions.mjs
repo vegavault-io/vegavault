@@ -30,6 +30,9 @@ const SECTIONS = {
   6: { type: 'research', cols: { name: 0, country: 1, years: 2, status: 3, blurb: 4, src: 5 } },
   7: { type: 'civilian', cols: { name: 0, country: 1, years: 2, status: 3, blurb: 4, src: 5 } },
   8: { type: 'governance', cols: { name: 0, country: 1, years: 2, status: 3, blurb: 4, src: 5 } },
+  // 11 = media/documentation channels (2026-07-25). Same column schema as 7;
+  // they are storytellers, not research bodies, so they carry their own type.
+  11: { type: 'media', cols: { name: 0, country: 1, years: 2, status: 3, blurb: 4, src: 5 } },
 };
 
 const COUNTRY_MAP = {

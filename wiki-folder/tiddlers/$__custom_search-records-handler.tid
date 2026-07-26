@@ -1,0 +1,168 @@
+title: $:/custom/search-records-handler
+tags: $:/tags/RawMarkup
+type: text/vnd.tiddlywiki
+
+<script>
+(function () {
+    'use strict';
+
+    // SEARCH THE VAULT, not just the cards that happen to exist (Troy,
+    // 2026-07-25: "optimize the search so it returns as 'contains' the term …
+    // with some variation").
+    //
+    // The topbar search used to do two things: geocode the query as a PLACE, and
+    // otherwise run TiddlyWiki's `search:` operator — which only ever looked at
+    // tiddlers already in the wiki, i.e. the handful of cards materialized this
+    // session. Searching "triangle" found nothing, because no record is a tiddler
+    // until you open it. This queries the 5,419 records directly.
+    //
+    // CONTAINS, not equals: every term is matched as `ilike *term*` across the
+    // title, the place name and the summary, so a word anywhere in the record
+    // counts. `ilike` is already case-insensitive.
+    //
+    // "Some variation" is three cheap, honest expansions — no stemming library,
+    // nothing that invents matches:
+    //   1. singular/plural  (triangles ⇄ triangle, discs ⇄ disc)
+    //   2. accent folding   (Vence → Vence, and the reverse: a plain-ASCII query
+    //                        still finds "Col de Vence"), applied by ALSO trying
+    //                        the de-accented form of the query
+    //   3. multi-word AND   ("red triangle" must contain both words somewhere,
+    //                        in any order, rather than as one literal phrase)
+    // Variants are OR'd; words are AND'd. That widens recall without ever
+    // returning a record that holds none of what was typed.
+
+    var SUPABASE_URL = 'https://sdrueohedxvmagtrfmfd.supabase.co';
+    var ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNkcnVlb2hlZHh2bWFndHJmbWZkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM5MTU1NzYsImV4cCI6MjA5OTQ5MTU3Nn0.9p-uF8NSf7RVDE28dtb8zzNaF97sbRpR0drSYlW3U5A';
+    var LIMIT = 60;
+    var COLS = ['title', 'location_name', 'summary'];
+
+    var SOURCE_LABELS = {
+        'war-gov': 'US DoW', 'blue-book': 'Blue Book', 'geipan': 'GEIPAN',
+        'canada-lac': 'Canada LAC', 'italy-am': 'Italy AM', 'uk-tna': 'UK TNA',
+        'chile-sefaa': 'Chile SEFAA',
+    };
+
+    function announce(gislink) {
+        try { if (gislink && window.top !== window) window.top.location.hash = 'flyto-record:' + encodeURIComponent(gislink); }
+        catch (e) { console.warn('[VegaVault] search announce failed:', e); }
+    }
+
+    function deaccent(s) {
+        try { return s.normalize('NFD').replace(/[̀-ͯ]/g, ''); } catch (e) { return s; }
+    }
+
+    // A word plus its singular/plural partner. Kept deliberately dumb: only the
+    // regular -s / -es endings, and never shorter than 3 characters, so "gas"
+    // does not spawn "ga" and blow the result set open.
+    function wordVariants(w) {
+        var out = [w];
+        var d = deaccent(w);
+        if (d !== w) out.push(d);
+        out.slice(0).forEach(function (base) {
+            if (/(ses|xes|zes|ches|shes)$/i.test(base) && base.length > 4) out.push(base.slice(0, -2));
+            else if (/s$/i.test(base) && base.length > 3) out.push(base.slice(0, -1));
+            else if (base.length > 2) out.push(base + 's');
+        });
+        // de-dupe, drop anything too short to be meaningful
+        var seen = {}, keep = [];
+        out.forEach(function (v) {
+            v = v.trim();
+            if (v.length < 2 || seen[v.toLowerCase()]) return;
+            seen[v.toLowerCase()] = 1; keep.push(v);
+        });
+        return keep;
+    }
+
+    // PostgREST reserves , ( ) . * in the or= grammar — strip them from the term
+    // rather than escaping, since none of them carry meaning inside a substring
+    // match here.
+    function clean(s) { return String(s || '').replace(/[(),.*"\\]/g, ' ').replace(/\s+/g, ' ').trim(); }
+
+    function buildUrl(query) {
+        var words = clean(query).split(' ').filter(function (w) { return w.length > 1; }).slice(0, 4);
+        if (!words.length) return null;
+        var url = SUPABASE_URL + '/rest/v1/visible_uap_records' +
+            '?select=gislink,title,source,location_name,event_date' +
+            '&order=event_date.desc.nullslast&limit=' + LIMIT;
+        // One and= clause per word (all words must appear); inside each, every
+        // variant × every column is an or.
+        words.forEach(function (w) {
+            var ors = [];
+            wordVariants(w).forEach(function (v) {
+                COLS.forEach(function (c) { ors.push(c + '.ilike.*' + encodeURIComponent(v) + '*'); });
+            });
+            url += '&or=(' + ors.join(',') + ')';
+        });
+        return url;
+    }
+
+    function el(tag, css, text) {
+        var n = document.createElement(tag);
+        if (css) n.style.cssText = css;
+        if (text != null) n.textContent = text;
+        return n;
+    }
+
+    function render(mount, rows, query) {
+        mount.innerHTML = '';
+        var head = el('div', 'font:600 10.5px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;' +
+            'color:#94989F;border-bottom:1px solid #3B3E43;padding-bottom:5px;margin:10px 0 6px;');
+        head.textContent = rows.length
+            ? 'Records containing "' + query + '" — ' + rows.length + (rows.length === LIMIT ? '+' : '')
+            : 'No records contain "' + query + '"';
+        mount.appendChild(head);
+        if (!rows.length) return;
+
+        var list = el('div', 'display:flex;flex-direction:column;gap:2px;');
+        rows.forEach(function (r) {
+            var row = el('div', 'display:flex;align-items:baseline;gap:8px;padding:2px 7px;cursor:pointer;' +
+                'background:rgba(42,44,49,0.5);border:1px solid #3B3E43;border-radius:3px;' +
+                'font:11.5px "IBM Plex Mono",monospace;color:#C3C7CD;');
+            var title = el('span', 'flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#E9EBEE;', r.title || r.gislink);
+            var src = el('span', 'flex:0 0 auto;font-size:10px;color:#94989F;', SOURCE_LABELS[r.source] || r.source || '');
+            var date = el('span', 'flex:0 0 auto;font-size:10px;color:#B9852A;', (r.event_date || '').slice(0, 10));
+            row.appendChild(title); row.appendChild(src); row.appendChild(date);
+            row.addEventListener('mouseenter', function () { row.style.borderColor = 'rgba(255,176,0,0.4)'; });
+            row.addEventListener('mouseleave', function () { row.style.borderColor = '#3B3E43'; });
+            row.addEventListener('click', function () { announce(r.gislink); });
+            list.appendChild(row);
+        });
+        mount.appendChild(list);
+    }
+
+    function fill(mount) {
+        var query = (mount.getAttribute('data-q') || '').trim();
+        if (query.length < 2) { mount.innerHTML = ''; return; }
+        var url = buildUrl(query);
+        if (!url) { mount.innerHTML = ''; return; }
+        mount.innerHTML = '<div style="font:11px \'IBM Plex Mono\',monospace;color:#94989F;padding:8px 0;">Searching the vault…</div>';
+        fetch(url, { headers: { apikey: ANON_KEY, Authorization: 'Bearer ' + ANON_KEY } })
+            .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+            .then(function (rows) { render(mount, rows || [], query); })
+            .catch(function (e) {
+                mount.innerHTML = '<div style="font:11px \'IBM Plex Mono\',monospace;color:#94989F;padding:8px 0;">Record search unavailable.</div>';
+                console.warn('[VegaVault] record search failed:', e);
+            });
+    }
+
+    // Same survive-the-river pattern as the pills: TW re-renders drop foreign
+    // nodes, and the query changes without the node being replaced, so re-fill
+    // whenever the mount is new OR its data-q moved on.
+    function scan() {
+        document.querySelectorAll('.vv-search-records').forEach(function (mount) {
+            var q = mount.getAttribute('data-q') || '';
+            if (mount.getAttribute('data-vv-q') === q) return;
+            mount.setAttribute('data-vv-q', q);
+            fill(mount);
+        });
+    }
+
+    function init() {
+        var river = document.querySelector('.tc-story-river') || document.body;
+        new MutationObserver(scan).observe(river, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-q'] });
+        scan();
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+})();
+</script>

@@ -88,6 +88,19 @@ function queryPlace(placeClean) {
 const data = JSON.parse(readFileSync(join(SRC, 'items.json'), 'utf8'));
 const SOURCE_AS_OF = data._meta.parsed;
 
+// Tier-1/Tier-2 thumbnails (D-036). LAC serves each digitized page over https
+// with ACAO:* — hotlinkable. image-manifest.json (committed) already maps
+// <isn>-<page> -> the direct scan URL, fetched 2026-07-16. ≤1975 pages are PD by
+// age → shown ACCURATE (Tier 1, hotlinked). >1975 pages are Crown © → shown as a
+// single DEGRADED teaser (Tier 2) generated from the local scan by
+// scripts/degrade-teasers.mjs; here we only assign the deterministic teaser path.
+const IMG_MANIFEST_PATH = join(SRC, 'manifests', 'image-manifest.json');
+const imScan = existsSync(IMG_MANIFEST_PATH) ? (JSON.parse(readFileSync(IMG_MANIFEST_PATH, 'utf8')).images || {}) : {};
+function lacScanHttps(pg) {
+  const e = imScan[`${pg.isn}-${pg.page}`];
+  return (e && e.status === 200 && e.src) ? String(e.src).replace(/^http:/, 'https:') : null;
+}
+
 // group item pages by (sighting date | place | province) -> one sighting record
 const slug = (s) => (s || '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const groups = new Map();
@@ -160,10 +173,20 @@ for (const [key, pages] of groups) {
     // One image per digitized page (capped), pointing at LAC's image VIEWER
     // (001057-119.02 — the item page's "View image" link; same params). The
     // card's file tiles open these; the Source badge keeps the item page.
-    media: pages.slice(0, 6).filter((pg) => pg.itemUrl).map((pg) => ({
-      type: 'image',
-      url: pg.itemUrl.replace('001057-119.01-e.php', '001057-119.02-e.php'),
-    })),
+    // ≤1975 (pd): each tile carries its ACCURATE scan (Tier 1, hotlinked).
+    // >1975: ONE tile with a DEGRADED teaser (Tier 2) — the viewer url keeps the
+    // isn/page params so degrade-teasers.mjs can find the local scan to render.
+    media: pd
+      ? pages.slice(0, 6).filter((pg) => pg.itemUrl).map((pg) => {
+          const m = { type: 'image', url: pg.itemUrl.replace('001057-119.01-e.php', '001057-119.02-e.php') };
+          const s = lacScanHttps(pg);
+          if (s) m.thumb = s;
+          return m;
+        })
+      : (() => {
+          const p0 = pages.find((pg) => pg.itemUrl) || p;
+          return [{ type: 'image', url: (p0.itemUrl || `${OLD_BASE}?isn_id_nbr=${p0.isn}&page_id_nbr=${p0.page}`).replace('001057-119.01-e.php', '001057-119.02-e.php'), thumb: `thumbnails/teasers/${gislink}.webp` }];
+        })(),
     sourceUrl: p.itemUrl || `${OLD_BASE}?isn_id_nbr=${p.isn}&page_id_nbr=${p.page}`,
     indexUrl: p.mikan ? NEW_SEARCH + encodeURIComponent(p.mikan) : null,
     docPages: pages.length,

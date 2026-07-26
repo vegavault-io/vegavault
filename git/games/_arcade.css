@@ -1,0 +1,326 @@
+/* ============================================================================
+   VEGA VAULT ARCADE — shared theme (VV-ICD-001 REV A)
+   ----------------------------------------------------------------------------
+   Every game in games/<slug>/ links this file and MUST render from these
+   tokens. Do not introduce a new hue: amber is the only accent, and it means
+   "active / live / hovered / selected". Everything at rest is slate.
+
+   Unlike the wiki stylesheet (where TiddlyWiki's parser eats a leading "--"),
+   these are real files, so real custom properties work here. Use them.
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* ── slate surfaces ─────────────────────────────────────────────────── */
+  --vv-page:          #1B1D21;
+  --vv-panel:         #212327;
+  --vv-well:          #26282C;
+  --vv-raised:        #2A2C31;
+  --vv-hairline:      #3B3E43;
+  --vv-hairline-card: #44474D;
+  --vv-border-strong: #4D5158;
+  --vv-void:          #14171B;
+
+  /* ── text ladder (cool slate, never pure white) ─────────────────────── */
+  --vv-text-hi:    #E9EBEE;
+  --vv-text:       #C3C7CD;
+  --vv-text-2:     #94989F;
+  --vv-text-label: #A4A8AF;
+  --vv-text-faint: #71757C;
+
+  /* ── amber phosphor — the one hero hue ──────────────────────────────── */
+  --vv-amber:             rgba(255, 176, 0, 0.87);
+  --vv-amber-hi:          rgba(255, 194, 77, 0.9);
+  --vv-amber-dim:         #B9852A;
+  --vv-amber-pressed:     #D9820F;
+  --vv-amber-wash:        rgba(255, 176, 0, 0.08);
+  --vv-amber-wash-active: rgba(255, 176, 0, 0.14);
+  --vv-amber-wash-faint:  rgba(255, 176, 0, 0.05);
+  --vv-amber-border:      rgba(255, 176, 0, 0.4);
+  --vv-amber-glow:        0 0 8px rgba(255, 176, 0, 0.30);
+  --vv-amber-glow-lg:     0 0 18px rgba(255, 176, 0, 0.22);
+  --vv-focus-ring:        0 0 0 2px rgba(255, 176, 0, 0.15);
+
+  /* ── LCARS semantic accents — sparing ───────────────────────────────── */
+  --vv-info:      #99CCFF;
+  --vv-alert:     #E86A5C;
+  --vv-alert-hi:  #FF8A7A;
+  --vv-ok:        #78C39A;
+  --vv-classified:#CC99CC;
+  --vv-layer-2:   #9C9CFF;
+  --vv-putty:     #C7BFA9;
+
+  /* ── type ───────────────────────────────────────────────────────────── */
+  --vv-font-ui:   'Chakra Petch', system-ui, sans-serif;
+  --vv-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --vv-font-disp: 'Michroma', 'Chakra Petch', sans-serif;
+
+  /* ── geometry — hard edges only ─────────────────────────────────────── */
+  --vv-r-sm: 2px;
+  --vv-r-md: 3px;
+
+  /* ── motion — servo, not bounce ─────────────────────────────────────── */
+  --vv-ease:      cubic-bezier(0.2, 0.7, 0.2, 1);
+  --vv-dur-hover: 120ms;
+  --vv-dur-chrome:150ms;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--vv-page);
+  color: var(--vv-text);
+  font-family: var(--vv-font-ui);
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+
+/* The deep well every game field sits in. */
+.vv-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(130% 120% at 50% -5%, #080B10 0%, #04070B 55%, #010203 100%);
+}
+
+/* ── HUD bar ──────────────────────────────────────────────────────────── */
+.vv-hud {
+  /* Above .vv-overlay (z-index 10). The overlay is anchored to .vv-stage, so
+     it covers the HUD as well as the field — which left Reset / Audio / Hold
+     visible but mouse-dead behind it on every title and game-over screen, and
+     audio (muted by default) unreachable until after a run had started.
+     Lifting the HUD is the one-line fix; the overlay still covers the field,
+     which is the part that should be blocked. */
+  position: relative;
+  z-index: 20;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  min-height: 30px;
+  background: rgba(42, 44, 49, 0.72);
+  border-bottom: 1px solid var(--vv-hairline);
+  backdrop-filter: blur(6px);
+  user-select: none;
+}
+
+/* ── embedded in the shell ────────────────────────────────────────────────
+   The shell adds `vv-embedded` to this document's <html> when the game runs
+   inside #arcade-stage, and sets --vv-embed-reserve to the MEASURED width of
+   its own VAULT + exit cluster. Two things follow, and BOTH are gated on the
+   class so a standalone games/<slug>/index.html — which has no parent chrome —
+   is completely unaffected:
+
+   1. Reserve. The parent's buttons float over the right end of this row. Pad
+      that width out of the HUD so the game's own Mute/New/Reset stop short of
+      them instead of sitting underneath them.
+      padding-right ALONE is not a guarantee, and shipping it as one was the
+      bug: .vv-hud is a nowrap flex row whose spacer is already collapsed to 0
+      on a narrow pane, so once the stats + buttons exceed the content box the
+      line OVERFLOWS it — straight through the reserve and back under the
+      parent's cluster. Measured at a 537px pane: content box ended at 419px,
+      petri's Mute ran to 527px. So the reserve is paired with wrap. A row that
+      cannot fit becomes two rows instead of one row that lies about its width;
+      the parent's cluster is 31px tall and anchored to the FIRST row, so
+      anything that wraps lands below it and can never collide.
+   2. One surface. Embedded, this HUD is not a panel on top of a scene — it is
+      the top of the scene. The flat 0.72 slate + hard 1px rule read as a bar
+      bolted over the field, doubly so against the starfield the games paint.
+      Fade the fill out upward so the top edge dissolves into that field, and
+      drop the rule. It stays a gradient over an alpha — no blur stack — so it
+      costs nothing per frame. Legibility is bought back with a text shadow
+      rather than more opacity: the values keep ~0.9 of fill under them and
+      still read over the lit limb of the globe. */
+html.vv-embedded .vv-hud {
+  padding-right: calc(10px + var(--vv-embed-reserve, 120px));
+  flex-wrap: wrap;
+  row-gap: 4px;
+  border-bottom: none;
+  backdrop-filter: none;
+  background: linear-gradient(to top,
+              rgba(30, 32, 36, 0.92) 0%,
+              rgba(30, 32, 36, 0.90) 58%,
+              rgba(30, 32, 36, 0.46) 84%,
+              rgba(30, 32, 36, 0.00) 100%);
+}
+
+html.vv-embedded .vv-hud-value,
+html.vv-embedded .vv-hud-label {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.62);
+}
+
+/* The well behind it starts at the very top of the pane, so what the HUD
+   dissolves INTO is the same deep field the game draws on — one surface from
+   the top edge down, not a bar and then a scene. */
+html.vv-embedded .vv-stage {
+  background: radial-gradient(130% 128% at 50% -14%, #0A0E14 0%, #04070B 58%, #010203 100%);
+}
+
+.vv-hud-stat { display: inline-flex; align-items: baseline; gap: 5px; }
+
+.vv-hud-label {
+  font: 600 9.5px/1 var(--vv-font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--vv-text-label);
+}
+
+.vv-hud-value {
+  font: 500 12px/1 var(--vv-font-mono);
+  letter-spacing: 0.06em;
+  color: var(--vv-amber);
+  font-variant-numeric: tabular-nums;
+}
+
+.vv-hud-value.is-quiet { color: var(--vv-text); }
+.vv-hud-spacer { margin-left: auto; }
+
+/* ── buttons ──────────────────────────────────────────────────────────── */
+.vv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 10px;
+  background: transparent;
+  border: 1px solid var(--vv-hairline);
+  border-radius: var(--vv-r-md);
+  color: var(--vv-text);
+  font: 600 10.5px/1 var(--vv-font-ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color var(--vv-dur-chrome) var(--vv-ease),
+              border-color var(--vv-dur-chrome) var(--vv-ease),
+              background var(--vv-dur-chrome) var(--vv-ease);
+}
+
+.vv-btn:hover {
+  color: var(--vv-amber);
+  border-color: var(--vv-amber-border);
+  background: var(--vv-amber-wash);
+}
+
+.vv-btn:active { color: var(--vv-amber-pressed); }
+
+.vv-btn:focus-visible {
+  outline: none;
+  border-color: var(--vv-amber);
+  box-shadow: var(--vv-focus-ring);
+}
+
+.vv-btn.is-primary {
+  color: var(--vv-amber);
+  border-color: var(--vv-amber-border);
+  background: var(--vv-amber-wash);
+}
+
+.vv-btn.is-primary:hover {
+  color: var(--vv-amber-hi);
+  border-color: var(--vv-amber);
+  background: var(--vv-amber-wash-active);
+  box-shadow: var(--vv-amber-glow);
+}
+
+/* ── play field ───────────────────────────────────────────────────────── */
+.vv-field {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.vv-field canvas { display: block; touch-action: none; }
+
+/* Scanlines + vignette. Ambient only — never intercepts input. */
+.vv-field::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  background: repeating-linear-gradient(to bottom,
+              rgba(150, 172, 196, 0.03) 0 1px, transparent 1px 4px);
+  mix-blend-mode: soft-light;
+}
+
+.vv-field::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  background: radial-gradient(140% 118% at 50% 18%, transparent 74%, rgba(0, 0, 0, 0.34) 100%);
+}
+
+/* ── overlay (title / paused / terminated) ────────────────────────────── */
+.vv-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+  text-align: center;
+  background: rgba(4, 7, 11, 0.82);
+  backdrop-filter: blur(3px);
+}
+
+.vv-overlay.is-open { display: flex; }
+
+.vv-overlay-title {
+  font: 400 15px/1.3 var(--vv-font-disp);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--vv-text-hi);
+  text-shadow: 0 0 18px rgba(255, 176, 0, 0.18);
+}
+
+.vv-overlay-sub {
+  max-width: 34ch;
+  font: 400 11.5px/1.55 var(--vv-font-mono);
+  letter-spacing: 0.04em;
+  color: var(--vv-text-2);
+}
+
+.vv-overlay-stat {
+  font: 500 11px/1 var(--vv-font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--vv-amber-dim);
+}
+
+/* Small print: control legends. */
+.vv-legend {
+  font: 500 9.5px/1.6 var(--vv-font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--vv-text-faint);
+}
+
+.vv-legend kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  margin: 0 1px;
+  border: 1px solid var(--vv-hairline-card);
+  border-radius: var(--vv-r-sm);
+  background: var(--vv-well);
+  font: inherit;
+  color: var(--vv-text-label);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

@@ -20,6 +20,26 @@ type: text/vnd.tiddlywiki
         } catch (e) { console.warn('[Parent Bridge] postMessage failed:', e); }
     }
 
+    // THE TERMINAL YIELDS TO THE CARDS (Troy, 2026-07-25). The chat panel is a
+    // strip across the bottom of the wiki pane, so it sits over whatever card the
+    // reader is working in. Any real interaction with a card — a tap or a scroll —
+    // tells the shell to close it. Reported from HERE because the wiki is an
+    // iframe: its events never reach the parent's listeners.
+    //
+    // Interaction, NOT card-open: the Catalogue materializes by itself at boot,
+    // and closing the terminal on that would kill the welcome before it is read.
+    var lastPing = 0;
+    function pingInteraction() {
+        var now = Date.now();
+        if (now - lastPing < 400) return;   // one message per gesture, not per pixel
+        lastPing = now;
+        postToParent('wiki-interaction');
+    }
+    document.addEventListener('pointerdown', pingInteraction, { capture: true, passive: true });
+    document.addEventListener('wheel', pingInteraction, { capture: true, passive: true });
+    document.addEventListener('scroll', pingInteraction, { capture: true, passive: true });
+    document.addEventListener('touchmove', pingInteraction, { capture: true, passive: true });
+
     function attachHandlers() {
         if (typeof $tw === 'undefined' || !$tw.rootWidget) {
             return setTimeout(attachHandlers, 100);
@@ -28,6 +48,55 @@ type: text/vnd.tiddlywiki
         $tw.rootWidget.addEventListener('tm-toggle-parent-fullscreen', function() { postToParent('toggle-fullscreen'); });
         // Topbar wordmark: open the ARCHIVIST chat in the shell.
         $tw.rootWidget.addEventListener('tm-open-chat',                function() { postToParent('open-chat'); });
+
+        // The Catalogue card's title mascot IS the chat launcher now — the
+        // floating disc that used to sit bottom-left was retired for covering
+        // the arcade shelf and the record table. The mascot is a plain <img>
+        // rendered by wikitext, so it cannot carry a widget action; a delegated
+        // click on its slot posts to the shell. cursor + title are set in CSS
+        // so it reads as pressable.
+        //
+        // While the chat is OPEN the mascot swaps to a close X (Troy,
+        // 2026-07-22): the shell broadcasts 'chat-open-state' on every
+        // open/close (a MutationObserver on #chat-panel's class), and this
+        // toggles .vv-chat-open on the mascot's slot — CSS hides the img and
+        // draws the X. The click then posts 'close-chat', a NEW shell message:
+        // 'open-chat' is open-only by design (three launchers rely on that)
+        // and must not become a toggle.
+        // The state rides on document.body, NOT on the mascot's own node: the
+        // story river re-renders title bars freely, and a class on a recreated
+        // span silently vanishes while a body class survives every re-render.
+        window.addEventListener('message', function (e) {
+            if (!e || !e.data || e.data.type !== 'chat-open-state') return;
+            document.body.classList.toggle('vv-chat-open', !!e.data.open);
+        });
+        // Ask for the live state at load — the shell's chat may already be
+        // open (it is, on desktop boot) before this frame finishes loading.
+        postToParent('request-chat-state');
+        document.addEventListener('click', function (e) {
+            // Hit-test the SLOT, not the img: while the chat is open the img is
+            // display:none and the X (the slot's ::after) is what gets clicked.
+            var slot = e.target.closest && e.target.closest('.tc-titlebar .title-icon');
+            if (!slot || !slot.querySelector('img.vv-mascot')) return;
+            e.preventDefault();
+            e.stopPropagation();
+            postToParent(document.body.classList.contains('vv-chat-open') ? 'close-chat' : 'open-chat');
+        }, true);
+        // Arcade: the CHOOSER is a drop-down sidebar panel here in the wiki
+        // ($:/custom/SideBar/Arcade), so only the launch and the exit cross the
+        // frame boundary. A launched game takes over the whole wiki pane, which
+        // the shell owns; while one is running the topbar pill reads VAULT and
+        // sends the exit.
+        $tw.rootWidget.addEventListener('tm-arcade-launch', function(event) {
+            var p = event.paramObject || {};
+            if (!p.slug) return;
+            try {
+                if (window.parent && window.parent !== window) {
+                    window.parent.postMessage({ type: 'arcade-launch-game', slug: p.slug }, '*');
+                }
+            } catch (e) { console.warn('[Parent Bridge] arcade-launch failed:', e); }
+        });
+        $tw.rootWidget.addEventListener('tm-close-arcade', function() { postToParent('arcade-exit'); });
 
         // Per-card "Edit" button: open the Oracle chat in correction/addition
         // mode, carrying THIS card's title + gislink so the assistant knows

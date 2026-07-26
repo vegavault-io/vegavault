@@ -1,0 +1,15 @@
+-- 2026-07-25-001-institutions-media-type.sql
+-- RECORD-ONLY (applied live via MCP as `institutions_allow_media_type`).
+--
+-- institutions.inst_type carries a CHECK constraint enumerating the allowed
+-- types; it rejected the new 'media' type with 23514 on seed_institutions.
+-- Media = channels/programmes that document or narrate UAP material. They get
+-- their own type deliberately: filing a storytelling channel under 'civilian'
+-- (i.e. "civilian RESEARCH organization") would label a narrator an investigator.
+--
+-- alter table public.institutions drop constraint institutions_inst_type_check;
+-- alter table public.institutions add constraint institutions_inst_type_check
+--   check (inst_type = any (array['gov','academic','observatory','seti','research',
+--                                 'civilian','governance','archive','media']));
+--
+-- Verified: INST-0146 (The Dreamland Motel, media) seeded; institutions = 146.

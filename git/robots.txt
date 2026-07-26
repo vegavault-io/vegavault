@@ -1,0 +1,19 @@
+# Vega Vault — https://vegavault.io/
+# A public atlas of declassified UAP records. Crawling the site is welcome.
+#
+# The app is a single page; record and region views are hash fragments
+# (#flyto-record:…), which crawlers do not fetch, so there is nothing to
+# enumerate beyond the root. The record data itself is public JSON under
+# /data/ and may be crawled or downloaded directly.
+
+User-agent: *
+Allow: /
+
+# The TiddlyWiki card frame is an internal render surface, not a page: it has
+# no standalone URL a reader should land on from search.
+Disallow: /vegavaultwiki.html
+
+# The arcade is a side room, not archive content.
+Disallow: /games/
+
+Sitemap: https://vegavault.io/sitemap.xml

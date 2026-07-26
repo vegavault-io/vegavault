@@ -1,166 +1,186 @@
 {
- "_meta": {
-  "comment": "Offworld fly-to data for card-only records. Orbits are ILLUSTRATIVE: correct mission inclination/altitude/period, epoch near mission date — not precision tracks. Lunar coords are the mission landing/AOI sites (used for card display now, lunar-surface page later; Path A flies to the ephemeris Moon).",
-  "asOf": "2026-07-13"
- },
- "WGV-0138": {
-  "kind": "moon",
-  "mission": "Apollo 12 Transcript, 1969",
-  "illustrative": true,
-  "selenoLat": -3.012,
-  "selenoLng": -23.422,
-  "site": "Ocean of Storms (Apollo 12)"
- },
- "WGV-0139": {
-  "kind": "moon",
-  "mission": "Apollo 17 Transcript, 1972",
-  "illustrative": true,
-  "selenoLat": 20.19,
-  "selenoLng": 30.77,
-  "site": "Taurus–Littrow (Apollo 17)"
- },
- "WGV-0142": {
-  "kind": "moon",
-  "mission": "Apollo 11 Technical Crew Debriefing, 1969",
-  "illustrative": true,
-  "selenoLat": 0.674,
-  "selenoLng": 23.473,
-  "site": "Sea of Tranquility (Apollo 11)"
- },
- "WGV-0143": {
-  "kind": "moon",
-  "mission": "Apollo 17 Crew Debriefing for Science, 1973",
-  "illustrative": true,
-  "selenoLat": 20.19,
-  "selenoLng": 30.77,
-  "site": "Taurus–Littrow (Apollo 17)"
- },
- "WGV-0144": {
-  "kind": "moon",
-  "mission": "Apollo 17 Technical Crew Debriefing, 1973",
-  "illustrative": true,
-  "selenoLat": 20.19,
-  "selenoLng": 30.77,
-  "site": "Taurus–Littrow (Apollo 17)"
- },
- "WGV-0146": {
-  "kind": "moon",
-  "mission": "Apollo 12, 1969 (VM001)",
-  "illustrative": true,
-  "selenoLat": -3.012,
-  "selenoLng": -23.422,
-  "site": "Ocean of Storms (Apollo 12)"
- },
- "WGV-0147": {
-  "kind": "moon",
-  "mission": "Apollo 12, 1969 (VM002)",
-  "illustrative": true,
-  "selenoLat": -3.012,
-  "selenoLng": -23.422,
-  "site": "Ocean of Storms (Apollo 12)"
- },
- "WGV-0148": {
-  "kind": "moon",
-  "mission": "Apollo 12, 1969 (VM003)",
-  "illustrative": true,
-  "selenoLat": -3.012,
-  "selenoLng": -23.422,
-  "site": "Ocean of Storms (Apollo 12)"
- },
- "WGV-0149": {
-  "kind": "moon",
-  "mission": "Apollo 12, 1969 (VM004)",
-  "illustrative": true,
-  "selenoLat": -3.012,
-  "selenoLng": -23.422,
-  "site": "Ocean of Storms (Apollo 12)"
- },
- "WGV-0150": {
-  "kind": "moon",
-  "mission": "Apollo 12, 1969 (VM005)",
-  "illustrative": true,
-  "selenoLat": -3.012,
-  "selenoLng": -23.422,
-  "site": "Ocean of Storms (Apollo 12)"
- },
- "WGV-0151": {
-  "kind": "moon",
-  "mission": "Apollo 17, 1972 (VM006)",
-  "illustrative": true,
-  "selenoLat": 20.19,
-  "selenoLng": 30.77,
-  "site": "Taurus–Littrow (Apollo 17)"
- },
- "WGV-0215": {
-  "kind": "moon",
-  "mission": "Apollo 12 Medical Debriefing",
-  "illustrative": true,
-  "selenoLat": -3.012,
-  "selenoLng": -23.422,
-  "site": "Ocean of Storms (Apollo 12)"
- },
- "WGV-0216": {
-  "kind": "moon",
-  "mission": "Apollo 17 Audio Excerpt, Dec 7 1972 (cislunar)",
-  "illustrative": true,
-  "selenoLat": 20.19,
-  "selenoLng": 30.77,
-  "site": "Taurus–Littrow (Apollo 17)"
- },
- "WGV-0140": {
-  "kind": "orbit",
-  "mission": "Gemini 7 Transcript, 1965",
-  "illustrative": true,
-  "tle1": "1 90001U 65100A   65339.50000000  .00000000  00000-0  00000-0 0  9993",
-  "tle2": "2 90001  28.8700 294.0000 0008978  90.0000   0.0000 15.89030437  1004",
-  "name": "Gemini VII (Dec 1965)"
- },
- "WGV-0141": {
-  "kind": "orbit",
-  "mission": "Gemini 7 Audio Excerpt, 1965",
-  "illustrative": true,
-  "tle1": "1 90001U 65100A   65339.50000000  .00000000  00000-0  00000-0 0  9993",
-  "tle2": "2 90001  28.8700 294.0000 0008978  90.0000   0.0000 15.89030437  1004",
-  "name": "Gemini VII (Dec 1965)"
- },
- "WGV-0145": {
-  "kind": "orbit",
-  "mission": "Skylab Technical Crew Debriefing, 1973",
-  "illustrative": true,
-  "tle1": "1 90002U 73027A   73204.50000000  .00000000  00000-0  00000-0 0  9991",
-  "tle2": "2 90002  50.0000 301.0000 0005868  90.0000   0.0000 15.42749078  1006",
-  "name": "Skylab (1973)"
- },
- "WGV-0217": {
-  "kind": "orbit",
-  "mission": "Mercury Atlas 9 Audio Excerpt (D010)",
-  "illustrative": true,
-  "tle1": "1 90003U 63015A   63135.50000000  .00000000  00000-0  00000-0 0  9990",
-  "tle2": "2 90003  32.5000 308.0000 0080399  90.0000   0.0000 16.22046967  1007",
-  "name": "Mercury-Atlas 9 · Faith 7 (May 1963)"
- },
- "WGV-0218": {
-  "kind": "orbit",
-  "mission": "Mercury Atlas 9 Audio Excerpt (D011)",
-  "illustrative": true,
-  "tle1": "1 90003U 63015A   63135.50000000  .00000000  00000-0  00000-0 0  9990",
-  "tle2": "2 90003  32.5000 308.0000 0080399  90.0000   0.0000 16.22046967  1007",
-  "name": "Mercury-Atlas 9 · Faith 7 (May 1963)"
- },
- "WGV-0219": {
-  "kind": "orbit",
-  "mission": "Mercury Atlas 8 Audio Excerpt, 1962",
-  "illustrative": true,
-  "tle1": "1 90004U 62059A   62276.50000000  .00000000  00000-0  00000-0 0  9993",
-  "tle2": "2 90004  32.5000 315.0000 0092422  90.0000   0.0000 16.19098746  1004",
-  "name": "Mercury-Atlas 8 · Sigma 7 (Oct 1962)"
- },
- "WGV-0220": {
-  "kind": "orbit",
-  "mission": "Mercury Atlas 7, 1962",
-  "illustrative": true,
-  "tle1": "1 90005U 62019A   62144.50000000  .00000000  00000-0  00000-0 0  9994",
-  "tle2": "2 90005  32.5000 322.0000 0080484  90.0000   0.0000 16.24634008  1001",
-  "name": "Mercury-Atlas 7 · Aurora 7 (May 1962)"
- }
+  "_meta": {
+    "comment": "Offworld fly-to data for card-only records. Orbits are ILLUSTRATIVE: correct mission inclination/altitude/period, epoch near mission date — not precision tracks. Lunar coords are the mission landing/AOI sites (used for card display now, lunar-surface page later; Path A flies to the ephemeris Moon).",
+    "asOf": "2026-07-13"
+  },
+  "WGV-0138": {
+    "kind": "moon",
+    "mission": "Apollo 12 Transcript, 1969",
+    "illustrative": true,
+    "selenoLat": -3.012,
+    "selenoLng": -23.422,
+    "site": "Ocean of Storms (Apollo 12)",
+    "regionCode": "OW-LO"
+  },
+  "WGV-0139": {
+    "kind": "moon",
+    "mission": "Apollo 17 Transcript, 1972",
+    "illustrative": true,
+    "selenoLat": 20.19,
+    "selenoLng": 30.77,
+    "site": "Taurus–Littrow (Apollo 17)",
+    "regionCode": "OW-LO"
+  },
+  "WGV-0142": {
+    "kind": "moon",
+    "mission": "Apollo 11 Technical Crew Debriefing, 1969",
+    "illustrative": true,
+    "selenoLat": 0.674,
+    "selenoLng": 23.473,
+    "site": "Sea of Tranquility (Apollo 11)",
+    "regionCode": "OW-LO"
+  },
+  "WGV-0143": {
+    "kind": "moon",
+    "mission": "Apollo 17 Crew Debriefing for Science, 1973",
+    "illustrative": true,
+    "selenoLat": 20.19,
+    "selenoLng": 30.77,
+    "site": "Taurus–Littrow (Apollo 17)",
+    "regionCode": "OW-LO"
+  },
+  "WGV-0144": {
+    "kind": "moon",
+    "mission": "Apollo 17 Technical Crew Debriefing, 1973",
+    "illustrative": true,
+    "selenoLat": 20.19,
+    "selenoLng": 30.77,
+    "site": "Taurus–Littrow (Apollo 17)",
+    "regionCode": "OW-LO"
+  },
+  "WGV-0146": {
+    "kind": "moon",
+    "mission": "Apollo 12, 1969 (VM001)",
+    "illustrative": true,
+    "selenoLat": -3.012,
+    "selenoLng": -23.422,
+    "site": "Ocean of Storms (Apollo 12)",
+    "regionCode": "OW-LS"
+  },
+  "WGV-0147": {
+    "kind": "moon",
+    "mission": "Apollo 12, 1969 (VM002)",
+    "illustrative": true,
+    "selenoLat": -3.012,
+    "selenoLng": -23.422,
+    "site": "Ocean of Storms (Apollo 12)",
+    "regionCode": "OW-LS"
+  },
+  "WGV-0148": {
+    "kind": "moon",
+    "mission": "Apollo 12, 1969 (VM003)",
+    "illustrative": true,
+    "selenoLat": -3.012,
+    "selenoLng": -23.422,
+    "site": "Ocean of Storms (Apollo 12)",
+    "regionCode": "OW-LS"
+  },
+  "WGV-0149": {
+    "kind": "moon",
+    "mission": "Apollo 12, 1969 (VM004)",
+    "illustrative": true,
+    "selenoLat": -3.012,
+    "selenoLng": -23.422,
+    "site": "Ocean of Storms (Apollo 12)",
+    "regionCode": "OW-LS"
+  },
+  "WGV-0150": {
+    "kind": "moon",
+    "mission": "Apollo 12, 1969 (VM005)",
+    "illustrative": true,
+    "selenoLat": -3.012,
+    "selenoLng": -23.422,
+    "site": "Ocean of Storms (Apollo 12)",
+    "regionCode": "OW-LS"
+  },
+  "WGV-0151": {
+    "kind": "moon",
+    "mission": "Apollo 17, 1972 (VM006)",
+    "illustrative": true,
+    "selenoLat": 20.19,
+    "selenoLng": 30.77,
+    "site": "Taurus–Littrow (Apollo 17)",
+    "regionCode": "OW-LS"
+  },
+  "WGV-0215": {
+    "kind": "moon",
+    "mission": "Apollo 12 Medical Debriefing",
+    "illustrative": true,
+    "selenoLat": -3.012,
+    "selenoLng": -23.422,
+    "site": "Ocean of Storms (Apollo 12)",
+    "regionCode": "OW-LO"
+  },
+  "WGV-0216": {
+    "kind": "moon",
+    "mission": "Apollo 17 Audio Excerpt, Dec 7 1972 (cislunar)",
+    "illustrative": true,
+    "selenoLat": 20.19,
+    "selenoLng": 30.77,
+    "site": "Taurus–Littrow (Apollo 17)",
+    "regionCode": "OW-LO"
+  },
+  "WGV-0140": {
+    "kind": "orbit",
+    "mission": "Gemini 7 Transcript, 1965",
+    "illustrative": true,
+    "tle1": "1 90001U 65100A   65339.50000000  .00000000  00000-0  00000-0 0  9993",
+    "tle2": "2 90001  28.8700 294.0000 0008978  90.0000   0.0000 15.89030437  1004",
+    "name": "Gemini VII (Dec 1965)",
+    "regionCode": "OW-EO"
+  },
+  "WGV-0141": {
+    "kind": "orbit",
+    "mission": "Gemini 7 Audio Excerpt, 1965",
+    "illustrative": true,
+    "tle1": "1 90001U 65100A   65339.50000000  .00000000  00000-0  00000-0 0  9993",
+    "tle2": "2 90001  28.8700 294.0000 0008978  90.0000   0.0000 15.89030437  1004",
+    "name": "Gemini VII (Dec 1965)",
+    "regionCode": "OW-EO"
+  },
+  "WGV-0145": {
+    "kind": "orbit",
+    "mission": "Skylab Technical Crew Debriefing, 1973",
+    "illustrative": true,
+    "tle1": "1 90002U 73027A   73204.50000000  .00000000  00000-0  00000-0 0  9991",
+    "tle2": "2 90002  50.0000 301.0000 0005868  90.0000   0.0000 15.42749078  1006",
+    "name": "Skylab (1973)",
+    "regionCode": "OW-EO"
+  },
+  "WGV-0217": {
+    "kind": "orbit",
+    "mission": "Mercury Atlas 9 Audio Excerpt (D010)",
+    "illustrative": true,
+    "tle1": "1 90003U 63015A   63135.50000000  .00000000  00000-0  00000-0 0  9990",
+    "tle2": "2 90003  32.5000 308.0000 0080399  90.0000   0.0000 16.22046967  1007",
+    "name": "Mercury-Atlas 9 · Faith 7 (May 1963)",
+    "regionCode": "OW-EO"
+  },
+  "WGV-0218": {
+    "kind": "orbit",
+    "mission": "Mercury Atlas 9 Audio Excerpt (D011)",
+    "illustrative": true,
+    "tle1": "1 90003U 63015A   63135.50000000  .00000000  00000-0  00000-0 0  9990",
+    "tle2": "2 90003  32.5000 308.0000 0080399  90.0000   0.0000 16.22046967  1007",
+    "name": "Mercury-Atlas 9 · Faith 7 (May 1963)",
+    "regionCode": "OW-EO"
+  },
+  "WGV-0219": {
+    "kind": "orbit",
+    "mission": "Mercury Atlas 8 Audio Excerpt, 1962",
+    "illustrative": true,
+    "tle1": "1 90004U 62059A   62276.50000000  .00000000  00000-0  00000-0 0  9993",
+    "tle2": "2 90004  32.5000 315.0000 0092422  90.0000   0.0000 16.19098746  1004",
+    "name": "Mercury-Atlas 8 · Sigma 7 (Oct 1962)",
+    "regionCode": "OW-EO"
+  },
+  "WGV-0220": {
+    "kind": "orbit",
+    "mission": "Mercury Atlas 7, 1962",
+    "illustrative": true,
+    "tle1": "1 90005U 62019A   62144.50000000  .00000000  00000-0  00000-0 0  9994",
+    "tle2": "2 90005  32.5000 322.0000 0080484  90.0000   0.0000 16.24634008  1001",
+    "name": "Mercury-Atlas 7 · Aurora 7 (May 1962)",
+    "regionCode": "OW-EO"
+  }
 }

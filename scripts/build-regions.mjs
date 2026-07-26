@@ -8,6 +8,8 @@
 import { readFileSync, writeFileSync, existsSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
+import { OW_BUCKETS, OW_NAMES } from './lib/ow-bucket.mjs';
+import { OC_BUCKETS, OC_NAMES } from './lib/ocean-bucket.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = join(ROOT, 'git', 'data');
@@ -64,15 +66,21 @@ const countryCounts = new Map(); // iso -> {total, bySource}
 const regionCounts = new Map();  // regionCode -> {total, bySource}
 let unassigned = 0;
 for (const r of records) {
-  if (!r.iso) { unassigned++; continue; }
-  if (!countryCounts.has(r.iso)) countryCounts.set(r.iso, { total: 0, bySource: {} });
-  const c = countryCounts.get(r.iso);
-  c.total++; c.bySource[r.src] = (c.bySource[r.src] || 0) + 1;
+  // Region counting is INDEPENDENT of country, and has to be: off-world records
+  // carry a regionCode (their bucket) and deliberately no isoCountry, so while
+  // this sat inside the country guard every one of them fell through to
+  // `unassigned` and the off-world regions reported 0. For Earth subregions
+  // nothing changes — a US-CA record always carries iso US, so the same records
+  // are counted either way.
   if (r.reg) {
     if (!regionCounts.has(r.reg)) regionCounts.set(r.reg, { total: 0, bySource: {} });
     const s = regionCounts.get(r.reg);
     s.total++; s.bySource[r.src] = (s.bySource[r.src] || 0) + 1;
   }
+  if (!r.iso) { unassigned++; continue; }
+  if (!countryCounts.has(r.iso)) countryCounts.set(r.iso, { total: 0, bySource: {} });
+  const c = countryCounts.get(r.iso);
+  c.total++; c.bySource[r.src] = (c.bySource[r.src] || 0) + 1;
 }
 
 // ---- coverage assertions ----
@@ -153,6 +161,44 @@ for (const f of frDepts.features) {
     counts: regionCounts.get(code) || { total: 0, bySource: {} },
   };
 }
+
+// Off-world regions. These are the only regions with no geometry: no centroid,
+// no bounds, and deliberately so — there is nowhere on Earth to point at, and
+// inventing a spot would be invariant 1 exactly. The globe reaches them through
+// space.js (orbit tracks, the Moon), not through a boundary.
+//
+// level 'subregion' is load-bearing. vw_region_dashboard keys its record join on
+//   CASE r.level WHEN 'world' THEN true
+//                WHEN 'country' THEN iso_country = geo_code
+//                ELSE region_code = geo_code END
+// so ANY non-world/non-country level lands in the ELSE and matches region_code —
+// which is what these carry. Verified against pg_get_viewdef before writing this,
+// because that DDL is not in the repo. A novel level like 'offworld' would work
+// today for the same reason, but 'subregion' is the value already in use and is
+// the one the wiki's own filters expect.
+for (const [code, name] of Object.entries(OW_NAMES)) {
+  regions[code] = {
+    name, level: 'subregion', parent: 'WORLD', subdivisionTerm: null,
+    centroid: null, bounds: null,
+    counts: regionCounts.get(code) || { total: 0, bySource: {} },
+  };
+}
+const owTotals = OW_BUCKETS.map(c => `${c}=${regions[c].counts.total}`).join(' ');
+console.log(`[build-regions] off-world regions: ${owTotals}`);
+
+// The OCEANIC region (2026-07-25). Unlike off-world it DOES have a display
+// position: its records carry real source coordinates in international water, so
+// a centroid + bounds are legitimate (invariant 1 — the folders are label anchors
+// for the aggregate, the same footing as a nation blob; each pin keeps its own
+// coordinates). Bounds frame the Atlantic→Indian→Pacific band they fall in.
+for (const [code, name] of Object.entries(OC_NAMES)) {
+  regions[code] = {
+    name, level: 'subregion', parent: 'WORLD', subdivisionTerm: null,
+    centroid: [-40, 15], bounds: [-160, -40, 60, 60],
+    counts: regionCounts.get(code) || { total: 0, bySource: {} },
+  };
+}
+console.log(`[build-regions] oceanic region: ${OC_BUCKETS.map(c => `${c}=${regions[c].counts.total}`).join(' ')}`);
 
 writeFileSync(OUT, JSON.stringify(regions));
 const nCountries = Object.values(regions).filter(r => r.level === 'country').length;

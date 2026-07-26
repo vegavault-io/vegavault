@@ -143,12 +143,20 @@ coordinate. (41 records; see `git/data/geo-aliases.json`.)
 
 ## 5. Layers on the globe
 
+All seven record layers, plus the non-record layers. Colour is no longer per-source: **D-076** collapsed the
+map to two hues — every national record marker is amber `#FFB000`, every folder/cluster is cyan `#99CCFF`
+(institutions keep putty). The per-source palette this table used to carry is retired.
+
 | Layer | Source | Colour |
 |---|---|---|
-| war.gov | `git/data/uap-wargov.geojson` | by domain: air amber `#FFB000`, sea ice `#99CCFF`, space periwinkle `#9C9CFF`, lunar putty `#C7BFA9` |
-| Blue Book | `uap-bluebook.geojson` | CRT green `#78C39A` |
-| GEIPAN | `uap-geipan.geojson` | mauve `#CC99CC` |
-| Hatch | `uap-hatch.geojson` | periwinkle `#9C9CFF` |
+| war.gov | `git/data/uap-wargov.geojson` | marker amber `#FFB000` |
+| Blue Book | `uap-bluebook.geojson` | marker amber `#FFB000` |
+| GEIPAN | `uap-geipan.geojson` | marker amber `#FFB000` |
+| Canada LAC | `uap-canada.geojson` | marker amber `#FFB000` |
+| Italy AM | `uap-italy.geojson` | marker amber `#FFB000` |
+| UK TNA | `uap-uk.geojson` | marker amber `#FFB000` |
+| Chile SEFAA | `uap-chile.geojson` | marker amber `#FFB000` |
+| Folders / clusters | nation blobs, source folders, ocean folders | cyan `#99CCFF` (D-076) |
 | Institutions | `institutions.geojson` | putty `#C7BFA9` |
 | Regions (boundaries) | `git/data/boundaries/*.geojson` | selected **theme green `#78C39A`** fill + fine polyline ring outline; siblings gray (D-023 note / green-region change) |
 
@@ -186,7 +194,7 @@ is opened.
 dataSets/sources/    ──►    scripts/build-*.mjs   ──►  git/data/*.json      ──►  finder pills, globe pins
   (zexiro mirror,           (+ crosswalk freeze,       git/data/*.geojson         (lazy fetch)
    GEIPAN export,            geo-enrich, PIP)
-   Hatch db, …)                   │
+   LAC mirror, …)                 │
                                   └──►  scripts/push-*-to-supabase.mjs ──► Supabase  ──► CARDS (on demand)
                                                                             uap_records   ARCHIVIST chat
                                                                             regions       region dashboards
@@ -209,7 +217,7 @@ Project **uap-atlas** `sdrueohedxvmagtrfmfd` (us-west-1).
 
 | Object | Rows | Purpose |
 |---|---|---|
-| `uap_records` | 5,167 | every record (war-gov 222 + blue-book 553 + geipan C+D 1,120 + italy-am 459 + uk-tna 456 + canada-lac 2,357); the card + chat source of truth |
+| `uap_records` | live | every record from the seven shipped sources; the card + chat source of truth. **Do not hardcode the total here** — the Catalog card reads `vw_region_dashboard`, which is the one authority (D-078). |
 | `regions` | 168 | world / countries / subregions, with names (mirrors `regions.json` — D-019) |
 | `institutions` | 145 | organisations & programmes; **+ Google Places columns** `address/phone/maps_url/place_id/business_status` (D-024, migration record 010) |
 | `chat_messages` | — | ARCHIVIST conversation history |

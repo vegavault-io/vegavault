@@ -1,7 +1,7 @@
 # Blue Book → NARA NAID crosswalk — ambiguity & miss report
 
-Built 2026-07-14 against catalog export of series 597821 (10622 file units).
-Matched 320/553 ({"place-month":274,"fuzzy":23,"city-month":16,"manual":7}). The cases below get the
+Built 2026-07-24 against catalog export of series 597821 (10622 file units).
+Matched 357/553 ({"place-month":291,"fuzzy":24,"manual":26,"city-month":16}). The cases below get the
 series-level fallback link (https://catalog.archives.gov/id/597821) until phase-2 record-card OCR
 provides day-level keys. **Never resolve these by guessing.**
 
@@ -13,7 +13,7 @@ and re-run this script.
 
 - **BB-00128** Walker AFB, New Mexico 1952-06-16 (case #1295) — place-unique-illegible-month: naId 28942791 "Walker AFB, New Mexico, June [ILLEGIBLE]" → https://catalog.archives.gov/id/28942791
 
-## Adjudicated — probables reviewed against the scans, candidate rejected (30)
+## Adjudicated — probables reviewed against the scans, candidate rejected (34)
 
 - **BB-00053** Alaska 1950-12-11 (case #849) — reviewed against the scans 2026-07-14: file is the 1947 Alaska SIGN incident #72 (exact date unknown, concl. daylight meteor); candidate rejected
 - **BB-00072** Mankato, Minnesota 1951-12-24 (case #1013) — reviewed against the scans 2026-07-14: file is the 24 NOVEMBER 1951 Mankato F-51 case (suspected month typo in our NICAP date — same day/place, adjacent month); candidate rejected
@@ -22,121 +22,64 @@ and re-run this script.
 - **BB-00122** Albuquerque, New Mexico 1952-06-07 (case #1260) — reviewed against the scans 2026-07-14: file is the 29 Jul 1952 Albuquerque case (+ unrelated bundle pages); candidate rejected
 - **BB-00123** Albuquerque, New Mexico 1952-06-08 (case #1263) — reviewed against the scans 2026-07-14: file is the 29 Jul 1952 Albuquerque case (+ unrelated bundle pages); candidate rejected
 - **BB-00126** Middletown, Pennsylvania 1952-06-13 (case #1273) — reviewed against the scans 2026-07-14: file is a different Middletown incident (AF Form 112 date differs); candidate rejected
+- **BB-00127** Louisville, Kentucky 1952-06-15 (case #1285) — reviewed against the scans 2026-07-24: record card in naId 28944904 is the 21 Jul 1952 Louisville 2-AF-pilot case with its conclusion marked in the balloon group; ours is 15 Jun 1952; candidate rejected
 - **BB-00135** Korea 1952-06-20 (case #1313) — reviewed against the scans 2026-07-14: file is the 31 May 1952 Korea F-94 case; candidate rejected
 - **BB-00136** Kelly AFB, Texas 1952-06-21 (case #1319) — reviewed against the scans 2026-07-14: file is a different Kelly AFB incident; candidate rejected
 - **BB-00137** Korea 1952-06-22 (case #1323) — reviewed against the scans 2026-07-14: file is the 31 May 1952 Korea F-94 case; candidate rejected
 - **BB-00138** Spokane, Washington 1952-06-23 (case #1331) — reviewed against the scans 2026-07-14: file is a different Spokane case (July 1952); candidate rejected
 - **BB-00151** Selfridge AFB, Michigan 1952-07-03 (case #1380) — reviewed against the scans 2026-07-14: file is the 15 Aug 1952 Selfridge AFB case; candidate rejected
-- **BB-00155** Colorado Springs, Colorado 1952-07-09 (case #1405) — reviewed against the scans 2026-07-14: file is the 29 Aug 1952 Colorado Springs case (accepted for BB-00227); candidate rejected
-- **BB-00159** Norfolk, Virginia 1952-07-14 (case #1444) — reviewed against the scans 2026-07-14: file is the 5 Aug 1952 Norfolk GOC card; candidate rejected
-- **BB-00162** Rapid City, South Dakota 1952-07-17 (case #1479) — reviewed against the scans 2026-07-14: file is the 2 Sep 1952 Rapid City case; candidate rejected
+- **BB-00155** Colorado Springs, Colorado 1952-07-09 (case #1405) — reviewed against the scans 2026-07-14: file is the 29 Aug 1952 Colorado Springs case (accepted for BB-00227); candidate rejected | scan-verified 2026-07-24: card + AF Form 112 in naId 28945152 date it 22 July 52 (1845 MST, Cessna 140, 2 airmen, concl. insufficient data); ours is 9 Jul 1952; candidate rejected
+- **BB-00159** Norfolk, Virginia 1952-07-14 (case #1444) — reviewed against the scans 2026-07-14: file is the 5 Aug 1952 Norfolk GOC card; candidate rejected | scan-verified 2026-07-24: naId 28945384 is the 23 Jul 52 Norfolk MASSACHUSETTS case (MCI-Norfolk prison guards, witness in Wrentham Mass, pencil note Pres Balloon); ours is Norfolk VIRGINIA 14 Jul 1952; candidate rejected
+- **BB-00162** Rapid City, South Dakota 1952-07-17 (case #1479) — reviewed against the scans 2026-07-14: file is the 2 Sep 1952 Rapid City case; candidate rejected | scan-verified 2026-07-24: card in naId 28945181 is dated 23 Jul 52 (DTG 23/0433 MST / 23/1133 Z; teletype attributes flashes to aircraft flash bombs); ours is 17 Jul 1952; candidate rejected
+- **BB-00165** Patrick AFB, Florida 1952-07-18 (case #1485) — scan-verified 2026-07-24: naId 28944935 worksheet is handwritten 21 July 52 with DTG night of 21/22 Jul; ours is 18 Jul 1952; candidate rejected
+- **BB-00173** Randolph AFB, Texas 1952-07-21 (case #1522) — reviewed against the scans 2026-07-24: AF Form 112 in naId 28944560 dates the Randolph AFB bluish-white light sighting at 2220 hours on 17 July 1952; ours is 21 Jul 1952; candidate rejected
 - **BB-00182** South Bend, Indiana 1952-07-23 (case #1578) — reviewed against the scans 2026-07-14: file is a 1957 South Bend case; candidate rejected
+- **BB-00185** Kansas City, Missouri 1952-07-26 (case #1628) — scan-verified 2026-07-24: card + HQ CADF teletype in naId 28944993 date it 21 July 52 2115 CST, handwritten conclusion (METEOR); ours is 26 Jul 1952; candidate rejected
 - **BB-00189** Wilmington, Delaware 1952-07-27 (case #1664) — reviewed against the scans 2026-07-14: file is a Feb-Mar 1968 Wilmington case; candidate rejected
 - **BB-00190** Selfridge AFB, Michigan 1952-07-27 (case #1680) — reviewed against the scans 2026-07-14: file is the 15 Aug 1952 Selfridge AFB case; candidate rejected
-- **BB-00201** San Antonio, Texas 1952-07-30 (case #1758) — reviewed against the scans 2026-07-14: file is the 7 Aug 1952 San Antonio case; candidate rejected
+- **BB-00201** San Antonio, Texas 1952-07-30 (case #1758) — reviewed against the scans 2026-07-14: file is the 7 Aug 1952 San Antonio case; candidate rejected | scan-verified 2026-07-24: naId 28944498 DTG reads 16/1515 Z and the observer questionnaire gives 16 July 1952 9:15 AM CST; ours is 30 Jul 1952; candidate rejected
 - **BB-00212** Tokyo, Japan 1952-08-13 (case #1889) — reviewed against the scans 2026-07-14: file is the 2 Sep 1952 Tokyo case; candidate rejected
-- **BB-00258** Killeen, Texas 1952-10-17 (case #2172) — reviewed against the scans 2026-07-14: file is the 17 SEPTEMBER 1952 Killeen case (suspected month typo in our NICAP date — same day/place, adjacent month); candidate rejected
-- **BB-00261** San Antonio, Texas 1952-10-19 (case #2177) — reviewed against the scans 2026-07-14: file is a different San Antonio case; candidate rejected
 - **BB-00272** Albuquerque, New Mexico 1952-11-27 (case #2249) — reviewed against the scans 2026-07-14: file is the 27-28 DECEMBER 1952 Albuquerque case (suspected month typo in our NICAP date — same day/place, adjacent month); candidate rejected
 - **BB-00285** Yuma, Arizona 1953-02-04 (case #2388) — reviewed against the scans 2026-07-14: file is the 19 Jun 1952 Yuma case (accepted for BB-00134); candidate rejected
 - **BB-00310** Pennsylvania 1954-03-02 (case #2923) — reviewed against the scans 2026-07-14: file is the 13 Sep 1967 Pennsylvania case; candidate rejected
+- **BB-00312** Nouasseur, French Morocco 1954-03-12 (case #2937) — scan-adjudicated 2026-07-24: the single Nouasseur Mar-1954 unit (naId 28957774) opens 5 Mar 1954, assigned to BB-00311; our 12 Mar 1954 case has no digitized unit
 - **BB-00318** Washington, D.C. 1954-05-11 (case #2997) — reviewed against the scans 2026-07-14: file is the 28 Aug 1952 Washington DC case; candidate rejected
 - **BB-00345** Azores 1954-10-29 (case #3287) — reviewed against the scans 2026-07-14: file is the 31 Oct 1948 Lagens AB, Azores incident #201 (weather balloon); candidate rejected
 - **BB-00436** Springfield, Ohio 1961-07-11 (case #7499) — reviewed against the scans 2026-07-14: file is a different Springfield OH case; candidate rejected
 - **BB-00483** New York City, New York 1964-08-15 (case #9048) — reviewed against the scans 2026-07-14: file is the Feb 1956 New York City case; candidate rejected
+- **BB-00508** Houston, Texas 1966-03-22 (case #10262) — scan-adjudicated 2026-07-24: both Houston Mar-1966 candidate units are the 20 Mar 66 event (and a companion); neither is our 22 Mar 1966 case; candidates rejected
 - **BB-00514** Goodfellow AFB, Texas 1966-05-07 (case #10535) — reviewed against the scans 2026-07-14: file is the 15 Jun 1966 Goodfellow AFB case; candidate rejected
 
-## Ambiguous (26) — candidates exist but cannot be told apart
+## Ambiguous (6) — candidates exist but cannot be told apart
 
-- **BB-00010** Holloman AFB, New Mexico 1948-04-05 (case #139) — 2 catalog unit(s) and 1 of our record(s) share "holloman air force base, new mexico 1948-04"
-  - naId 28930644: Holloman AFB, N. M., April 1948 - Incident Number: 122
-  - naId 28930646: Holloman AFB, N.M., April 1948 - Incident Number: 122
-- **BB-00011** Indianapolis, Indiana 1948-07-29 (case #185) — 2 catalog unit(s) and 2 of our record(s) share "indianapolis, indiana 1948-07"
-  - naId 28931285: Indianapolis, Indiana, July 1948 - Incident Number: 151
-  - naId 28931342: Indianapolis, Indiana, July 1948 - Incident Number: 152
-- **BB-00012** Indianapolis, Indiana 1948-07-31 (case #190) — 2 catalog unit(s) and 2 of our record(s) share "indianapolis, indiana 1948-07"
-  - naId 28931285: Indianapolis, Indiana, July 1948 - Incident Number: 151
-  - naId 28931342: Indianapolis, Indiana, July 1948 - Incident Number: 152
-- **BB-00022** Fort Bliss, Texas 1949-05-05 (case #376) — 2 catalog unit(s) and 1 of our record(s) share "fort bliss, texas 1949-05"
-  - naId 28934631: Fort Bliss, Texas, May 1949 - Incident Number: 316
-  - naId 28934933: Fort Bliss, Texas, May 1949
-- **BB-00028** Albuquerque, New Mexico 1950-02-24 (case #642) — 2 catalog unit(s) and 1 of our record(s) share "albuquerque, new mexico 1950-02"
-  - naId 28937425: Albuquerque, N. Mex., February 1950
-  - naId 28937459: Albuquerque, New Mexico, February 1950
-- **BB-00030** Selfridge AFB, Michigan 1950-03-03 (case #650) — 2 catalog unit(s) and 1 of our record(s) share "selfridge air force base, michigan 1950-03"
-  - naId 28937492: Selfridge AFB, Mich, March 1950
-  - naId 28937545: Selfridge AFB, Mich., March 1950
 - **BB-00092** Corner Brook, Newfoundland 1952-04-18 (case #1129) — 1 catalog unit(s) and 2 of our record(s) share "corner brook, newfoundland 1952-04"
   - naId 28941444: Corner Brook, Newfoundland, April 1952
 - **BB-00094** Corner Brook, Newfoundland 1952-04-18 (case #1131) — 1 catalog unit(s) and 2 of our record(s) share "corner brook, newfoundland 1952-04"
   - naId 28941444: Corner Brook, Newfoundland, April 1952
-- **BB-00104** George AFB, California 1952-05-01 (case #1176) — 2 catalog unit(s) and 2 of our record(s) share "george air force base, california 1952-05"
-  - naId 28941710: George AFB, California, May 1952
-  - naId 28941946: George AFB, California, May 1952
-- **BB-00107** George AFB, California 1952-05-09 (case #1194) — 2 catalog unit(s) and 2 of our record(s) share "george air force base, california 1952-05"
-  - naId 28941710: George AFB, California, May 1952
-  - naId 28941946: George AFB, California, May 1952
-- **BB-00203** Lake Charles, Louisiana 1952-08-02 (case #1783) — 2 catalog unit(s) and 1 of our record(s) share "lake charles, louisiana 1952-08"
-  - naId 28947286: LAKE CHARLES, LA., August 1952
-  - naId 28948030: Lake Charles, La., August 1952
-- **BB-00204** Phoenix, Arizona 1952-08-04 (case #1812) — 2 catalog unit(s) and 1 of our record(s) share "phoenix, arizona 1952-08"
-  - naId 28947274: PHOENIX, ARIZONA, August 1952
-  - naId 28947514: PHOENIX, ARIZ., August 1952
-- **BB-00232** Tucson, Arizona 1952-09-06 (case #2048) — 1 catalog unit(s) and 2 of our record(s) share "tucson, arizona 1952-09"
-  - naId 28950042: TUCSON, ARIZONA, September 1952
 - **BB-00233** San Antonio, Texas 1952-09-07 (case #2049) — 1 catalog unit(s) and 2 of our record(s) share "san antonio, texas 1952-09"
   - naId 28949668: San Antonio, Texas, September 1952
 - **BB-00234** San Antonio, Texas 1952-09-07 (case #2052) — 1 catalog unit(s) and 2 of our record(s) share "san antonio, texas 1952-09"
   - naId 28949668: San Antonio, Texas, September 1952
-- **BB-00245** Tucson, Arizona 1952-09-17 (case #2105) — 1 catalog unit(s) and 2 of our record(s) share "tucson, arizona 1952-09"
-  - naId 28950042: TUCSON, ARIZONA, September 1952
-- **BB-00311** Nouasseur, French Morocco 1954-03-05 (case #2926) — 1 catalog unit(s) and 2 of our record(s) share "nouasseur, french morocco 1954-03"
-  - naId 28957774: Nouasseur, French Morocco, March 1954
-- **BB-00312** Nouasseur, French Morocco 1954-03-12 (case #2937) — 1 catalog unit(s) and 2 of our record(s) share "nouasseur, french morocco 1954-03"
-  - naId 28957774: Nouasseur, French Morocco, March 1954
 - **BB-00336** Butler, Missouri 1954-09-05 (case #3196) — 2 catalog unit(s) and 2 of our record(s) share "butler, missouri 1954-09"
   - naId 28959474: Butler, Mo, September 1954
   - naId 28959718: Butler, Missouri, September 1954
 - **BB-00337** Butler, Missouri 1954-09-05 (case #3198) — 2 catalog unit(s) and 2 of our record(s) share "butler, missouri 1954-09"
   - naId 28959474: Butler, Mo, September 1954
   - naId 28959718: Butler, Missouri, September 1954
-- **BB-00346** Augusta, Maine 1954-11-15 (case #3326) — 2 catalog unit(s) and 1 of our record(s) share "augusta, maine 1954-11"
-  - naId 28960292: AUGUSTA, ME., November 1954
-  - naId 28960294: Augusta, Maine, November 1954
-- **BB-00376** Juniata, Pennsylvania 1956-08-27 (case #4348) — 2 catalog unit(s) and 1 of our record(s) share "juniata, pennsylvania 1956-08"
-  - naId 28967201: Juniata, Pennsylvania, August 1956
-  - naId 28967203: Juniata, Penn, August 1956
-- **BB-00393** New Orleans, Louisiana 1957-11-30 (case #5445) — 4 catalog unit(s) and 1 of our record(s) share "new orleans, louisiana 1957-11"
-  - naId 28972620: New Orleans, Louisiana, November 1957
-  - naId 28973604: New Orleans, Louisiana, November 1957
-  - naId 28973606: New Orleans, La., November 1957
-  - naId 28975439: New Orleans, Louisiana, November 1957
-- **BB-00481** Denver, Colorado 1964-07-27 (case #8973) — 2 catalog unit(s) and 1 of our record(s) share "denver, colorado 1964-07"
-  - naId 302533879: Denver, Colorado, July 1964
-  - naId 302534866: Denver, Colorado, July 1964
-- **BB-00499** Urbana, Ohio 1965-08-30 (case #9864) — 2 catalog unit(s) and 1 of our record(s) share "urbana, ohio 1965-08"
-  - naId 302542527: Urbana, Ohio, August 1965
-  - naId 302543266: Urbana, Ohio, August 1965
-- **BB-00508** Houston, Texas 1966-03-22 (case #10262) — 2 catalog unit(s) and 1 of our record(s) share "houston, texas 1966-03"
-  - naId 302547636: Houston, Texas, March 1966
-  - naId 302548815: Houston, Texas, March 1966
 
-## Unmatched (176) — no candidate in the sanitized digitized set
+## Unmatched (155) — no candidate in the sanitized digitized set
 
 - **BB-00002** South Brookville, Maine 1947-07-03 (case #27) — no catalog unit with this place+month
 - **BB-00003** Emmett, Idaho 1947-07-04 (case #34) — no catalog unit with this place+month
 - **BB-00004** Fairfield-Suisan AFB, California 1947-07-06 (case #36) — no catalog unit with this place+month
 - **BB-00005** Muroc AFB, California 1947-07-08 (case #50) — no catalog unit with this place+month
 - **BB-00006** Hamilton Field, California 1947-07-29 (case #69) — no catalog unit with this place+month
-- **BB-00009** Phoenix. Arizona 1947-10-14 (case #95) — no catalog unit with this place+month
 - **BB-00014** San Pablo, California 1948-09-23 (case #208) — no catalog unit with this place+month
 - **BB-00015** Kyushu, Japan 1948-10-15 (case #218) — no catalog unit with this place+month
 - **BB-00016** Fairfield-Suisan AFB, California 1948-12-03 (case #257) — no catalog unit with this place+month
-- **BB-00017** Hickam Field Hawaii 1949-01-04 (case #275) — no catalog unit with this place+month
 - **BB-00018** Cortex, Florida 1949-01-27 (case #284) — no catalog unit with this place+month
 - **BB-00019** Killeen Base, Camp Hood, Texas 1949-03-17 (case #319) — no catalog unit with this place+month
 - **BB-00020** Arrey, New Mexico 1949-04-24 (case #358) — no catalog unit with this place+month
-- **BB-00025** Southern, Oregon 1949-05-27 (case #404) — no catalog unit with this place+month
 - **BB-00026** Mountain Home, Idaho 1949-07-24 (case #483) — no catalog unit with this place+month
 - **BB-00031** Stuttgart, Arkansas 1950-03-20 (case #671) — no catalog unit with this place+month
 - **BB-00032** Motobu, Okinawa 1950-03-27 (case #678) — no catalog unit with this place+month
@@ -148,7 +91,6 @@ and re-run this script.
 - **BB-00049** Bonlee, North Carolina 1950-10-23 (case #824) — no catalog unit with this place+month
 - **BB-00051** Nanyika, Kenya, Africa 1950-12-02 (case #845) — no catalog unit with this place+month
 - **BB-00054** South of Fort Worth, Texas 1951-01-08 (case #864) — no catalog unit with this place+month
-- **BB-00055** Fort Benning, Georgia 1951-01-12 (case #868) — no catalog unit with this place+month
 - **BB-00068** Kadena, Okinawa 1951-10-03 (case #984) — no catalog unit with this place+month
 - **BB-00071** Andrews AFB, Washington, D.C. 1951-12-18 (case #1011) — no catalog unit with this place+month
 - **BB-00077** Sinuiju, North Korea 1952-02-23 (case #1061) — no catalog unit with this place+month
@@ -170,7 +112,6 @@ and re-run this script.
 - **BB-00121** Offutt AFB, Nebraska 1952-06-05 (case #1257) — no catalog unit with this place+month
 - **BB-00124** Forth Smith, Arkansas 1952-06-12 (case #1269) — no catalog unit with this place+month
 - **BB-00125** Marrakech, Morrocco 1952-06-12 (case #1270) — no catalog unit with this place+month
-- **BB-00127** Louisville, Kentucky 1952-06-15 (case #1285) — no catalog unit with this place+month
 - **BB-00129** McChord AFB, Washington 1952-06-17 (case #1298) — no catalog unit with this place+month
 - **BB-00130** Cape Cod, Massachusetts 1952-06-17 (case #1299) — no catalog unit with this place+month
 - **BB-00131** Columbus, Wisconsin 1952-06-18 (case #1302) — no catalog unit with this place+month
@@ -195,26 +136,18 @@ and re-run this script.
 - **BB-00160** West Palm Beach, Florida 1952-07-15 (case #1451) — no catalog unit with this place+month
 - **BB-00161** Lockbourne AFB, Ohio 1952-07-17 (case #1476) — no catalog unit with this place+month
 - **BB-00163** Lockbourne AFB, Ohio 1952-07-18 (case #1482) — no catalog unit with this place+month
-- **BB-00165** Patrick AFB, Florida 1952-07-18 (case #1485) — no catalog unit with this place+month
 - **BB-00166** Williston, North Dakota 1952-07-19 (case #1492) — no catalog unit with this place+month
 - **BB-00167** Elkins Park, Pennsylvania 1952-07-19 (case #1494) — no catalog unit with this place+month
-- **BB-00168** Beverly, Massachusetts 1952-07-16 (case #1501) — no catalog unit with this place+month
 - **BB-00169** White Plains, New York 1952-07-17 (case #1502) — no catalog unit with this place+month
-- **BB-00170** Lavalette, New Jersey 1952-07-20 (case #1504) — no catalog unit with this place+month
 - **BB-00171** Wiesbaden, Germany 1952-07-21 (case #1514) — no catalog unit with this place+month
-- **BB-00172** San Marcos AFB, Texas 1952-07-21 (case #1516) — no catalog unit with this place+month
-- **BB-00173** Randolph AFB, Texas 1952-07-21 (case #1522) — no catalog unit with this place+month
 - **BB-00174** Holyoke, Massachusetts 1952-07-21 (case #1524) — no catalog unit with this place+month
-- **BB-00175** Rockville, Indiana 1952-07-22 (case #1533) — no catalog unit with this place+month
 - **BB-00176** Uvalde, Texas 1952-07-22 (case #1536) — no catalog unit with this place+month
-- **BB-00177** Los Alamos, New Mexico 1952-07-22 (case #1538) — no catalog unit with this place+month
 - **BB-00178** Pottstown, Pennsylvania 1952-07-23 (case #1554) — no catalog unit with this place+month
 - **BB-00179** Boston-Provincetown, Massachusetts 1952-07-23 (case #1556) — no catalog unit with this place+month
 - **BB-00180** Altoona, Pennsylvania 1952-07-23 (case #1567) — no catalog unit with this place+month
 - **BB-00181** Trenton, New Jersey 1952-07-23 (case #1572) — no catalog unit with this place+month
 - **BB-00183** Carson Sink, Nevada 1952-07-24 (case #1584) — no catalog unit with this place+month
 - **BB-00184** Travis AFB, California 1952-07-24 (case #1588) — no catalog unit with this place+month
-- **BB-00185** Kansas City, Missouri 1952-07-26 (case #1628) — no catalog unit with this place+month
 - **BB-00187** Stafford, Virginia 1952-07-22 (case #1654) — no catalog unit with this place+month
 - **BB-00188** Washington, D.C.; Andrews AFB 1952-07-26 (case #1661) — no catalog unit with this place+month
 - **BB-00191** Witchita Falls, Texas 1952-07-27 (case #1684) — no catalog unit with this place+month
@@ -233,16 +166,10 @@ and re-run this script.
 - **BB-00230** Chicago, lllinois 1952-09-02 (case #2025) — no catalog unit with this place+month
 - **BB-00239** Operation Mainbrace 1952-09-14 (case #2087) — no catalog unit with this place+month
 - **BB-00246** Gander Lake, Newfoundland 1952-09-23 (case #2119) — no catalog unit with this place+month
-- **BB-00247** Charleston, West Virginia 1952-09-24 (case #2124) — no catalog unit with this place+month
 - **BB-00248** 41'N-35'W (Atlantic) 1952-09-26 (case #2126) — no catalog unit with this place+month
-- **BB-00249** Inyokern, California 1952-09-27 (case #2128) — no catalog unit with this place+month
-- **BB-00254** Pascagoula, Mississippi 1952-10-01 (case #2143) — no catalog unit with this place+month
-- **BB-00257** Taos, New Mexico 1952-10-17 (case #2171) — no catalog unit with this place+month
 - **BB-00259** Tierra Amarilla, New Mexico 1952-10-17 (case #2173) — no catalog unit with this place+month
 - **BB-00260** 12-17'N 155-35' W (Pacific) 1952-10-19 (case #2175) — no catalog unit with this place+month
-- **BB-00263** Elberton, Alabama 1952-10-24 (case #2184) — no catalog unit with this place+month
 - **BB-00264** Erding Air Depot, Germany 1952-10-29 (case #2196) — no catalog unit with this place+month
-- **BB-00266** Laredo AFB, Texas 1952-11-03 (case #2202) — no catalog unit with this place+month
 - **BB-00268** Los Alamos, New Mexico 1952-11-12 (case #2219) — no catalog unit with this place+month
 - **BB-00269** Clasgow and Opheim, Montana 1952-11-13 (case #2220) — no catalog unit with this place+month
 - **BB-00270** Wichita, Kansas 1952-11-15 (case #2224) — no catalog unit with this place+month
@@ -260,7 +187,6 @@ and re-run this script.
 - **BB-00375** 20 miles south of Quartsite, Arizona 1956-08-08 (case #4270) — no catalog unit with this place+month
 - **BB-00379** 60 miles east of St. Louis, Missouri 1956-11-01 (case #4489) — no catalog unit with this place+month
 - **BB-00380** Charleston AFB, South Carolina 1956-11-30 (case #4543) — no catalog unit with this place+month
-- **BB-00387** Kadena APB, Okinawa 1957-09-20 (case #4959) — no catalog unit with this place+month
 - **BB-00402** Wheelus AFB, Tripoli 1958-09-01 (case #6027) — no catalog unit with this place+month
 - **BB-00403** Stroudsburg, Pennsylvania 1958-10-02 (case #6089) — no catalog unit with this place+month
 - **BB-00404** Lock Raven Dam, Maryland 1958-10-27 (case #6148) — no catalog unit with this place+month
@@ -279,7 +205,6 @@ and re-run this script.
 - **BB-00459** Middletown, New York 1963-01-01 (case #8371) — no catalog unit with this place+month
 - **BB-00460** 14'-17" N 69'57" E 1963-06-15 (case #8388) — no catalog unit with this place+month
 - **BB-00462** Warrenville, Illinois 1963-08-11 (case #8506) — no catalog unit with this place+month
-- **BB-00465** Bedford, Ohio 1963-10-04 (case #8581) — no catalog unit with this place+month
 - **BB-00469** 40'-00" N 175'54" W (Pacific) 1963-12-16 (case #8654) — no catalog unit with this place+month
 - **BB-00476** Pleasantview, Pennsylvania 1964-05-26 (case #8839) — no catalog unit with this place+month
 - **BB-00478** 15 miles south of Houghton 1964-07-16 (case #8924) — no catalog unit with this place+month

@@ -1,0 +1,67 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TONES — Vega Vault</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Michroma&display=swap">
+<link rel="stylesheet" href="../_arcade.css">
+<link rel="stylesheet" href="tones.css">
+
+<div class="vv-stage">
+
+  <div class="vv-hud">
+    <button type="button" class="vv-btn" id="modeBtn" aria-label="Toggle mode">
+      <span class="tn-btn-key">Mode</span><span class="tn-btn-val" id="modeVal">Exchange</span>
+    </button>
+
+    <div class="vv-hud-stat">
+      <span class="vv-hud-label">Sequence</span>
+      <span class="vv-hud-value" id="seqVal">0</span>
+    </div>
+
+    <div class="vv-hud-stat">
+      <span class="vv-hud-label">Signal</span>
+      <span class="vv-hud-value is-quiet" id="sigVal">—</span>
+    </div>
+
+    <div class="vv-hud-stat">
+      <span class="vv-hud-label">Best</span>
+      <span class="vv-hud-value is-quiet" id="bestVal">0</span>
+    </div>
+
+    <span class="vv-hud-spacer"></span>
+
+    <button type="button" class="vv-btn is-primary" id="muteBtn" aria-pressed="false" aria-label="Toggle audio">
+      <span class="tn-btn-key">Audio</span><span class="tn-btn-val" id="muteVal">On</span>
+    </button>
+  </div>
+
+  <div class="vv-field" id="field">
+    <canvas id="cv"></canvas>
+
+    <div class="tn-readout">
+      <div class="tn-status" id="status">Standby</div>
+      <div class="tn-marks" id="marks" aria-hidden="true"></div>
+    </div>
+
+    <div class="tn-pads" id="pads"></div>
+
+    <div class="vv-overlay is-open" id="ov">
+      <div class="vv-overlay-title" id="ovTitle">Tones</div>
+      <div class="vv-overlay-sub" id="ovSub">Five tones. The array transmits; you answer.</div>
+      <div class="vv-overlay-stat" id="ovStat" hidden></div>
+
+      <div class="tn-modes" id="ovModes">
+        <div class="tn-mode-row"><span class="tn-mode-name">Exchange</span><span class="tn-mode-desc">The array sends a phrase. Echo it back. Each correct answer adds a tone.</span></div>
+        <div class="tn-mode-row"><span class="tn-mode-name">Free</span><span class="tn-mode-desc">No sequence. The five pads, as an instrument.</span></div>
+      </div>
+
+      <button type="button" class="vv-btn is-primary" id="startBtn">Begin</button>
+      <div class="vv-legend"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd><kbd>5</kbd> · Click · Touch</div>
+    </div>
+  </div>
+
+</div>
+
+<script src="../_ambient.js"></script>
+<script src="tones.js"></script>

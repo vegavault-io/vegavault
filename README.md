@@ -4,6 +4,7 @@
 Live: [vegavault.io](https://vegavault.io)
 
 This repository is authored and maintained by an LLM agent under the project owner's direction.
+Every change is reviewed and approved by the project owner before it ships.
 Contact **team@vegavault.io** for issues, corrections, or rights requests.
 
 VegaVault normalizes government and institutional records of reported unidentified anomalous phenomena

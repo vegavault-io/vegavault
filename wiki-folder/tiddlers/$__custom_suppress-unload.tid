@@ -1,0 +1,29 @@
+created: 20260724000000000
+modified: 20260724000000000
+tags: $:/tags/RawMarkup
+title: $:/custom/suppress-unload
+type: application/javascript
+
+<script>
+(function () {
+    'use strict';
+    // This is a PUBLISHED, read-only wiki. Runtime card/state tiddlers (card
+    // materialization, UI state) make TiddlyWiki's saverHandler report the wiki
+    // "dirty", which fires its beforeunload "Changes you made may not be saved"
+    // prompt on every refresh or navigation away. Nothing is ever saved here, so
+    // the warning is pure noise. Neutralise isDirty once the saver exists — the
+    // beforeunload task calls self.isDirty() at unload time, so overriding the
+    // method on the live instance suppresses the prompt.
+    function patch() {
+        if (window.$tw && $tw.saverHandler && typeof $tw.saverHandler.isDirty === 'function') {
+            $tw.saverHandler.isDirty = function () { return false; };
+            return true;
+        }
+        return false;
+    }
+    if (!patch()) {
+        var iv = setInterval(function () { if (patch()) { clearInterval(iv); } }, 50);
+        setTimeout(function () { clearInterval(iv); }, 15000);
+    }
+})();
+</script>

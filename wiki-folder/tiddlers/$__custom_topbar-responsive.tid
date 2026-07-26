@@ -41,6 +41,10 @@ type: text/vnd.tiddlywiki
         // last.  Menu lives in topbar-controls now (search/share/home cluster)
         // and stays as the universal escape hatch — not in this list.  The
         // Full screen button was removed (Cesium owns fullscreen now).
+        // Arcade goes first: it is the only control here that is not an
+        // archive function, so at a width where something must go, it is the
+        // thing nobody is looking for. Still reachable from the wiki footer.
+        { name: 'drop-arcade', selector: '.tc-tab-arcade',    addClass: 'disappeared' },
         { name: 'drop-saved', selector: '.tc-tab-red',        addClass: 'disappeared' },
         { name: 'drop-map',   selector: '.tc-tab-map',        addClass: 'disappeared' }
     ];

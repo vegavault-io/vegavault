@@ -91,6 +91,16 @@ type: application/javascript
                     navigateByGislink(event.data.gislink, event.data.fromHistory);
                     break;
 
+                case 'open-region-collapsed':
+                    // Drop a region card into the river FOLDED, beneath whatever is
+                    // on top. The globe sends this when a SUBREGION opens, so the
+                    // state/département leads and its country rides along collapsed
+                    // for context (Troy, 2026-07-21). Same function the dashboard's
+                    // government rows already used from inside the frame — it just
+                    // had no parent-side entry point until now.
+                    if (window.vvOpenRegionCollapsed) window.vvOpenRegionCollapsed(event.data.gislink);
+                    break;
+
                 case 'close-dropdowns':
                     // Parent frame (e.g. the Cesium map) was tapped — dismiss any open
                     // tag-pill menu, since the iframe's own listeners can't see a tap
@@ -112,19 +122,98 @@ type: application/javascript
                         document.body.classList.toggle('vv-mobile-pwa', !!event.data.active);
                     }
                     break;
+
+                case 'open-get-involved':
+                    // The shell's globe-pane button strip (shown while the chat
+                    // terminal covers the Catalogue footer) asks for the Get
+                    // Involved band. Scroll the Catalogue footer's GI pill into
+                    // view and click it — with a brief retry, because the pill
+                    // arrives async on the getCommunities() promise and the
+                    // strip can be pressed before it lands.
+                    (function openGi(tries) {
+                        var frames = document.querySelectorAll('.tc-tiddler-frame');
+                        var gi = null;
+                        for (var i = 0; i < frames.length; i++) {
+                            if (frames[i].getAttribute('data-tiddler-title') !== 'Catalogue') continue;
+                            gi = frames[i].querySelector('.vv-card-footer .vv-gi-parent');
+                            break;
+                        }
+                        if (!gi) {
+                            if (tries > 0) setTimeout(function () { openGi(tries - 1); }, 300);
+                            return;
+                        }
+                        try { gi.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+                        if (!gi.classList.contains('is-active')) gi.click();
+                    })(8);
+                    break;
             }
         });
     }
 
     // When the parent drives a Back/Forward navigation it has ALREADY flown the
     // map, so the wiki must re-expand the card WITHOUT re-emitting the flyto hash
-    // (which would add a fresh history entry and loop). suppressFlyto() raises a
-    // global flag that every flyto-hash emitter (here + the $:/state/flyto-gislink
-    // watcher) checks and honors; it auto-clears after the async open settles.
-    function suppressFlyto() {
-        window.__fcSuppressFlyto = true;
-        setTimeout(function() { window.__fcSuppressFlyto = false; }, 400);
+    // (which would add a fresh history entry and loop). SCOPED per gislink
+    // (2026-07-24): the old boolean muted EVERY emitter for 400 ms, so a real
+    // user expand of card B landing inside another navigation's window was
+    // silently swallowed — card expanded, camera never moved. Passing no
+    // gislink keeps the old blanket behaviour ('*') for callers that cannot
+    // name their target.
+    function suppressFlyto(gislink) {
+        window.__fcSuppressFlyto = gislink || '*';
+        setTimeout(function() { window.__fcSuppressFlyto = null; }, 400);
     }
+    function flytoSuppressed(gislink) {
+        var s = window.__fcSuppressFlyto;
+        return s === '*' || (!!s && s === gislink);
+    }
+
+    // THE $:/state/flyto-gislink WATCHER — implemented 2026-07-23. The comment
+    // above (and one in vegavault.js) referred to this watcher for weeks, but
+    // nobody ever wrote it: fold-actions in custom-title.tid dutifully set the
+    // state tiddler on every fold/unfold and it was write-only dead state,
+    // which is precisely why re-expanding a country card never flew the globe
+    // back (Troy's report). Fires on EXPAND only — fold-actions runs in both
+    // directions, and flying away from a card the user just closed would be
+    // exactly backwards. Deletion after consumption is hygiene, not a firing
+    // requirement: TiddlyWiki enqueues a change event on every setText even
+    // when the text is unchanged (measured).
+    function armFlytoWatcher() {
+        if (!window.$tw || !$tw.wiki) { setTimeout(armFlytoWatcher, 200); return; }
+        $tw.wiki.addEventListener('change', function (changes) {
+            if (!changes['$:/state/flyto-gislink']) return;
+            var g = $tw.wiki.getTiddlerText('$:/state/flyto-gislink');
+            if (!g) return;
+            $tw.wiki.deleteTiddler('$:/state/flyto-gislink');
+            if (flytoSuppressed(g)) return;
+            var emit = function () {
+                if (flytoSuppressed(g)) return;
+                try {
+                    if (window.top !== window) window.top.location.hash = 'flyto-record:' + encodeURIComponent(g);
+                } catch (e) {}
+            };
+            // Which card was toggled? The gislink names it; fly only if it is
+            // now EXPANDED (its folded-state tiddler is absent).
+            var title = null;
+            $tw.wiki.each(function (tid, t) {
+                if (!title && tid.fields.gislink === g) title = t;
+            });
+            if (title && $tw.wiki.getTiddlerText('$:/state/folded/' + title) === 'show') {
+                // Might be a MID-BATCH read: story-order-manager's
+                // collapseOtherCards writes 'show' on every non-target card
+                // in a burst, and an expand processed inside that burst reads
+                // as folded here — card expanded, no flight (the fold-writer
+                // race). Re-check once after the writers settle (their batch
+                // flag clears at 200 ms) and emit late rather than never.
+                setTimeout(function () {
+                    if ($tw.wiki.getTiddlerText('$:/state/folded/' + title) === 'show') return;
+                    emit();
+                }, 250);
+                return;
+            }
+            emit();
+        });
+    }
+    armFlytoWatcher();
 
     function navigateToTiddler(title, fromHistory) {
         if (!title || !window.$tw || !$tw.wiki) return;
@@ -132,7 +221,10 @@ type: application/javascript
             console.warn('[Parent Message Handler] navigate-to-tiddler: no such tiddler:', title);
             return;
         }
-        if (fromHistory) suppressFlyto();
+        if (fromHistory) {
+            var tid0 = $tw.wiki.getTiddler(title);
+            suppressFlyto(tid0 && tid0.fields && tid0.fields.gislink);
+        }
         // Reposition the card to the TOP of the story river — tm-navigate alone
         // (dispatched on rootWidget) never reaches the story navigator, so the
         // card would not actually open. Same recipe as navigateByGislink below;
@@ -144,6 +236,7 @@ type: application/javascript
         }
         storyList.unshift(title);
         $tw.wiki.setText('$:/StoryList', 'list', null, $tw.utils.stringifyList(storyList));
+        resealCard(title);   // every card load starts sealed — see resealCard()
 
         $tw.rootWidget.dispatchEvent({
             type: 'tm-navigate',
@@ -162,7 +255,7 @@ type: application/javascript
 
     function navigateByGislink(gislink, fromHistory) {
         if (!gislink || !window.$tw || !$tw.wiki) return;
-        if (fromHistory) suppressFlyto();
+        if (fromHistory) suppressFlyto(gislink);
 
         // Find tiddler with matching gislink field
         var tiddlers = $tw.wiki.filterTiddlers('[gislink[' + gislink + ']]');
@@ -185,6 +278,7 @@ type: application/javascript
             // Add at the top (position 0); story-order-manager keeps United States last
             storyList.unshift(tiddlerTitle);
             $tw.wiki.setText('$:/StoryList', 'list', null, $tw.utils.stringifyList(storyList));
+            resealCard(tiddlerTitle);   // every card load starts sealed — see resealCard()
             console.log('[Parent Message Handler] Repositioned to story list top');
 
             // Navigate to tiddler (for scroll/focus behavior)
@@ -203,12 +297,13 @@ type: application/javascript
                 window.top.location.hash = 'flyto-record:' + encodeURIComponent(gislink);
                 console.log('[Parent Message Handler] Triggered flyto hash:', gislink);
             }
-        } else if (/^GEO-OW-(EO|LO|LS|OS)$/.test(gislink)) {
-            // OFF-WORLD REGION CARDS: Earth orbit / Lunar orbit / Lunar
-            // surface / Other space — built from the static wargov JSON
-            // (these regions have no Supabase rows or boundaries).
-            materializeOffworldRegionCard(gislink, fromHistory);
         } else if (/^GEO-(WORLD|[A-Z]{2}(-[A-Z0-9]{1,3})?)$/.test(gislink)) {
+            // Off-world (GEO-OW-EO/LO/LS) falls through to HERE deliberately —
+            // `[A-Z]{2}` matches OW and `-[A-Z0-9]{1,3}` matches -EO, so the
+            // regular region path already covered them and a dedicated branch
+            // above was the only thing keeping them out of it. They are real
+            // rows in `regions` now, with real region_code on their records,
+            // so the standard card queries them like any other subregion.
             // DYNAMIC REGION CARDS: world / country / subregion, from the
             // regions table. Same materialize-then-navigate loop as records.
             materializeRegionCard(gislink, fromHistory);
@@ -239,22 +334,81 @@ type: application/javascript
     };
     var GEIPAN_NOTICE = 'ce document est extrait du site Internet GEIPAN. Informations protégées - Tous droits réservés © CNES (2026)';
 
+    // Every uap_records column EXCEPT body_long / body_long_en. The card is built
+    // and shown without a byte of source text: the reader asks for that separately
+    // (the RENDER panel), so the two bulky columns never ride along uninvited.
+    // The three cheap body_* columns DO stay — the sealed header needs to know that
+    // text exists (body_long_source is non-null exactly when body_long is, verified
+    // 0 mismatches both ways) and which language it is in, before anyone clicks.
+    // PostgREST has no "all except" syntax, so this list is explicit: A COLUMN ADDED
+    // TO uap_records MUST BE ADDED HERE or it will be silently absent from n.raw.
+    var CARD_COLS = [
+        'gislink', 'source', 'source_record_id', 'title', 'agency', 'record_type',
+        'event_date', 'location_name', 'lat', 'lng', 'geo_precision', 'uap_domain',
+        'class_code', 'case_number', 'release', 'summary', 'description', 'duration',
+        'credibility', 'strangeness', 'phenomenon', 'case_type', 'departement',
+        'region', 'country', 'media', 'source_url', 'source_as_of', 'license',
+        'iso_country', 'region_code', 'release_date', 'nara_naid', 'nara_match',
+        'index_url', 'body_long_source', 'body_long_as_of', 'body_long_lang'
+    ].join(',');
+
     function fetchUapRecord(gislink) {
         if (!uapRecordPromises[gislink]) {
-            uapRecordPromises[gislink] = fetch(
-                UAP_SUPABASE_URL + '/rest/v1/uap_records?gislink=eq.' + encodeURIComponent(gislink) + '&limit=1',
-                { headers: { apikey: UAP_ANON_KEY, Authorization: 'Bearer ' + UAP_ANON_KEY } }
-            ).then(function (r) {
-                if (!r.ok) throw new Error('HTTP ' + r.status);
-                return r.json();
-            }).then(function (rows) {
-                return rows && rows.length ? rows[0] : null;
-            }).catch(function (e) {
+            uapRecordPromises[gislink] = sbFetchOne(
+                'uap_records?select=' + CARD_COLS +
+                '&gislink=eq.' + encodeURIComponent(gislink) + '&limit=1'
+            ).catch(function (e) {
                 delete uapRecordPromises[gislink];   // allow retry (offline etc.)
                 throw e;
             });
         }
         return uapRecordPromises[gislink];
+    }
+
+    // THE SEAM. This is the only place source text is ever requested. Everything
+    // above it is UI, and all the UI knows is the object this resolves to. Since
+    // 2026-07-24 bodies come through the single-record get_record_body RPC —
+    // body_long / body_long_en are no longer anon-SELECTable on uap_records
+    // (migration 2026-07-24-001: the bulk-extraction fix behind COMPLIANCE §0.5's
+    // per-record-delivery claim). One gislink in, one record's text out, over GET
+    // (the function is STABLE). Both languages come together: the D-032 toggle
+    // must not re-fetch, and the worst case is a GEIPAN case at ~18 KB.
+    var uapBodyPromises = {};   // gislink -> Promise<{body_long, body_long_en}|null>
+    function fetchRecordBody(gislink) {
+        if (!uapBodyPromises[gislink]) {
+            uapBodyPromises[gislink] = sbFetchOne(
+                'rpc/get_record_body?p_gislink=' + encodeURIComponent(gislink)
+            ).catch(function (e) {
+                delete uapBodyPromises[gislink];     // a failed render must be retryable
+                throw e;
+            });
+        }
+        return uapBodyPromises[gislink];
+    }
+
+    // ---- UK / TNA page images: private bucket, signed per reader -------------
+    // The SECOND seam, and the same shape as the one above. UK page images are held
+    // in a PRIVATE Supabase bucket (owner decision 2026-07-21), so unlike Chile's
+    // public re-hosted PDFs (D-045) their URLs cannot be baked anywhere: a signed URL
+    // expires (it would rot git/data/uap-uk.json and the row) and it leaks (uap_records
+    // is anon-SELECT for the world). They are minted per record, on demand, by
+    // /.netlify/functions/uk-asset, which holds the service_role key and is also the
+    // GATE — it answers by listing the bucket, so "no stored images" is a fact, not a
+    // guess. Any failure resolves to [] on purpose: no images is the normal state of
+    // almost every UK record, and the card must degrade to its link-out tile rather
+    // than show a tile pointing nowhere.
+    var UK_ASSET_FN = '/.netlify/functions/uk-asset';
+    var UK_TILE_CAP = 5;              // shelf width; the function caps too (a TNA file can run 400+ pages)
+    var ukAssetPromises = {};         // gislink -> Promise<page[]>
+    var ukAssets = {};                // gislink -> resolved page[]; fileTiles() reads this synchronously
+    function fetchUkAssets(gislink) {
+        if (!ukAssetPromises[gislink]) {
+            ukAssetPromises[gislink] = fetch(UK_ASSET_FN + '?gislink=' + encodeURIComponent(gislink))
+                .then(function (r) { return r.ok ? r.json() : { pages: [] }; })
+                .then(function (j) { return (j && j.pages) || []; })
+                .catch(function () { return []; });
+        }
+        return ukAssetPromises[gislink];
     }
 
     // ======================================================================
@@ -277,23 +431,48 @@ type: application/javascript
     // the summary is one scannable block.
     // ======================================================================
 
-    // Display names follow the "Country | Agency" convention (Troy, 2026-07-16).
-    // war-gov and blue-book deliberately share one label: both are US Department
-    // of War records and present as ONE source in the UI. The consolidation is
-    // display/navigation-level only — source keys, gislink prefixes, crosswalks
-    // and per-collection provenance are unchanged (see DECISIONS D-022).
+    // Display names follow the "Country | Agency" convention (Troy, 2026-07-16;
+    // see DECISIONS D-022). Since 2026-07-24 the war-gov agency reads AARO —
+    // the office that runs the PURSUE disclosure — while blue-book keeps its
+    // historical USAF attribution. The consolidation notes still hold: source
+    // keys, gislink prefixes, crosswalks and per-collection provenance are
+    // unchanged. `short` is the space-constrained form (authoritative ISO-3
+    // nation code + agency acronym) — swapped in by the overflow watcher
+    // instead of ellipsizing (Troy: never truncate a nation's name to '…').
     var SOURCE_META = {
-        'war-gov':   { label: 'United States | Department of War', cls: 'wargov' },
-        'blue-book': { label: 'United States | Department of War', cls: 'bluebook' },
-        'geipan':    { label: 'France | Centre National d\'Études Spatiales', cls: 'geipan' },
-        'canada-lac': { label: 'Canada | Library and Archives Canada', cls: 'canlac' },
-        'italy-am':  { label: 'Italy | Aeronautica Militare', cls: 'italyam' },
-        'uk-tna':    { label: 'United Kingdom | Ministry of Defence', cls: 'uktna' },
-        'chile-sefaa': { label: 'Chile | SEFAA / DGAC', cls: 'chilesefaa' },
+        'war-gov':   { label: 'United States | All-domain Anomaly Resolution Office (AARO)', short: 'USA | AARO', cls: 'wargov' },
+        'blue-book': { label: 'United States | Department of War', short: 'USA | DoW', cls: 'bluebook' },
+        'geipan':    { label: 'France | Centre National d\'Études Spatiales', short: 'FRA | CNES', cls: 'geipan' },
+        'canada-lac': { label: 'Canada | Library and Archives Canada', short: 'CAN | LAC', cls: 'canlac' },
+        'italy-am':  { label: 'Italy | Aeronautica Militare', short: 'ITA | AM', cls: 'italyam' },
+        'uk-tna':    { label: 'United Kingdom | Ministry of Defence', short: 'GBR | MoD', cls: 'uktna' },
+        'chile-sefaa': { label: 'Chile | SEFAA / DGAC', short: 'CHL | SEFAA', cls: 'chilesefaa' },
         'institution': { label: 'Institutions',      cls: 'inst' },
     };
 
-    var INST_TYPE_LABELS = { gov: 'Government program', research: 'Research organization', academic: 'University program', observatory: 'Observatory / instrumented station', seti: 'SETI / technosignature organization', civilian: 'Civilian research organization', governance: 'Governance body', archive: 'Archive' };
+    // Short form of the ORIGINATING AGENCY, for the file-tile caption.
+    // Troy, 2026-07-25: "make sure dvids does not show anywhere; it should say
+    // the agency. i see it in thumbnail labels." The tile used to be branded by
+    // whatever was HOSTING the bytes — "DVIDS" for video/audio, "war.gov" for
+    // documents — and neither is an agency: DVIDS is DoD's distribution
+    // service and war.gov is a domain. The record's own `agency` column is.
+    // ACRONYMS because the caption is an 83-113px strip with
+    // text-overflow: ellipsis — "Document (war.gov)" needed 142px and never
+    // painted its closing bracket at ANY viewport width, so a spelled-out
+    // "Office of the Director of National Intelligence" would be worse than
+    // what it replaced. These seven are the complete set of war-gov agency
+    // values (select agency, count(*) ... group by agency, 2026-07-25).
+    var AGENCY_SHORT = {
+        'Department of War': 'DoW',
+        'Department of State': 'State',
+        'Department of Energy': 'DOE',
+        'Central Intelligence Agency': 'CIA',
+        'Office of the Director of National Intelligence': 'ODNI',
+        'FBI': 'FBI',
+        'NASA': 'NASA',
+    };
+
+    var INST_TYPE_LABELS = { gov: 'Government program', research: 'Research organization', academic: 'University program', observatory: 'Observatory / instrumented station', seti: 'SETI / technosignature organization', civilian: 'Civilian research organization', governance: 'Governance body', archive: 'Archive', media: 'Media channel' };
 
     // ---- lazy reference data (shared with the globe; see git/data/) ----------
     var geoAliases = null, marineFeatures = null;
@@ -403,29 +582,41 @@ type: application/javascript
             else if (lat != null)           { env = 'surface'; location = row.country || placeName(row.region_code, row.iso_country); }
             else {
                 env = 'non-geo'; location = name || placeName(row.region_code, row.iso_country) || row.parent_org || row.agency || '-';
-                // Honest copy for the two sources that ship no location text at
-                // all (they stay unpinned by D-002 - never invent a coordinate).
+                // The Location "?" hints were trimmed to only the load-bearing one
+                // (Troy, 2026-07-20). A UK ministry FILE shows a country in the
+                // Location row but is not a single incident — without this note the
+                // card silently implies a location it does not have, which is the
+                // exact claim invariant 1 exists to prevent, so it stays.
                 if (!name && src === 'uk-tna' && row.record_type === 'file') {
                     locNote = 'Ministry file covering multiple reports; no single incident location.';
                 } else if (!name && src === 'war-gov') {
+                    // war-gov already SAYS it in the row value, so the "?" only
+                    // repeated it — drop the hint, keep the honest copy.
                     location = 'Not stated in release';
-                    locNote = 'The releasing agency did not state an incident location.';
                 }
             }
-            // D-001: a region/country-precision pin sits at a centroid, and the
-            // Location row says so (the map highlights the region it refers to).
-            if (lat != null && !locNote && (row.geo_precision === 'region' || row.geo_precision === 'country')) {
-                locNote = 'Pin sits at a region-level centroid, not an exact incident position. The map highlights the region this record refers to.';
-            }
+            // Dropped 2026-07-20: the region/country centroid "?" (429 cards). It
+            // was D-001 prose repeating what the geo-precision marker already
+            // encodes and the map already shows — noise on the densest cards.
         }
 
         // External ID + Title: every source folds its own id into the title string.
+        // EVERY RECORD MUST END UP WITH ONE (Troy, 2026-07-20) — the Case row is
+        // how a reader cites what they are looking at, so a card without it is a
+        // dead end. The per-source parsing below is best-effort; the fallback at
+        // the end of this block guarantees a value.
         var externalId = null, title = row.title || row.name || '';
         if (src === 'war-gov') {
             var q = title.match(/^(.*?),\s*"(.*)"\s*$/);
             var pl = title.match(/^([A-Z]+-UAP-[A-Z0-9]+),\s*(.+)$/);
             if (q)       { externalId = q[1].trim();  title = q[2].trim(); }
             else if (pl) { externalId = pl[1].trim(); title = pl[2].trim(); }
+            // 75 of 222 match neither shape — the FBI photo sets in particular
+            // ("FBI Photo B019"), which carry no case_number at all. Their
+            // source_record_id IS the Bureau's own identifier for the asset.
+        } else if (src === 'chile-sefaa') {
+            // Was missing entirely: all 252 Chile cards rendered no Case row.
+            externalId = row.case_number ? 'SEFAA ' + row.case_number : null;
         } else if (src === 'blue-book') {
             externalId = 'Blue Book #' + String(row.source_record_id || '').split(':').pop();
             title = title.replace(/^USAF Blue Book case #\d+\s*—\s*/, '');
@@ -444,6 +635,12 @@ type: application/javascript
         } else if (src === 'italy-am') {
             externalId = row.source_record_id ? 'AM ' + row.source_record_id : null;
         }
+        // The guarantee. source_record_id is non-null on all 5,419 rows (verified),
+        // so no record card can reach the grid without something to cite. Underscores
+        // out — these are machine keys ("FBI_Photo_B019") being shown to a reader.
+        if (!externalId && src !== 'institution') {
+            externalId = row.case_number || (row.source_record_id ? String(row.source_record_id).replace(/_/g, ' ') : null);
+        }
 
         var detail = null;
         // war-gov: no Detail row — `redaction` exists neither in uap_records nor
@@ -451,7 +648,11 @@ type: application/javascript
         // flag is an upstream pipeline task, tracked in CHANGELOG Open.
         if (src === 'blue-book')        detail = 'USAF conclusion: UNKNOWN';
         else if (src === 'geipan')      detail = GEIPAN_CLASS_GLOSS[row.class_code] || (row.class_code ? 'class ' + row.class_code : null);
-        else if (src === 'canada-lac')  detail = row.release ? null : (row.license && /public domain/i.test(row.license) ? 'Crown copyright expired — public domain by age' : 'Crown copyright (Canada) — facts + our own gloss');
+        // canada-lac: NO Detail row (Troy, 2026-07-23). The Crown-copyright /
+        // "facts + our own gloss" line was licensing metadata wearing a record
+        // field's clothes; the same story still ships in the Agency tooltip
+        // (provenance()) and the panel's courtesy note, which is where D-030's
+        // attribution requirement is actually satisfied.
         else if (src === 'uk-tna')      detail = row.record_type === 'file' ? 'MoD file of reports — see the covering dates' : 'MoD-documented case';
         else if (src === 'italy-am')    detail = 'Aeronautica Militare: published as unidentified (OVNI)';
         else if (src === 'chile-sefaa') detail = 'SEFAA/DGAC: closed as “Relato” (testimony, no determined explanation)';
@@ -471,8 +672,10 @@ type: application/javascript
             externalId: externalId,
             title: title || row.gislink,
             sourceLabel: (SOURCE_META[src] || {}).label || src,
+            sourceShort: (SOURCE_META[src] || {}).short || null,
             sourceCls: (SOURCE_META[src] || {}).cls || 'other',
             sourceUrl: sourceUrl,
+            indexUrl: row.index_url || null,   // the metadata source (e.g. NICAP unknowns index)
             recordType: isInst ? 'institution' : (row.record_type || 'case'),
             location: location,
             locationNote: locNote,
@@ -505,13 +708,27 @@ type: application/javascript
     // no referrer, hidden on error). Same helper the shell uses on board
     // cards; here it emits an <img> into the esc()'d card HTML. Returns '' for
     // non-http(s) or hostless URLs.
-    function faviconImg(u) {
+    function hostOf(u) {
         var host;
         try { var x = new URL(u); if (x.protocol !== 'http:' && x.protocol !== 'https:') return ''; host = x.hostname.replace(/^www\./i, ''); }
         catch (e) { return ''; }
-        if (!host || host.indexOf('.') === -1) return '';
-        return '<img class="vv-favicon" src="https://icons.duckduckgo.com/ip3/' + esc(host) + '.ico" alt="" aria-hidden="true" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">';
+        return (!host || host.indexOf('.') === -1) ? '' : host;
     }
+    function faviconTag(host, cls) {
+        if (!host) return '';
+        // Our own infrastructure is not an agency: records whose asset link
+        // is served through the Supabase proxy (Chile) were asking the icon
+        // service for supabase.co's favicon — a guaranteed 404 and, worse, a
+        // wrong claim of provenance iconography. No icon beats a wrong one.
+        if (/(^|\.)supabase\.co$/i.test(host) || /(^|\.)vegavault\.io$/i.test(host)) return '';
+        // Google s2, not DuckDuckGo ip3, for the AGENCY row: ip3 404s on
+        // collectionscanada.gc.ca (an invisible blank chip, because TiddlyWiki
+        // strips inline onerror anyway), while s2 answers every host, serving
+        // a generic-globe icon when it has nothing better. An agency row with
+        // a generic icon beats one with an invisible hole (Troy, 2026-07-23).
+        return '<img class="' + cls + '" src="https://www.google.com/s2/favicons?domain=' + esc(host) + '&sz=32" alt="" aria-hidden="true" loading="lazy" referrerpolicy="no-referrer">';
+    }
+    function faviconImg(u) { return faviconTag(hostOf(u), 'vv-favicon'); }
 
     // Dates display in international military style (26 OCT 1966); partial
     // dates keep their precision (OCT 1966 / 1966). ISO and US M/D/YY inputs
@@ -589,32 +806,139 @@ type: application/javascript
         var r = n.raw, tiles = [];
         if (n.src === 'war-gov' && r.media && r.media.length) {
             // war.gov ships the actual documents/videos/audio — one tile per file.
-            // Brand by ORIGINATING AGENCY, not the hosting platform: NASA films
-            // (Apollo tapes etc.) are distributed via DoD's DVIDS but are NASA
-            // records — say NASA + carry the NASA favicon, not "DVIDS". Non-NASA
-            // rows keep the platform label (DVIDS for video/audio, war.gov for docs).
+            // Brand by ORIGINATING AGENCY, never the hosting platform (D-020).
+            // Until 2026-07-25 only NASA got that treatment and everything else
+            // fell back to the HOST — "DVIDS" for video/audio, "war.gov" for
+            // documents. See AGENCY_SHORT for why that is now the row's own
+            // agency instead, and why it is an acronym.
             var isNasa = n.agency === 'NASA' || String(r.sourceRecordId || '').toUpperCase().indexOf('NASA') === 0;
             r.media.forEach(function (m) {
                 if (!m || !m.url) return;
                 var kind  = m.type === 'video' ? 'video' : m.type === 'image' ? 'photo' : m.type === 'audio' ? 'audio' : 'document';
                 var noun  = m.type === 'video' ? 'Video' : m.type === 'image' ? 'Imagery' : m.type === 'audio' ? 'Audio' : 'Document';
                 var verb  = m.type === 'video' ? 'watch the full video' : m.type === 'image' ? 'view the full image' : m.type === 'audio' ? 'listen to the full audio' : 'read the full document';
-                var brand = isNasa ? 'NASA' : (m.type === 'video' || m.type === 'audio' ? 'DVIDS' : 'war.gov');
+                // AARO is the fallback, not a host: it is the office that runs
+                // the PURSUE release, so an agency-less war-gov row is still
+                // attributable to a body rather than to a server.
+                var brand = isNasa ? 'NASA' : (AGENCY_SHORT[n.agency] || 'AARO');
                 var label = (!isNasa && m.type === 'image') ? 'Imagery' : noun + ' (' + brand + ')';
-                tiles.push({ kind: kind, label: label, url: m.url, tip: verb + ' at ' + brand, favHost: isNasa ? 'nasa.gov' : null });
+                // `short` is the caption on multi-tile cards, where the tile is too
+                // narrow for the full label — the brand is already in the favicon.
+                // thumb: Tier-1 accurate — DVIDS poster for video/audio (D-036),
+                // self-hosted war.gov thumbnail for docs/images (D-006 closed 2026-07-21).
+                // favicon is the ORIGINATING agency (DoW = war.gov), never the hosting
+                // platform: video/audio default to dvidshub.net otherwise, so pin war.gov
+                // (D-020 "brand by agency, not platform"; NASA keeps its own).
+                // download: war.gov doc/image tiles point at the actual PD file (§105),
+                // so the viewer can offer a download (D-044). Video/audio are pages, not
+                // files — no download.
+                var dl = (m.type === 'image' || m.type === 'document') ? m.url : null;
+                tiles.push({ kind: kind, label: label, short: noun, url: m.url, tip: verb + ' at ' + brand, favHost: isNasa ? 'nasa.gov' : 'war.gov', thumb: m.thumb || null, download: dl });
             });
         } else if (n.src === 'blue-book' && n.sourceUrl) {
+            // thumb: the record's own NARA scan (page 1), Tier-1 accurate (D-036).
+            // download: that scan is PD (§105) and S3 serves it as an attachment, so it
+            // downloads cleanly — offer it (the viewer can't frame it inline, D-044).
+            var bbThumb = (r.media && r.media[0] && r.media[0].thumb) || null;
             tiles.push(r.nara_match === 'case'
-                ? { kind: 'report', label: 'NARA case file', url: n.sourceUrl, tip: 'read the full case file at NARA' }
-                : { kind: 'report', label: 'Blue Book series (NARA)', url: n.sourceUrl, tip: 'browse the Blue Book series at NARA' });
+                ? { kind: 'report', label: 'NARA case file', url: n.sourceUrl, tip: 'read the full case file at NARA', thumb: bbThumb, download: bbThumb }
+                : { kind: 'report', label: 'NICAP Blue Book index', url: n.indexUrl || n.sourceUrl, tip: 'this case is listed in the NICAP Project Blue Book unknowns index', thumb: bbThumb, download: bbThumb });
         } else if (n.src === 'geipan' && n.sourceUrl) {
             tiles.push({ kind: 'report', label: 'Case file (GEIPAN)', url: n.sourceUrl, tip: 'read the full case file at GEIPAN' });
         } else if (n.src === 'italy-am' && n.sourceUrl) {
             tiles.push({ kind: 'document', label: 'Case PDF (AM)', url: n.sourceUrl, tip: 'read the full case PDF at Aeronautica Militare' });
         } else if (n.src === 'chile-sefaa' && n.sourceUrl) {
-            tiles.push({ kind: 'document', label: 'Case PDF (SEFAA)', url: n.sourceUrl, tip: 'read the full case report at SEFAA / DGAC' });
+            // thumb: Tier-2 degraded teaser (D-036). download: when re-hosted on our own
+            // Supabase Storage (D-045) the PDF is a public file we serve, so offer a
+            // working download; SEFAA-hosted URLs (rights-reserved) get none.
+            var clDl = /\.supabase\.co\/storage\//i.test(n.sourceUrl) ? n.sourceUrl : null;
+            tiles.push({ kind: 'document', label: 'Case PDF (SEFAA)', url: n.sourceUrl, tip: 'read the full case report at SEFAA / DGAC', thumb: (r.media && r.media[0] && r.media[0].thumb) || null, download: clDl });
         } else if (n.src === 'uk-tna' && n.sourceUrl) {
-            tiles.push({ kind: 'document', label: (r.record_type === 'file' ? 'File' : 'Record') + ' at TNA', url: n.sourceUrl, tip: 'read the full catalogue entry at The National Archives' });
+            // TNA sets the expectation, because we cannot fix what happens next
+            // (Troy, 2026-07-21: "loads a blank white page and then says max
+            // challenge attempts exceeded"). MEASURED that day: Discovery serves a
+            // JS bot-challenge — plain fetch gets HTTP 202 and a stub with no
+            // <title> at all — and the challenge sometimes loses even in a real
+            // browser. Checking our own 657 ids tripped their mitigation outright,
+            // which is itself the proof. The error string is THEIRS, not ours.
+            // Re-hosting the page images to avoid the hop is NOT open to us: TNA's
+            // copyright terms exclude "images downloaded from our Discovery
+            // service" from the OGL permissions that cover the catalogue data we
+            // do reuse. So the honest move is to say where the tile goes and that
+            // TNA may interpose a check, rather than let it read as a broken tile.
+            // PAGE IMAGES (2026-07-21, supersedes the paragraph above for records we
+            // actually hold). Troy is taking the TNA licence for "digital products
+            // such as apps" (associates@nationalarchives.gov.uk), and the design that
+            // goes with it is deliberately NOT an open re-publication: the images live
+            // in a PRIVATE bucket and are handed out one signed URL at a time to a
+            // reader who has opened the record. So the tile shelf now shows the pages
+            // we hold — and, for every record we hold nothing for (which is all of
+            // them until the mirror runs), exactly the link-out tile it always showed.
+            // RETARGETED TO DISCOVERY (2026-07-21 evening). This SUPERSEDES both the
+            // beta-catalogue retarget made earlier the same day and the "login wall"
+            // claim in the first paragraph above. Do not flip it back without
+            // re-measuring — both hosts were re-measured on this record's own id
+            // (C10130119 = UK-0117) in a REAL browser, virgin profile, zero cookies,
+            // i.e. exactly what our reader is:
+            //   discovery…/details/r/<id>   nav response is 202 (their JS challenge)
+            //     but it SOLVES ITSELF and the real page renders: correct <title>,
+            //     DCSext.signedin = "Not signed-in", no gate on the content. ONE click
+            //     on "Preview an image of this record." opens the viewer and renders
+            //     page 1 at 2479x3508. IMAGE: yes. LOGIN FOR ANONYMOUS: no — sign-in
+            //     only buys the un-watermarked £3.50 PDF download, never the viewing.
+            //   beta…/catalogue/id/<id>     HTTP 200, no challenge, no gate — and NO
+            //     image, ever: the page has no viewer at all and its "How to view it"
+            //     controls are in-page anchors that dead-end at a button pointing back
+            //     to the Discovery URL above. IMAGE: no. LOGIN: no.
+            // So beta costs the reader an extra hop to reach this very page and can
+            // never show them the record. The 202-plus-stub that looked like a wall is
+            // what a NON-browser client gets, and the "max challenge attempts exceeded"
+            // Troy saw was our own 657-id sweep having tripped TNA's mitigation for his
+            // IP — not the reader's experience.
+            // NO url shows the image on LOAD, and none can be built: details.min.js
+            // preventDefaults #imageViewerLink and calls angular.bootstrap inside the
+            // click handler, image-viewer.min.js reads no hash/query, and /image/getimage
+            // 403s as a top-level navigation and cannot be hotlinked cross-origin. One
+            // click after load is the best route that exists — do not invent a deep link.
+            // Display-time only, both directions: whichever host a stored sourceUrl
+            // names, the tile opens the one that can show pages; a URL that is not a TNA
+            // record falls through untouched, so deleting tnaUrl() degrades to n.sourceUrl.
+            var tnaUrl = function (u) {
+                var m = /nationalarchives\.gov\.uk\/(?:details\/r|catalogue\/id)\/([A-Za-z0-9]+)/.exec(u || '');
+                return m ? 'https://discovery.nationalarchives.gov.uk/details/r/' + m[1] : u;
+            };
+            // Stored pages first, catalogue link last. ukAssets[] was resolved by
+            // materializeUapCard before this ran; an empty list is the ordinary case
+            // and simply contributes no tiles. Every url/thumb here came back from the
+            // signer, i.e. from an object that EXISTS — nothing is synthesized, so a
+            // record we hold no images for cannot render an image tile.
+            (ukAssets[n.gislink] || []).slice(0, UK_TILE_CAP).forEach(function (p, i) {
+                if (!p || !(p.thumb && p.full)) return;
+                var pn = p.n || (i + 1);
+                tiles.push({ kind: 'photo',
+                    label: 'Page ' + pn + ' (TNA)',
+                    short: 'p' + pn,
+                    url: p.full,
+                    thumb: p.thumb,
+                    // Tooltips are normally the destination URL (Troy, 2026-07-20).
+                    // Not here: the destination is a signed URL whose ?token= is a
+                    // 300-character secret that expires — showing it would be noise
+                    // and a needless leak into the accessibility tree. These tiles
+                    // say what they are instead.
+                    title: 'Page ' + pn + ' of this file, digitized by The National Archives — opens in the viewer' });
+            });
+            tiles.push({ kind: 'document',
+                // No arrow in the label — the caption already appends one for
+                // external tiles, and adding a second rendered "at TNA ↗ ↗".
+                label: (r.record_type === 'file' ? 'File' : 'Record') + ' at TNA',
+                url: tnaUrl(n.sourceUrl),
+                // Hedged on purpose: records.json carries no `digitised` flag (and the
+                // "Digital copy of…" title is NOT a reliable proxy — C14703137 has a
+                // viewer without matching it), so this must not promise every reader
+                // an image. Say where the tile lands and what is true when TNA has
+                // scanned the file. The RENDERED tooltip is still the destination URL
+                // (Troy, 2026-07-20); a tile only names itself via `title:`.
+                tip: 'Opens this file’s catalogue entry at The National Archives — free, no sign-in; where TNA has digitised the file, its page images are one click away there.' });
         } else if (n.src === 'canada-lac') {
             // One tile per digitized page, opening LAC's image VIEWER (the
             // item page's "View image" link) — the scan itself, not the
@@ -622,7 +946,13 @@ type: application/javascript
             if (r.media && r.media.length) {
                 r.media.forEach(function (m, i) {
                     if (!m || !m.url) return;
-                    tiles.push({ kind: 'photo', label: r.media.length > 1 ? 'Document scan ' + (i + 1) + ' (LAC)' : 'Document scan (LAC)', url: m.url, tip: 'view the digitized page at Library and Archives Canada' });
+                    // thumb: ≤1975 pages carry the ACCURATE LAC scan (Tier 1); >1975
+                    // pages carry a DEGRADED teaser path (Tier 2) — both set in the
+                    // build (D-036). The teaser is a single collapsed tile.
+                    tiles.push({ kind: 'photo',
+                        label: r.media.length > 1 ? 'Document scan ' + (i + 1) + ' (LAC)' : 'Document scan (LAC)',
+                        short: 'Scan ' + (i + 1),
+                        url: m.url, tip: 'view the digitized page at Library and Archives Canada', thumb: m.thumb || null });
                 });
             } else if (n.sourceUrl) {
                 tiles.push({ kind: 'document', label: 'Document (LAC)', url: n.sourceUrl, tip: 'read the full document at Library and Archives Canada' });
@@ -637,8 +967,6 @@ type: application/javascript
         if (!tiles.length && n.sourceUrl) tiles.push({ kind: 'document', label: n.sourceLabel, url: n.sourceUrl, tip: 'open the source record' });
         return tiles;
     }
-    // Tooltip noun per tile art kind - "Open source record video." etc.
-    var TILE_TIP_NOUN = { document: 'document', report: 'case file', video: 'video', photo: 'imagery', audio: 'audio', radar: 'radar data' };
     function fileTilesHtml(n, tiles) {
         tiles = tiles || fileTiles(n);
         if (!tiles.length) return '';
@@ -649,16 +977,99 @@ type: application/javascript
         var h = ['<div class="vv-card-files">'];
         tiles.forEach(function (t, i) {
             var variant = THUMB_VARIANTS[(seed + i) % THUMB_VARIANTS.length];
-            // Optional per-agency favicon in the caption (e.g. the NASA icon on
-            // NASA records distributed via DVIDS) — streamed from DuckDuckGo's
-            // icon service, hidden if it fails to load.
-            var fav = t.favHost
-                ? '<img class="vv-tile-fav" src="https://icons.duckduckgo.com/ip3/' + esc(t.favHost) + '.ico" alt="" aria-hidden="true" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">'
-                : '';
-            h.push('<a class="vv-card-file" href="' + escUrlAttr(t.url) + '" target="_blank" rel="noopener noreferrer"' +
-                ' title="Open source record ' + esc(TILE_TIP_NOUN[t.kind] || 'files') + '.">' +
-                '<img src="thumbnails/' + esc(t.kind) + '-' + variant + '.svg" alt="" loading="lazy">' +
-                '<span class="vv-card-file-cap">' + fav + esc(t.label) + ' &#8599;</span></a>');
+            // EVERY tile carries its agency's favicon (Troy, 2026-07-20).
+            // Default is the host the tile actually opens, which is the right
+            // answer nearly everywhere — lac-bac.gc.ca on a Canada scan,
+            // geipan.fr on a GEIPAN case. t.favHost overrides it where the
+            // ORIGINATING agency differs from the host: NASA films are served
+            // from DVIDS but are NASA records, so they fly the NASA icon.
+            // Streamed from DuckDuckGo's icon service (D-025 §4), hidden on error.
+            var fav = faviconTag(t.favHost || hostOf(t.url), 'vv-tile-fav');
+            // The placeholder SVG is ALSO the runtime fallback: a Tier-1 accurate
+            // thumb (t.thumb, an external PD image) that the source blocks or 404s
+            // reverts to it via onerror, so the card can never show a broken image
+            // (D-036). Tier-2 teasers (thumbnails/teasers/<gislink>.webp) are
+            // same-origin committed files and always resolve.
+            // Placeholder is now a recipe-E composite per KIND (redacted-paper texture
+            // + crisp amber glyph), matching the teasers (D-043 amendment 2026-07-21).
+            // object-fit: cover (default) fills the tile; the centered glyph survives
+            // the crop. Guard the kind so an unexpected value can't 404.
+            var pk = ['document', 'report', 'video', 'photo', 'audio', 'radar'].indexOf(t.kind) >= 0 ? t.kind : 'document';
+            var placeholder = 'thumbnails/ph/' + pk + '.webp';
+            var isTeaser = String(t.thumb || '').indexOf('thumbnails/teasers') === 0;
+            var imgSrc, phAttr;
+            if (t.thumb) {
+                imgSrc = escUrlAttr(t.thumb);
+                // The placeholder SVG is the runtime fallback for a Tier-1 thumb the
+                // source blocks/404s. TiddlyWiki STRIPS inline onerror= at render, so
+                // the fallback rides a data-ph attribute swapped by a delegated
+                // capture-phase error listener installed once below (installTileFallback).
+                phAttr = ' data-ph="' + placeholder + '"';
+            } else {
+                imgSrc = placeholder; phAttr = '';
+            }
+            // Tooltip is the DESTINATION URL (Troy, 2026-07-20) for real previews.
+            // Tier-2 teasers add an honesty prefix: the image is a blurred, non-
+            // substitutive preview and the link opens the full record at the source
+            // (the D-036 disclosure requirement). escUrlAttr, NOT esc — TW attribute
+            // values are raw (D-020 §2), so esc() would put a literal "&amp;" in the
+            // tooltip of every &-bearing URL (Canada viewer links carry three params).
+            // t.title overrides that, for the one case where the URL is not something
+            // to show a reader: a signed private-bucket URL (UK page images) is mostly
+            // an expiring token, so those tiles name themselves instead. Teasers
+            // hover the bare URL too (Troy, 2026-07-24: "it should just have the
+            // url it goes to on hover" — a human can see it is blurred).
+            var title = t.title ? t.title : t.url;
+            // A tile showing the SVG placeholder (no real thumb) gets vv-card-file-ph
+            // so CSS can `object-fit: contain` it — the kind glyph must stay whole,
+            // not be cropped/sliced like a real photo thumbnail (Troy, 2026-07-21).
+            var isPh = !t.thumb;
+            // data-viewer-* feed the in-pane viewer (D-044): the click handler opens
+            // the target in the Cesium pane instead of a new tab; data-dl (PD files
+            // only) becomes the download button. href/target stay for middle-click.
+            // data-frame is what the viewer EMBEDS — prefer the direct document over a
+            // wrapper page: the accurate external scan/poster (NARA S3, LAC, DVIDS
+            // poster) renders instantly where the source's own SPA (catalog.archives.gov)
+            // would frame white; a DVIDS video frames its playable /embed/. Our own
+            // committed thumbs (relative paths) and teasers are NOT full documents, so
+            // those fall back to the source page (t.url) and its X-Frame-Options verdict.
+            // Viewer routing (D-044 amend, Troy 2026-07-21). Only CORS public-domain
+            // hosts resolve IN-APP via fetch->blob (NARA S3 attachment + LAC + DVIDS
+            // poster); a DVIDS video frames its /embed/. Everything else is 'external' —
+            // the tile's native target=_blank opens a new tab (keeps the click gesture,
+            // no popup block, no pane resize) and the parent just shows a toast.
+            var lic = (n.raw && n.raw.license) || '';
+            var isPD = n.src === 'war-gov' || n.src === 'blue-book' || (n.src === 'canada-lac' && /public domain/i.test(lic));
+            var frameUrl = t.url, frameKind = 'external';
+            if (isPD && t.thumb && /^https?:/i.test(t.thumb)) {
+                var th = hostOf(t.thumb);
+                if (th === 's3.amazonaws.com' || th === 'data2.collectionscanada.gc.ca' || /cloudfront\.net$/.test(th)) {
+                    frameUrl = t.thumb; frameKind = 'asset';
+                }
+            }
+            var dvm = /dvidshub\.net\/video\/(\d+)/.exec(t.url || '');
+            if (dvm) { frameUrl = 'https://www.dvidshub.net/video/embed/' + dvm[1]; frameKind = 'page'; }
+            // Re-hosted on our own Supabase Storage (D-045, e.g. Chile PDFs) — we serve
+            // it with CORS, so it resolves in-app regardless of the original licence bucket.
+            if (/\.supabase\.co\/storage\//i.test(t.url)) { frameUrl = t.url; frameKind = 'asset'; }
+            var favHost = t.favHost || hostOf(t.url);
+            var dlAttr = t.download ? ' data-dl="' + escUrlAttr(t.download) + '"' : '';
+            var frAttr = (frameKind !== 'external' && frameUrl && frameUrl !== t.url) ? ' data-frame="' + escUrlAttr(frameUrl) + '"' : '';
+            // is-loading + the LED span drive the theatrical READY reveal: the thumbnail
+            // starts dark/blurred and snaps sharp when the LED turns green (runTileLeds).
+            h.push('<a class="vv-card-file is-loading' + (isTeaser ? ' vv-card-file-teaser' : '') + (isPh ? ' vv-card-file-ph' : '') + '" href="' + escUrlAttr(t.url) + '" target="_blank" rel="noopener noreferrer"' +
+                ' data-frame-kind="' + frameKind + '"' +
+                ' data-viewer-title="' + escUrlAttr(t.label || 'Source document') + '"' +
+                (favHost ? ' data-fav="' + escUrlAttr(favHost) + '"' : '') + dlAttr + frAttr +
+                ' title="' + escUrlAttr(title) + '">' +
+                '<img src="' + imgSrc + '"' + phAttr + ' alt="" loading="lazy">' +
+                '<span class="vv-tile-led" aria-hidden="true"></span>' +
+                // Multi-tile captions drop the ↗ (it costs ~8px of a 46px tile and
+                // the tiles are visibly links) and use the short label; the full
+                // one is in the title above.
+                '<span class="vv-card-file-cap">' + fav +
+                esc(tiles.length > 1 && t.short ? t.short : t.label) +
+                (tiles.length > 1 ? '' : ' &#8599;') + '</span></a>');
         });
         h.push('</div>');
         return h.join('');
@@ -692,8 +1103,19 @@ type: application/javascript
         var tiles = fileTiles(n);
         var f = [];
         if (n.externalId) {
-            f.push(['Case &#8470;', tiles.length && tiles[0].url
-                ? '<a class="vv-card-eid" href="' + escUrlAttr(tiles[0].url) + '" target="_blank" rel="noopener noreferrer">' + esc(n.externalId) + ' &#8599;</a>'
+            // CASE links to the AUTHORITATIVE PAGE ABOUT the record, not to the file
+            // (Troy, 2026-07-20 — it used to point at tiles[0].url, i.e. the asset).
+            // The division is now clean: Case → the page that describes the record,
+            // thumbnails → the actual image/document. n.sourceUrl is that page per
+            // D-025, including the war-gov override to the DoW PURSUE page — which
+            // matters most exactly where source_url is a bare PNG, as on the FBI
+            // photo sets.
+            // Blue Book cases with no individual NARA file (series fallback) have no
+            // per-record page — the 597821 series link is a dead end. Point the case
+            // number at the metadata source it came from (the NICAP unknowns index).
+            var caseUrl = (n.src === 'blue-book' && n.raw.nara_match !== 'case' && n.indexUrl) ? n.indexUrl : n.sourceUrl;
+            f.push(['Case', caseUrl
+                ? '<a class="vv-card-eid" href="' + escUrlAttr(caseUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(n.externalId) + ' &#8599;</a>'
                 : '<span class="vv-card-eid">' + esc(n.externalId) + '</span>']);
         }
         // Institutions read as business listings (fcATLAS entity-dashboard
@@ -716,7 +1138,41 @@ type: application/javascript
         f.push(['Location', esc(n.location) + (n.locationNote ? ' <span class="vv-card-hint" title="' + esc(n.locationNote) + '">?</span>' : '')]);
         if (n.incidentDate) f.push(['Incident', esc(fmtDate(n.incidentDate))]);
         if (n.reportDate)   f.push(['Reported', esc(fmtDate(n.reportDate))]);
-        if (n.agency)       f.push(['Agency', esc(n.agency)]);
+        // AGENCY IS THE SOURCE PILL NOW (Troy, 2026-07-20). The "Country | Agency"
+        // pill used to live in the tag band above the card; it moves into the
+        // dashboard as the Agency row and the band collapses.
+        //
+        // THIS <dd> IS LOAD-BEARING FOR TWO LICENCE TERMS. The pill's tooltip was
+        // the only record-card delivery of the CNES verbatim notice and the UK OGL
+        // sentence outside the source-text panel, and D-041 leans on it being
+        // present whether or not the panel is ever opened. So the replacement must
+        // carry ALL FOUR payloads the pill did: the D-022 "Country | Agency" label,
+        // the canonical source URL (D-025 — the landing page, war-gov overridden),
+        // the favicon (D-025 §4), and title=provTooltip. Do not simplify this row
+        // back to plain text.
+        //
+        // n.agency (free per-row DB text, often more specific — "NASA") is NOT the
+        // same vocabulary as the curated source label and is not a duplicate; it
+        // still reaches the reader through the tile captions and their favicons.
+        // Institutions are the deliberate exception (D-024): they are business
+        // listings whose Website header IS their source, they carry no source pill
+        // and never had one — so they keep the plain parent-org Agency row.
+        if (n.src === 'institution') {
+            if (n.agency) f.push(['Agency', esc(n.agency)]);
+        } else if (n.sourceLabel && n.sourceUrl) {
+            // data-short: the ISO-3 nation + agency acronym form ('USA | AARO').
+            // A post-render watcher swaps it in when the row would overflow —
+            // never an ellipsis on a nation's name (Troy, 2026-07-24).
+            f.push(['Agency', '<a class="vv-card-source" href="' + escUrlAttr(n.sourceUrl) + '"' +
+                (n.sourceShort ? ' data-short="' + escUrlAttr(n.sourceShort) + '"' : '') +
+                ' target="_blank" rel="noopener noreferrer" title="' + provTooltip(n) + '">' +
+                faviconTag(hostOf(n.sourceUrl), 'vv-favicon') + '<span class="vv-src-label">' + esc(n.sourceLabel) + '</span>' +
+                ' <span class="vv-pill-arrow">&#8599;</span></a>']);
+        } else if (n.sourceLabel) {
+            f.push(['Agency', '<span class="vv-card-source" title="' + provTooltip(n) + '">' + esc(n.sourceLabel) + '</span>']);
+        } else if (n.agency) {
+            f.push(['Agency', esc(n.agency)]);
+        }
         if (n.detail)       f.push(['Detail', esc(n.detail)]);
         // (Coordinates row retired 2026-07-16 — the pin already shows the
         // position; lat/lng still drive env/location resolution above.)
@@ -724,18 +1180,61 @@ type: application/javascript
         if (n.src === 'blue-book' && n.raw.nara_naid) f.push(['NARA ID', esc(String(n.raw.nara_naid))]);
         if (n.src === 'institution' && n.raw.years) f.push(['Years', esc(n.raw.years)]);
 
-        // Two-column head: spec grid + the source-file tile column side by side.
-        // Tiles sit BESIDE the bordered <dl> (a non-dt/dd child inside it would
-        // be invalid HTML and double-box the dark tile art). fileTilesHtml()
-        // returns '' for institutions, so their head degrades to grid-only.
+        // Two-column head: the source-file tiles LEFT, spec grid right (Troy,
+        // 2026-07-20 — they were on the right until then). Tiles sit BESIDE the
+        // bordered <dl> (a non-dt/dd child inside it would be invalid HTML and
+        // double-box the tile art). fileTilesHtml() returns '' for institutions,
+        // so their head degrades to grid-only.
+        // Source order matters for the narrow-iframe stack: at <=600px the head
+        // becomes a column, and DOM order puts the tiles on top — which is what
+        // we want there too.
         if (instSiteHeader) h.push(instSiteHeader);
-        h.push('<div class="vv-card-head">');
+        // THE DASH (Troy, 2026-07-21). One bordered instrument panel that holds
+        // the tiles AND the fields AND — as its footer — the collapsed source-text
+        // panel. The border/background moved OFF .vv-card-grid onto this wrapper,
+        // so the tiles now sit INSIDE the panel instead of beside it and can
+        // stretch to whatever height the field list happens to be. Below the dash
+        // the card body carries the brief and nothing else.
+        // is-tileless: institutions (and any record with no files) get a
+        // single-column head so the empty shelf column does not indent the fields.
+        var tilesHtml = fileTilesHtml(n, tiles);
+
+        // SOURCE OF TRUTH button (Troy, 2026-07-21). Shown ONLY on records whose
+        // document/page copy the reader is viewing is OURS — re-hosted Chile PDFs
+        // (D-045) and UK page images in the private bucket. On those cards the
+        // assets deliberately do not link back to the archive, so this is the one
+        // control that says "this is a rendering; the record itself lives THERE".
+        // war-gov's self-hosted thumbnails are metadata (D-043), not a hosted copy
+        // of the record, so they do not qualify.
+        // Targets are canonical (D-025): UK gets the record's own Discovery page
+        // (it resolves for anonymous readers — measured); Chile gets SEFAA's
+        // landing, because the per-case URLs are the ones that rot (~69% dead,
+        // which is why D-045 re-hosted them in the first place).
+        var truth = null;
+        if (n.src === 'chile-sefaa' && /\.supabase\.co\/storage\//i.test(n.sourceUrl || '')) {
+            truth = { url: 'https://www.sefaa.cl/', note: 'Rendered from ‘Chile | SEFAA / DGAC — © SEFAA / DGAC (Chile), all rights reserved’' };
+        } else if (n.src === 'uk-tna' && (ukAssets[n.gislink] || []).length) {
+            truth = { url: n.sourceUrl, note: 'Rendered from ‘United Kingdom | The National Archives — Crown copyright, licensed from TNA; not Open Government Licence’' };
+        }
+        if (truth && truth.url) {
+            h.push('<div class="vv-card-truthrow"><a class="vv-card-truth" href="' + escUrlAttr(truth.url) +
+                '" target="_blank" rel="noopener noreferrer" title="' + esc(truth.note) + '">SOURCE OF TRUTH ↗</a></div>');
+        }
+
+        h.push('<div class="vv-card-dash">');
+        h.push('<div class="vv-card-head' + (tilesHtml ? '' : ' is-tileless') + '">');
+        // The shelf WRAPPER is load-bearing, not decoration: the tile grid is
+        // absolutely positioned inside it so the tiles contribute ZERO intrinsic
+        // height to the head row. Without it the row height is max(fields, tiles)
+        // and the tiles win — a 6-scan Canada record measured a 975px dash. With
+        // it the row height is the FIELDS' height and the tiles divide it, which
+        // is the actual requirement.
+        if (tilesHtml) h.push('<div class="vv-card-shelf">' + tilesHtml + '</div>');
         h.push('<dl class="vv-card-grid">');
         f.forEach(function (kv) {
             h.push('<dt>' + kv[0] + '</dt><dd>' + kv[1] + '</dd>');
         });
         h.push('</dl>');
-        h.push(fileTilesHtml(n, tiles));
         h.push('</div>');
 
         // Body prose vs the collapsed document panel (CARD_BODY_FULLTEXT_SPEC;
@@ -753,29 +1252,61 @@ type: application/javascript
         // translation (shown by default) alongside the original source text; a
         // language toggle swaps them client-side (delegated handler, installed
         // once). Without opts it renders a single-language panel as before.
-        function docPanel(label, paragraphs, extraNotesHtml, startOpen, opts) {
-            var paras = function (arr) { return arr.map(function (c) { return '<p>' + esc(String(c).trim()) + '</p>'; }).join(''); };
-            var hasTx = opts && opts.origParagraphs && opts.origParagraphs.length && opts.origLang && opts.origLang !== 'en';
-            var inner = [];
+        // The panel ships SEALED and EMPTY. It carries no source text at all —
+        // only the notices (which are knowable from the row and must be delivered
+        // whether or not anyone opens the panel) and an empty scroller that
+        // renderBody() fills on click. Everything the header displays lives in
+        // data-* attributes rendered through CSS `content: attr()`, so nothing in
+        // the chrome can ever be mistaken for the record's own words.
+        //
+        // Notices sit ABOVE the scroller, not after the text: .vv-doc-scroll is a
+        // 340px-max scrollbox, so a notice appended after a long body is below the
+        // fold — the CNES notice was already unreachable that way on many GEIPAN
+        // cards. Above the scroller it is always on screen.
+        function docShell(state, extraNotesHtml, origLang) {
+            var hasTx = origLang && origLang !== 'en';
+            var uid = 'doc-' + String(n.gislink || '').replace(/[^A-Za-z0-9_-]/g, '');
+            h.push('<details class="vv-card-doc" data-state="' + esc(state) + '"' +
+                ' data-gislink="' + esc(n.gislink || '') + '"' +
+                (hasTx ? ' data-orig-lang="' + esc(origLang) + '"' : '') + '>');
+            h.push('<summary>');
+            // The cue is a terminal line: bracket left, words centred, bracket
+            // right, language control OUTSIDE the closing bracket. The words are
+            // CSS (content, keyed off data-state) so the label itself never
+            // animates; the cursor glyphs (pipe while sealed, ellipsis while
+            // rendering) are real elements because CSS cannot swap an element's
+            // text — both live in the DOM and CSS shows the right one per state.
+            h.push('<span class="vv-doc-brk vv-doc-brk-l">&lt;\/\/</span>');
+            h.push('<span class="vv-doc-mid"><span class="vv-doc-words"></span>' +
+                '<span class="vv-doc-cursor">|</span><span class="vv-doc-ell">...</span></span>');
+            h.push('<span class="vv-doc-brk vv-doc-brk-r">&gt;</span>');
             if (hasTx) {
-                var origName = LANG_NAMES[opts.origLang] || opts.origLang.toUpperCase();
+                // [/EN] — visible while the panel is still SEALED: the reader is
+                // told which language they are about to get before they ask for
+                // it, and can take the source's own language instead (D-032).
+                var origName = LANG_NAMES[origLang] || origLang.toUpperCase();
                 var pref = (typeof window !== 'undefined' && window.vvGetLang && window.vvGetLang()) || 'en';
-                var showOrig = pref === opts.origLang; // global pref picks first shown
-                inner.push('<div class="vv-doc-langbar" role="group" aria-label="Body language">' +
-                    '<button type="button" class="vv-doc-langbtn' + (showOrig ? '' : ' is-active') + '" data-lang="en">English</button>' +
-                    '<button type="button" class="vv-doc-langbtn' + (showOrig ? ' is-active' : '') + '" data-lang="' + esc(opts.origLang) + '">' + esc(origName) + '</button></div>');
-                inner.push('<div class="vv-doc-text" data-lang="en"' + (showOrig ? ' hidden' : '') + '>' + paras(paragraphs) + '</div>');
-                inner.push('<div class="vv-doc-text" data-lang="' + esc(opts.origLang) + '"' + (showOrig ? '' : ' hidden') + '>' + paras(opts.origParagraphs) + '</div>');
-            } else {
-                inner.push(paras(paragraphs));
+                var showOrig = pref === origLang;
+                // The EN tooltip carries the D-032 derivative marking: English is
+                // OUR translation, never passed off as the source's own words. It
+                // rides here rather than as a paragraph in the panel, the same move
+                // D-022 made for the provenance prose and the CNES notice.
+                h.push('<span class="vv-doc-langbar" role="group" aria-label="Source text language">');
+                h.push('<button type="button" class="vv-doc-langbtn' + (showOrig ? '' : ' is-active') + '" data-lang="en"' +
+                    ' title="English translation by VegaVault — not the source&#39;s own words. The original ' + esc(origName) + ' text is the other button.">EN</button>');
+                h.push('<button type="button" class="vv-doc-langbtn' + (showOrig ? ' is-active' : '') + '" data-lang="' + esc(origLang) + '" title="' + esc(origName) + ' — the source&#39;s original text">' + esc(origLang.toUpperCase()) + '</button>');
+                h.push('</span>');
             }
-            if (extraNotesHtml) inner.push(extraNotesHtml);
-            if (!inner.join('').trim()) return;
-            h.push('<details class="vv-card-doc"' + (startOpen ? ' open' : '') + '>');
-            // the expand/collapse indicator is CSS (summary::before/after) so it
-            // can swap with the [open] state
-            h.push('<summary>' + esc(label) + '</summary>');
-            h.push('<div class="vv-card-doc-body">' + inner.join('') + '</div>');
+            h.push('</summary>');
+            h.push('<div class="vv-card-doc-body">');
+            h.push('<div class="vv-doc-scroll" tabindex="-1" id="' + esc(uid) + '"></div>');
+            // The notice sits BELOW the text (Troy, 2026-07-20) but OUTSIDE the
+            // scrollbox, which is the part that matters: appended inside the
+            // scroller it would sit past the fold of a 340px box and a reader of a
+            // long GEIPAN case would never reach the CNES notice. Outside it, the
+            // notice is pinned to the bottom of the panel and always on screen.
+            if (extraNotesHtml) h.push('<div class="vv-doc-notes">' + extraNotesHtml + '</div>');
+            h.push('</div>');
             h.push('</details>');
         }
         var geipanNote = n.src === 'geipan'
@@ -785,19 +1316,87 @@ type: application/javascript
         // VegaVault facts note where extraction failed) — the retired
         // 'vegavault-generated' flowing-paragraph treatment is gone. Reserved
         // sources get an attribution note alongside the GEIPAN CNES notice.
+        // These three conditions test PRESENCE of source text, and body_long no
+        // longer rides with the card (it is fetched on RENDER). body_long_source
+        // is the presence flag — it is non-null exactly when body_long is. Testing
+        // n.raw.body_long here would silently drop attribution on 2,609 cards
+        // (252 Chile + 2,357 Canada) with no error anywhere: an attribution that
+        // fails closed is a compliance regression, not a cosmetic one.
+        // The copyright line, and nothing else (Troy, 2026-07-20): "reproduced as
+        // attributed content from the linked archive document" said out loud what
+        // the panel's whole existence already says. What the rightsholder is owed
+        // is the notice, not a sentence about our posture toward it.
+        // GEIPAN is the exception below and is NOT trimmed — the French sentence
+        // is CNES's mandatory verbatim wording (COMPLIANCE §0.5), not our prose.
+        // Just the copyright holder. "Source text ©" / "Case text ©" prefixed a
+        // noun onto a symbol that already carries it.
+        // Canada is NOT a © line and must not be made to match: its ≤1975 records
+        // are public domain by age (D-030), so asserting copyright over them would
+        // be false. What COMPLIANCE requires there is the courtesy credit.
         var sourceNote = '';
         if (n.src === 'italy-am' && n.raw.body_long_source === 'source-text-reserved') {
-            sourceNote = '<p class="vv-card-doc-note">Source text © Aeronautica Militare (Italia), reproduced as attributed content from the linked archive document.</p>';
-        } else if (n.src === 'chile-sefaa' && n.raw.body_long) {
-            sourceNote = '<p class="vv-card-doc-note">Case text © SEFAA / DGAC (Chile), reproduced as attributed content from the linked case report.</p>';
-        } else if (n.src === 'canada-lac' && n.raw.body_long) {
-            sourceNote = '<p class="vv-card-doc-note">Transcribed from the digitized document; records courtesy of Library and Archives Canada.</p>';
+            sourceNote = '<p class="vv-card-doc-note">© Aeronautica Militare (Italia)</p>';
+        } else if (n.src === 'chile-sefaa' && n.raw.body_long_source) {
+            sourceNote = '<p class="vv-card-doc-note">© SEFAA / DGAC (Chile)</p>';
+        } else if (n.src === 'canada-lac' && n.raw.body_long_source) {
+            sourceNote = '<p class="vv-card-doc-note">Records courtesy of Library and Archives Canada</p>';
         }
-        // Every card's collapsed paper panel carries the SAME title (Troy
-        // 2026-07-16); licensing prose stays on the source pill tooltip.
-        var PANEL_LABEL = 'Source text';
+        // Every card's sealed panel carries the SAME cue (Troy 2026-07-16, and
+        // again 2026-07-19 for the gamified header); licensing prose stays on the
+        // source pill tooltip. The cue text itself now lives in CSS, keyed off
+        // data-state, so the panel chrome and the record's words cannot mix.
 
         {
+            // ORDER (Troy, 2026-07-21): the paper panel is the DASH's FOOTER, so it
+            // is emitted while the dash is still open; the brief follows AFTER the
+            // dash closes and is then the only block in the card body. The brief
+            // used to be pushed here, above the panel — see the tail of this block.
+            //
+            // EVERY record card carries the panel (Troy, 2026-07-19), in one of two
+            // states. The old gate also required body_long !== summary, which hid
+            // the panel on 534 records whose source text merely happens to equal
+            // their summary line — 451 UK catalogue descriptions under OGL and 83
+            // war.gov PD bodies, all of it real source text we were sitting on.
+            // Dropping that clause is the whole fix; the duplicate summary
+            // paragraph is removed client-side once the body actually arrives.
+            //
+            // body_long_source is the presence flag (non-null exactly when
+            // body_long is), so this decision costs no text bytes.
+            // Institutions get NO source-text panel — they are business listings,
+            // not reproduced records (D-024). Without this guard the else-branch
+            // below hands every institution an inert "NO SOURCE TEXT ON FILE" panel
+            // (regression introduced with the sealed-panel work; the old gate
+            // rendered nothing for a bodyless card). Region/off-world/Catalogue
+            // cards never reach cardBody(), so this one guard covers every
+            // panel-less card type.
+            var origLang = n.raw.body_long_lang || 'en';
+            if (n.src === 'institution') {
+                /* no panel */
+            } else if (n.raw.body_long_source) {
+                // The derivative marker (D-032) and the CNES/attribution notices
+                // are knowable from the row alone, so they are built now and ship
+                // with the sealed panel. Truncation is NOT knowable until the text
+                // lands — renderBody() appends that note itself.
+                // COPYRIGHT AND ATTRIBUTION ONLY. The D-032 derivative marker used
+                // to print a sentence here explaining that English is our
+                // translation and the original is a button away — which the two
+                // buttons say by existing. Troy, 2026-07-20: the cards are dense,
+                // not apologetic (D-023), and D-023's own instruction for a caveat
+                // that still needs saying is "put it in a tooltip". So the marking
+                // moved to the EN button's title; the panel keeps only the notice
+                // the rightsholder is actually owed.
+                var notes = geipanNote + sourceNote;
+                docShell('sealed', notes, origLang);
+            } else {
+                // 237 records (233 Blue Book + 4 UK) hold no transcribed text. Their
+                // summary is OUR sentence assembled from fields, not the source's
+                // words, so it must not appear under a header promising source text.
+                // The panel still exists — it states the absence instead.
+                docShell('empty', geipanNote + sourceNote, null);
+            }
+            h.push('</div>');   // closes .vv-card-dash — the paper panel is its footer
+
+            // THE BRIEF — the only thing in the card body below the dash.
             if (n.summary) {
                 // Institution bodies prefer the Wikipedia-sourced description
                 // (see the summary fallback chain in normalizeRow); CC BY-SA
@@ -807,26 +1406,6 @@ type: application/javascript
                     wikiAttr = ' <span class="vv-card-genmark">Description from the Wikipedia article <a href="' + escUrlAttr(n.raw.description_source_url) + '" target="_blank" rel="noopener noreferrer">' + esc(n.raw.description_source_title || 'Wikipedia') + '</a>, licensed ' + esc(n.raw.description_license || 'CC BY-SA 4.0') + '.</span>';
                 }
                 h.push('<p class="vv-card-summary">' + esc(n.summary) + wikiAttr + '</p>');
-            }
-            if (n.raw.body_long && n.raw.body_long !== n.summary) {
-                var CAP = 400; // bound the DOM on very long documents
-                // English translation (body_long_en) is the DEFAULT display where
-                // present; the original attributed source text (body_long) rides
-                // alongside under a language toggle (D-032). body_long_lang is the
-                // original's language; 'en' / null means no translation exists.
-                var origLang = n.raw.body_long_lang || 'en';
-                var hasEn = n.raw.body_long_en && origLang !== 'en';
-                var enText = hasEn ? String(n.raw.body_long_en) : String(n.raw.body_long);
-                var enChunks = enText.split(/\n{2,}/).filter(function (c) { return c.trim(); });
-                var origChunks = hasEn ? String(n.raw.body_long).split(/\n{2,}/).filter(function (c) { return c.trim(); }) : [];
-                var truncated = enChunks.length > CAP || origChunks.length > CAP;
-                var notes = (truncated ? '<p class="vv-card-doc-note">Text truncated for display — read the complete document at the source link above.</p>' : '') +
-                    (hasEn ? '<p class="vv-card-doc-note">English translation by VegaVault; the original ' + esc(LANG_NAMES[origLang] || origLang) + ' text is available above.</p>' : '') +
-                    geipanNote + sourceNote;
-                docPanel(PANEL_LABEL, enChunks.slice(0, CAP), notes, enText.length <= 900,
-                    hasEn ? { origParagraphs: origChunks.slice(0, CAP), origLang: origLang } : null);
-            } else if (geipanNote || sourceNote) {
-                docPanel(PANEL_LABEL, [], geipanNote + sourceNote, false);
             }
         }
 
@@ -898,7 +1477,10 @@ type: application/javascript
                 // region's records, hydrated by $:/custom/region-reports-table).
                 // The region name lives in the title bar; the live record count
                 // is injected into it by the dashboard script.
-                body.push('<div class="vv-region-dash" data-geo="' + geo2 + '" style="background:rgba(51,53,57,0.22);border:1px solid #3B3E43;border-radius:3px;padding:10px;"></div>', '');
+                // Ships hidden; the dashboard script reveals it only for the Catalog
+                // (WORLD) and country cards — the only cards with a stats panel. Every
+                // other card keeps it collapsed, so no "Loading stats…" flash (2026-07-25).
+                body.push('<div class="vv-region-dash" data-geo="' + geo2 + '" style="display:none;background:rgba(51,53,57,0.22);border:1px solid #3B3E43;border-radius:3px;padding:10px;"></div>', '');
                 body.push('<div class="vv-region-reports" data-geo="' + geo2 + '"></div>', '');
                 var fields = {
                     title: title,
@@ -952,83 +1534,220 @@ type: application/javascript
     };
 
 
-    // ---- Off-world region cards ------------------------------------------
-    // Four display regions bucket the 20 orbital/lunar war.gov records.
-    // KEEP THE CLASSIFIER IN SYNC with region-picker.tid (owBucket there).
-    // The lunar split is a display judgement: the -VM imagery series carries
-    // landing-site coordinates (surface); "Cislunar Space" is neither orbit
-    // nor surface; the remaining lunar transcripts/debriefings read as
-    // lunar-operations observations (orbit).
-    var OW_REGIONS = {
-        'OW-EO': { name: 'Earth Orbit',   blurb: 'Orbital mission records — selecting a record draws its illustrative mission orbit on the globe.' },
-        'OW-LO': { name: 'Lunar Orbit',   blurb: 'Mission transcripts and debriefings from lunar operations — selecting a record flies the globe to the Moon.' },
-        'OW-LS': { name: 'Lunar Surface', blurb: 'Lunar-surface imagery records from the Apollo landing sites.' },
-        'OW-OS': { name: 'Other Space',   blurb: 'Records from cislunar and other deep space — beyond Earth orbit, short of the Moon.' },
-    };
-    function owBucket(r) {
-        if (r.domain === 'space') return 'OW-EO';
-        if (r.domain !== 'lunar') return null;
-        if (/cislunar/i.test(r.locationName || '')) return 'OW-OS';
-        if (/-VM\d/i.test(String(r.sourceRecordId || ''))) return 'OW-LS';
-        return 'OW-LO';
-    }
-    var owWargovPromise = null;
-    function getOwWargov() {
-        if (!owWargovPromise) {
-            owWargovPromise = fetch('data/uap-wargov.json')
-                .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-                .catch(function (e) { owWargovPromise = null; throw e; });
-        }
-        return owWargovPromise;
-    }
-    function materializeOffworldRegionCard(gislink, fromHistory) {
-        var code = gislink.replace(/^GEO-/, '');
-        var meta = OW_REGIONS[code];
-        if (!meta) return;
-        getOwWargov().then(function (data) {
-            if (!$tw.wiki.filterTiddlers('[gislink[' + gislink + ']]').length) {
-                var recs = Object.values(data.records || {}).filter(function (r) { return owBucket(r) === code; });
-                recs.sort(function (a, b) { return String(a.eventDate || '').localeCompare(String(b.eventDate || '')); });
-                var h = ['\\rules only html entity\n'];
-                h.push('<div class="vv-card vv-ow-card">');
-                h.push('<p class="vv-card-summary">' + recs.length + ' declassified record' + (recs.length === 1 ? '' : 's') + ' &middot; ' + esc(meta.blurb) + '</p>');
-                h.push('<div class="vv-ow-list">');
-                recs.forEach(function (r) {
-                    h.push('<button type="button" class="vv-ow-rec" data-gislink="' + esc(r.gislink) + '">' +
-                        '<span class="vv-ow-rec-title">' + esc(r.title) + '</span>' +
-                        '<span class="vv-ow-rec-date">' + esc(fmtDate(r.eventDate || '')) + '</span></button>');
-                });
-                h.push('</div></div>');
-                // NB: no geo-code field — the custom-title template's flag
-                // branch keys on it and would request a flag-OW-*.svg that
-                // doesn't exist.
-                $tw.wiki.addTiddler(new $tw.Tiddler({
-                    title: safeCardTitle(meta.name, gislink),
-                    tags: 'OffWorldRegion',
-                    gislink: gislink,
-                    'custom-title': meta.name,
-                    env: 'non-geo',
-                    'transient-card': 'yes',
-                    type: 'text/vnd.tiddlywiki',
-                    text: h.join(''),
-                }));
-                console.log('[Parent Message Handler] Materialized off-world region card:', gislink);
-            }
-            navigateByGislink(gislink, fromHistory);
-        }).catch(function (e) {
-            console.warn('[Parent Message Handler] Off-world region fetch failed:', gislink, e);
-        });
-    }
-    // Record rows inside off-world region cards announce through the standard
-    // flyto loop (globe flies the orbit/Moon, the record card opens).
+    // Off-world region cards were built HERE, from the static wargov JSON,
+    // with a hand-baked record list and a duplicate copy of the bucket
+    // classifier. All of it is gone (2026-07-22): the buckets are real rows in
+    // `regions` and real `region_code` values on the records, so GEO-OW-* falls
+    // through to materializeRegionCard like every other region and gets the
+    // same dashboard, the same reports table and the same pills.
+    // The classifier now has ONE home: scripts/lib/ow-bucket.mjs, at build time.
+
+    // Tile thumbnail fallback (D-036). A Tier-1 accurate thumb is an EXTERNAL PD
+    // image (DVIDS/NARA/LAC) that a source could block or 404; when it fails we
+    // must fall back to the placeholder SVG so the card never shows a broken image.
+    // TiddlyWiki strips inline onerror= at render, so this is a single delegated
+    // capture-phase listener (error does not bubble) swapping img[data-ph] -> its
+    // placeholder ONCE. Same-origin Tier-2 teasers carry no data-ph (they always
+    // resolve). Cheap: fires only on the rare failed image load.
+    document.addEventListener('error', function (ev) {
+        var img = ev.target;
+        if (!img || img.tagName !== 'IMG') return;
+        var ph = img.getAttribute && img.getAttribute('data-ph');
+        if (!ph) return;
+        img.removeAttribute('data-ph');   // once — a failing placeholder can't loop
+        img.src = ph;
+    }, true);
+
+    // Open a record's external source IN the Cesium pane (D-044) rather than a new
+    // tab: intercept a plain left-click on a source tile and ask the parent to open
+    // the viewer. Modified/middle clicks keep the href's new-tab behavior, and the
+    // href stays so no-JS still works. The tile carries data-viewer-title and (PD
+    // files only) data-dl for the viewer's download button.
     document.addEventListener('click', function (ev) {
-        var b = ev.target.closest && ev.target.closest('.vv-ow-rec');
-        if (!b) return;
+        var a = ev.target.closest && ev.target.closest('a.vv-card-file');
+        if (!a) return;
+        if (ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
+        var url = a.getAttribute('href');
+        if (!url || !/^https?:/i.test(url)) return;
+        var kind = a.getAttribute('data-frame-kind') || 'external';
+        var parent = window.top || window.parent;
+        if (kind === 'external') {
+            // Let the native target=_blank open the tab (gesture preserved, no popup
+            // block); the parent just confirms with an "Opening at…" toast. NO resize.
+            try { parent.postMessage({ type: 'record-external', url: url, fav: a.getAttribute('data-fav') || '' }, '*'); } catch (e) {}
+            return; // do NOT preventDefault
+        }
         ev.preventDefault();
-        var g = b.getAttribute('data-gislink');
-        try { if (g && window.top !== window) window.top.location.hash = 'flyto-record:' + encodeURIComponent(g); }
-        catch (e) { console.warn('[Parent Message Handler] off-world announce failed:', e); }
+        try {
+            parent.postMessage({
+                type: 'open-record-viewer',
+                url: url,
+                frameUrl: a.getAttribute('data-frame') || url,
+                frameKind: kind,
+                title: a.getAttribute('data-viewer-title') || 'Source document',
+                download: a.getAttribute('data-dl') || null,
+                fav: a.getAttribute('data-fav') || ''
+            }, '*');
+        } catch (e) { window.open(url, '_blank', 'noopener'); }
     });
+
+    // Theatrical READY LED, resequenced 2026-07-24 (Troy): 2–4 SLOW red
+    // flashes, then 3–6 FASTER amber ones, then a fine scanline sweeps the
+    // tile as it snaps sharp, and the LED becomes a breathing green
+    // external-link arrow + "READY". Runs once per tile.
+    function runTileLed(a) {
+        if (!a || a.getAttribute('data-led')) return;
+        a.setAttribute('data-led', '1');
+        a.setAttribute('data-led-t', String(Date.now()));   // stuck-tile sweep reads this
+        var led = a.querySelector('.vv-tile-led');
+        if (!led) { a.classList.remove('is-loading'); return; }
+        var blinks = [];
+        var nr = 2 + Math.floor(Math.random() * 3); // 2..4 red
+        var na = 3 + Math.floor(Math.random() * 4); // 3..6 amber
+        for (var i = 0; i < nr; i++) blinks.push('red');
+        for (var j = 0; j < na; j++) blinks.push('amber');
+        var idx = 0;
+        function blink() {
+            if (idx >= blinks.length) {
+                // The scanline crosses the pane, THEN the reveal lands.
+                a.classList.add('vv-scan');
+                setTimeout(function () {
+                    a.classList.remove('vv-scan');
+                    led.className = 'vv-tile-led is-green is-on';
+                    led.setAttribute('data-ready', 'READY');
+                    a.classList.remove('is-loading'); // reveal the sharp thumbnail
+                    // The arrow + "READY" persist and breathe — no fade.
+                }, 460);
+                return;
+            }
+            var c = blinks[idx++];
+            led.className = 'vv-tile-led is-' + c + ' is-on';
+            // Red flashes are the slow ominous ones; amber runs hot.
+            var on = c === 'red' ? 300 : 110;
+            var off = c === 'red' ? 150 : 50;
+            setTimeout(function () { led.className = 'vv-tile-led is-' + c; setTimeout(blink, off); }, on);
+        }
+        blink();
+    }
+    function runTileLeds(root) {
+        var list = (root || document).querySelectorAll('a.vv-card-file.is-loading:not([data-led])');
+        for (var i = 0; i < list.length; i++) runTileLed(list[i]);
+        sweepStuckTiles();
+        swapAgencyShorts(root);
+    }
+    // Space-constrained Agency rows swap to their ISO-3 short form ('USA |
+    // AARO') instead of wrapping or ellipsizing (Troy, 2026-07-24). A wrap
+    // shows as multiple client rects on the inline anchor.
+    function swapAgencyShorts(root) {
+        var list = (root || document).querySelectorAll('a.vv-card-source[data-short]:not([data-shorted])');
+        for (var i = 0; i < list.length; i++) {
+            var el = list[i];
+            var lbl = el.querySelector('.vv-src-label');
+            el.setAttribute('data-shorted', '1');
+            if (!lbl || !el.offsetParent) continue;
+            var wrapped = el.getClientRects().length > 1;
+            if (wrapped || el.scrollWidth > el.clientWidth + 1) {
+                lbl.textContent = el.getAttribute('data-short');
+            }
+        }
+    }
+    // FAILSAFE (Troy, 2026-07-21 — "the partially blurred thumbnails look like
+    // loading bugs"). `is-loading` is what CSS turns into blur(9px) brightness(.3),
+    // and it is cleared only at the END of the blink chain. If that chain never
+    // finishes — the card re-rendered mid-sequence, a timer was dropped, anything —
+    // the tile keeps the blur PERMANENTLY, and because it already carries data-led
+    // the `:not([data-led])` filter above excludes it from every future scan. So it
+    // can never recover. This sweep looks at is-loading ALONE and clears any tile
+    // whose sequence started long enough ago that it must be finished by now
+    // (worst case is ~1 red + 6 amber blinks ≈ 1.5 s).
+    function sweepStuckTiles() {
+        var stuck = document.querySelectorAll('a.vv-card-file.is-loading[data-led-t]');
+        var now = Date.now();
+        for (var i = 0; i < stuck.length; i++) {
+            if (now - Number(stuck[i].getAttribute('data-led-t') || 0) > 4000) {
+                stuck[i].classList.remove('is-loading');
+            }
+        }
+    }
+    setInterval(sweepStuckTiles, 2000);
+    // Tiles arrive when a card materializes — observe the story river for new ones.
+    // Observe documentElement (always present; this script can run before <body>),
+    // debounced so the globe's constant DOM churn doesn't thrash the scan.
+    // ---- FIT THE SHELF TO ITS TILES ----------------------------------------
+    // Troy, 2026-07-25: "if there are multiple file thumbnails on a record card,
+    // space the dashboard fields vertically so the files do not need to be
+    // scrolled to see all of the thumbnails."
+    //
+    // The head row is deliberately sized by the FIELDS, with the tile grid taken
+    // out of flow so it cannot drive the height (see .vv-card-shelf in the
+    // stylesheet — sized the other way round, a 6-scan Canada record measured a
+    // 975px dash). The shelf scrolls when it does not fit. That inversion is
+    // right for the common one-tile card and wrong for a six-scan one: three
+    // fields beside six tiles drove the rows down to their 66px floor and put
+    // half the thumbnails behind a scrollbar.
+    //
+    // MEASURED, not computed. The tile grid is auto-fill, so its column count
+    // comes from the resolved shelf width, which comes from how wide the reader
+    // has dragged the pane — no arithmetic here would survive a drag. Ask the
+    // browser what the grid actually needs, then hand the row that much and let
+    // the fields spread into it (.vv-shelf-fitted).
+    //
+    // Writes are batched before reads and reads before the final writes, so N
+    // open cards cost two layouts rather than 2N. Safe against its own
+    // MutationObserver: that observer watches childList only, and this touches
+    // nothing but style and class.
+    function fitShelves(scope) {
+        var heads = (scope || document).querySelectorAll('.vv-card-head:not(.is-tileless)');
+        var jobs = [];
+        for (var i = 0; i < heads.length; i++) {
+            var head = heads[i];
+            var files = head.querySelector('.vv-card-shelf .vv-card-files');
+            if (!files || !head.offsetParent) continue;
+            // Clear the previous fit BEFORE measuring, or the row keeps the
+            // height it was given last time and can never shrink back when the
+            // pane is dragged wider and the tiles reflow into more columns.
+            head.style.minHeight = '';
+            jobs.push({ head: head, files: files });
+        }
+        for (var j = 0; j < jobs.length; j++) {
+            var f = jobs[j].files;
+            jobs[j].need = f.scrollHeight;
+            jobs[j].have = f.clientHeight;
+            // Padding + borders + whatever else sits in the row besides the
+            // shelf — read it rather than hardcoding the stylesheet's 7px.
+            jobs[j].chrome = jobs[j].head.getBoundingClientRect().height - f.clientHeight;
+        }
+        for (var k = 0; k < jobs.length; k++) {
+            var job = jobs[k];
+            if (job.need > job.have + 1) {
+                job.head.style.minHeight = Math.ceil(job.need + job.chrome) + 'px';
+                job.head.classList.add('vv-shelf-fitted');
+            } else {
+                job.head.classList.remove('vv-shelf-fitted');
+            }
+        }
+    }
+
+    var ledScanQueued = false;
+    function queueLedScan() {
+        if (ledScanQueued) return;
+        ledScanQueued = true;
+        setTimeout(function () { ledScanQueued = false; runTileLeds(); fitShelves(); }, 60);
+    }
+    try {
+        new MutationObserver(queueLedScan).observe(document.documentElement, { childList: true, subtree: true });
+    } catch (e) {}
+    setTimeout(function () { runTileLeds(); fitShelves(); }, 500);
+    // The shelf's column count changes with the pane width, so a drag can turn
+    // three rows of tiles into two and the row should give the height back.
+    try {
+        var fitQueued = false;
+        window.addEventListener('resize', function () {
+            if (fitQueued) return;
+            fitQueued = true;
+            requestAnimationFrame(function () { fitQueued = false; fitShelves(); });
+        });
+    } catch (e) {}
 
     // ---- card-body language preference (D-032) ------------------------------
     // Global default language, shared with the topbar selector via localStorage.
@@ -1044,26 +1763,193 @@ type: application/javascript
         document.dispatchEvent(new CustomEvent('vv-lang-changed', { detail: { lang: lang } }));
     };
     function applyDocLang(panel, lang) {
-        var texts = panel.querySelectorAll('.vv-doc-text');
-        if (!texts.length) return;
-        var avail = {}; texts.forEach(function (t) { avail[t.getAttribute('data-lang')] = t; });
+        // The button state is meaningful even before any text exists — a sealed
+        // panel shows [EN] so the reader knows what they are about to get. So the
+        // buttons update whether or not .vv-doc-text is present yet, and the pick
+        // is re-read from the DOM when renderBody() finally paints.
+        var avail = { en: true };
+        var orig = panel.getAttribute('data-orig-lang');
+        if (orig) avail[orig] = true;
         var pick = avail[lang] ? lang : 'en';           // fall back to English
-        texts.forEach(function (t) { t.hidden = t.getAttribute('data-lang') !== pick; });
         panel.querySelectorAll('.vv-doc-langbtn').forEach(function (btn) {
             btn.classList.toggle('is-active', btn.getAttribute('data-lang') === pick);
         });
+        var texts = panel.querySelectorAll('.vv-doc-text');
+        if (!texts.length) return;
+        texts.forEach(function (t) { t.hidden = t.getAttribute('data-lang') !== pick; });
     }
     // Per-card toggle: clicking a language pill overrides just that card AND
     // updates the global preference so other cards follow.
     document.addEventListener('click', function (ev) {
         var btn = ev.target.closest && ev.target.closest('.vv-doc-langbtn');
         if (!btn) return;
+        // The langbar lives INSIDE <summary>, so without this the click would also
+        // toggle the disclosure. stopPropagation covers the keyboard too: Enter or
+        // Space on a <button> dispatches a bubbling click.
         ev.preventDefault();
+        ev.stopPropagation();
         var lang = btn.getAttribute('data-lang');
         var panel = btn.closest('.vv-card-doc');
         if (panel) applyDocLang(panel, lang);
         try { localStorage.setItem('vv-lang', lang); } catch (e) {}
     });
+
+    // ---- RENDER: source text is fetched only when the reader asks -----------
+    // The panel ships sealed. Clicking it runs sealed -> rendering -> open, and
+    // the body request leaves the browser at the moment of that click and not
+    // before. Beyond the theatre this is the delivery posture COMPLIANCE §0.5
+    // describes: per-record, on demand, never bulk.
+    var RENDER_MIN_MS = 600;      // dwell floor — the beat reads as deliberate even on a warm cache
+    var RENDER_TIMEOUT_MS = 12000; // WCAG 2.2.2: the blink must not spin forever
+    var SWEEP_MS = 700;            // MUST equal the .is-revealing animation duration in the stylesheet
+    var BODY_CAP = 400;            // bound the DOM: the longest record is 2,827 paragraphs
+
+    function splitParas(text) {
+        return String(text || '').split(/\n{2,}/).filter(function (c) { return c.trim(); });
+    }
+    function parasHtml(arr) {
+        return arr.map(function (c) { return '<p>' + esc(String(c).trim()) + '</p>'; }).join('');
+    }
+
+    // 534 records (451 UK, 83 war.gov) hold source text identical to their summary
+    // line. Both are real and both belong to the source, but printing them twice is
+    // just noise — once the panel holds the text, the panel is the canonical home.
+    function dedupeSummary(panel, bodyText) {
+        var card = panel.closest ? panel.closest('.vv-card') : null;
+        if (!card) return;
+        var p = card.querySelector('.vv-card-summary');
+        if (!p) return;
+        var norm = function (s) { return String(s || '').replace(/\s+/g, ' ').trim(); };
+        if (norm(p.textContent) === norm(bodyText)) p.hidden = true;
+    }
+
+    function paintBody(panel, row) {
+        var scroll = panel.querySelector('.vv-doc-scroll');
+        if (!scroll) return;
+        var origLang = row.body_long_lang || 'en';
+        var hasTx = row.body_long_en && origLang !== 'en';
+        var enText = hasTx ? String(row.body_long_en) : String(row.body_long || '');
+        var enChunks = splitParas(enText);
+        var origChunks = hasTx ? splitParas(row.body_long) : [];
+        var html = '<div class="vv-doc-text" data-lang="en">' + parasHtml(enChunks.slice(0, BODY_CAP)) + '</div>';
+        if (hasTx) {
+            html += '<div class="vv-doc-text" data-lang="' + esc(origLang) + '" hidden>' +
+                parasHtml(origChunks.slice(0, BODY_CAP)) + '</div>';
+        }
+        if (enChunks.length > BODY_CAP || origChunks.length > BODY_CAP) {
+            html += '<p class="vv-card-doc-note">Text truncated for display — read the complete document at the source link above.</p>';
+        }
+        scroll.innerHTML = html;                 // one parse, one layout, at any length
+        applyDocLang(panel, window.vvGetLang()); // preference read at PAINT time, never stale
+        dedupeSummary(panel, enText);
+    }
+
+    function sweep(panel) {
+        // A geometric mask sweep, not a per-paragraph stagger. 714 of the 4,648
+        // panels are a SINGLE paragraph (every Chilean case, most Blue Book) — a
+        // paragraph-granular reveal is a plain fade there, i.e. no reveal at all.
+        // Sweeping the box is indifferent to how the source happens to be chunked
+        // and is O(1) in paragraph count, so the 2,827-paragraph war.gov monster
+        // costs exactly what a one-line Chilean case costs.
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        panel.classList.add('is-revealing');
+        var stop = function () { panel.classList.remove('is-revealing'); };
+        panel._vvSweep = setTimeout(stop, SWEEP_MS);
+    }
+    function endSweep(panel) {
+        if (panel._vvSweep) { clearTimeout(panel._vvSweep); panel._vvSweep = null; }
+        panel.classList.remove('is-revealing');
+    }
+
+    function renderBody(panel) {
+        var gislink = panel.getAttribute('data-gislink');
+        if (!gislink) return;
+        panel.setAttribute('data-state', 'rendering');
+        var started = Date.now();
+        var settled = false;
+        var timer = setTimeout(function () {
+            if (!settled) { settled = true; panel.setAttribute('data-state', 'failed'); }
+        }, RENDER_TIMEOUT_MS);
+
+        // Resolve the fetch into a plain outcome FIRST, so a fast rejection cannot
+        // race past the dwell and flash the failure state before anyone sees the blink.
+        fetchRecordBody(gislink).then(function (row) {
+            return { ok: !!row, row: row };
+        }, function (e) {
+            console.warn('[Parent Message Handler] body fetch failed:', gislink, e);
+            return { ok: false, row: null };
+        }).then(function (out) {
+            var wait = Math.max(0, RENDER_MIN_MS - (Date.now() - started));
+            setTimeout(function () {
+                if (settled) return;
+                settled = true;
+                clearTimeout(timer);
+                if (!out.ok) { panel.setAttribute('data-state', 'failed'); return; }
+                paintBody(panel, out.row);
+                panel.setAttribute('data-state', 'open');
+                panel.open = true;
+                sweep(panel);
+                var scroll = panel.querySelector('.vv-doc-scroll');
+                if (scroll && scroll.focus) scroll.focus({ preventScroll: true });
+            }, wait);
+        });
+    }
+
+    // <summary> click is the whole interaction. Native <details> toggling is
+    // intercepted while sealed so the panel opens only once there is something in it.
+    document.addEventListener('click', function (ev) {
+        var summary = ev.target.closest && ev.target.closest('.vv-card-doc > summary');
+        if (!summary) return;
+        var panel = summary.parentElement;
+        var state = panel.getAttribute('data-state');
+        if (state === 'empty') { ev.preventDefault(); return; }   // nothing to open
+        if (state === 'rendering') { ev.preventDefault(); return; } // already working
+        if (state === 'sealed' || state === 'failed') {
+            ev.preventDefault();          // do not let it open on an empty scroller
+            renderBody(panel);
+        }
+        // state 'open': fall through to the native collapse/expand.
+    });
+
+    // Click anywhere in the text to land it immediately. Guarded on an active
+    // selection so completing the reveal never fights a reader dragging over a quote.
+    document.addEventListener('click', function (ev) {
+        var body = ev.target.closest && ev.target.closest('.vv-card-doc-body');
+        if (!body) return;
+        if (ev.target.closest('a, button')) return;
+        try { if (String(window.getSelection())) return; } catch (e) {}
+        var panel = body.closest('.vv-card-doc');
+        if (panel && panel.classList.contains('is-revealing')) endSweep(panel);
+    });
+    document.addEventListener('keydown', function (ev) {
+        if (ev.key !== 'Escape') return;
+        document.querySelectorAll('.vv-card-doc.is-revealing').forEach(endSweep);
+    });
+
+    // Decision 2: every card load starts sealed. This does NOT happen for free —
+    // a card that has been rendered is FOLDED, not destroyed, when you navigate
+    // away (materializeUapCard only writes when the tiddler is absent, and
+    // navigating only splices $:/StoryList), so the tiddler never changes, nothing
+    // re-renders, and the rendered text would still be sitting there on return.
+    // Resealing is therefore explicit. Manual fold/unfold of the same card is
+    // deliberately left alone — that is the reader closing something they opened.
+    function resealCard(title) {
+        if (!title) return;
+        setTimeout(function () {
+            document.querySelectorAll('.vv-card-doc[data-state="open"], .vv-card-doc[data-state="failed"]').forEach(function (panel) {
+                var host = panel.closest('[data-tiddler-title]');
+                if (host && host.getAttribute('data-tiddler-title') !== title) return;
+                endSweep(panel);
+                panel.open = false;
+                panel.setAttribute('data-state', 'sealed');
+                var scroll = panel.querySelector('.vv-doc-scroll');
+                if (scroll) scroll.innerHTML = '';
+                var card = panel.closest('.vv-card');
+                var p = card && card.querySelector('.vv-card-summary');
+                if (p) p.hidden = false;      // the dedupe is re-decided on the next render
+            });
+        }, 0);
+    }
 
     // Institutions and records take the SAME path: fetch the row, normalize it,
     // render the one dense template. Only the table and the tags differ.
@@ -1106,6 +1992,10 @@ type: application/javascript
             // gazetteer only for sea records (it is ~1 MB — never load it otherwise).
             var deps = [loadRefData()];
             if (row.uap_domain === 'sea') deps.push(loadMarine());
+            // Signed page-image URLs must be in hand BEFORE cardBody() runs: the card
+            // is rendered once into a tiddler and never re-rendered, so there is no
+            // second pass to patch them in. Only UK rows pay for the round trip.
+            if (row.source === 'uk-tna') deps.push(fetchUkAssets(gislink).then(function (p) { ukAssets[gislink] = p; }));
             return Promise.all(deps).then(function () {
                 if (!$tw.wiki.filterTiddlers('[gislink[' + gislink + ']]').length) {
                     var n = normalizeRow(row);

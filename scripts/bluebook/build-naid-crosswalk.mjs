@@ -9,6 +9,11 @@
 //   place-month  unique (place, month) match on both sides
 //   fuzzy        same state+month, city within edit distance 2 (typo class)
 //   city-month   unique city+month match ignoring the state/country segment
+// Normalizer v2 (2026-07-24, D-014 amendment): comma-less places peel a
+// trailing state token ("Hickam Field Hawaii", "LOUISVILLE KY", and ours-side
+// period typos like "Phoenix. Arizona" whose period dies in normPlace), plus
+// fld->field and apb->air force base. Same deterministic tiers; the
+// uniqueness requirement is unchanged, so a mis-peel can only no-match.
 // Anything with multiple candidates on either side is NOT guessed — several
 // sightings in one city in one month cannot be told apart without the card —
 // and lands in the ambiguity report with its candidates listed.
@@ -61,13 +66,35 @@ const STATES = {
 };
 const expandState = (s) => (s && STATES[s]) || s;
 
+// Full state names, for peeling a trailing state token off comma-less places
+// (normalizer v2, 2026-07-24). Both corpora write places without the comma:
+// ours "Hickam Field Hawaii" / "Phoenix. Arizona" (the period dies in
+// normPlace, leaving a comma-less string), the catalog "LOUISVILLE KY, July
+// 1952". v1 parsed all of these as a state-less city, so the join key never
+// lined up and provably-present units (28929989 Phoenix Oct-47, 28932824
+// Hickam Jan-49) went unmatched. A false peel cannot mint a wrong match: the
+// tiers still demand a unique place+month agreement on both sides, so a bad
+// split only yields a no-match, exactly like v1.
+const FULL_STATES = new Set([...Object.values(STATES),
+  'alaska', 'arizona', 'california', 'colorado', 'connecticut', 'delaware', 'florida',
+  'georgia', 'hawaii', 'idaho', 'illinois', 'indiana', 'iowa', 'kansas', 'kentucky',
+  'louisiana', 'maine', 'maryland', 'massachusetts', 'michigan', 'minnesota',
+  'mississippi', 'missouri', 'montana', 'nebraska', 'nevada', 'new hampshire',
+  'new jersey', 'new mexico', 'new york', 'north carolina', 'north dakota', 'ohio',
+  'oklahoma', 'oregon', 'pennsylvania', 'rhode island', 'south carolina',
+  'south dakota', 'tennessee', 'texas', 'utah', 'vermont', 'virginia', 'washington',
+  'west virginia', 'wisconsin', 'wyoming', 'district of columbia',
+]);
+
 // -- normalization ------------------------------------------------------------
 const normPlace = (s) => (s || '')
   .normalize('NFD').replace(/\p{Diacritic}/gu, '')
   .toLowerCase()
   .replace(/\([^)]*\)/g, ' ')
   .replace(/\bafb\b\.?/g, 'air force base')
+  .replace(/\bapb\b\.?/g, 'air force base') // AFB struck as APB in both corpora ("Kadena APB", "Langley APB")
   .replace(/\bafs\b\.?/g, 'air force station')
+  .replace(/\bfld\b\.?/g, 'field')          // catalog "Hickam Fld, Hawaii"
   .replace(/\bmt\.?\b/g, 'mount')
   .replace(/\bft\.?\b/g, 'fort')
   .replace(/\bst\.?\b/g, 'saint')
@@ -76,10 +103,19 @@ const normPlace = (s) => (s || '')
   .replace(/\s+/g, ' ')
   .trim();
 
-// split "city[, state/country]" on the LAST comma of the normalized string
+// split "city[, state/country]" on the LAST comma of the normalized string;
+// comma-less strings try to peel a trailing state token (v2) before giving up
 const splitPlace = (norm) => {
   const i = norm.lastIndexOf(',');
-  if (i === -1) return { city: norm.replace(/,/g, ' ').replace(/\s+/g, ' ').trim(), state: null };
+  if (i === -1) {
+    const toks = norm.split(' ');
+    for (let n = Math.min(3, toks.length - 1); n >= 1; n--) {
+      const tail = toks.slice(-n).join(' ');
+      const full = STATES[tail] || (FULL_STATES.has(tail) ? tail : null);
+      if (full) return { city: toks.slice(0, -n).join(' '), state: full };
+    }
+    return { city: norm.replace(/,/g, ' ').replace(/\s+/g, ' ').trim(), state: null };
+  }
   return {
     city: norm.slice(0, i).replace(/,/g, ' ').replace(/\s+/g, ' ').trim(),
     state: norm.slice(i + 1).trim() || null,
@@ -196,16 +232,23 @@ for (const rec of ours) {
     continue;
   }
   const adjudicatedReject = override && override.naId == null;
+  // Per-naId rejects (2026-07-24): a scan-adjudicated "this unit is NOT this
+  // case" must survive reruns. naId:null alone only suppresses probables — the
+  // deterministic tiers would happily re-claim the same wrong unit next run
+  // (measured: 6 v2 exact matches were scan-refuted). rejectNaIds pins the
+  // refusal to the refuted unit without blocking a DIFFERENT unit from
+  // matching later (BB-00258's real October card was found exactly this way).
+  const rejectedNaIds = new Set(((override && override.rejectNaIds) || []).map(String));
   if (!rec.city || !rec.ym) { unmatched.push({ ...rec, reason: 'no usable place/month on our side' }); continue; }
   const key = `${rec.city}|${rec.state || ''}|${rec.ym}`;
-  const exact = (byKey.get(key) || []).filter((n) => !claimed.has(String(n)));
+  const exact = (byKey.get(key) || []).filter((n) => !claimed.has(String(n)) && !rejectedNaIds.has(String(n)));
   if (exact.length === 1 && oursPerKey.get(key) === 1) { claim(rec, exact[0], 'place-month'); continue; }
   if (exact.length >= 1) {
     ambiguous.push({ ...rec, reason: `${exact.length} catalog unit(s) and ${oursPerKey.get(key)} of our record(s) share "${rec.city}, ${rec.state || ''} ${rec.ym}"`, candidates: exact.map((n) => ({ naId: n, title: catalog.units[n].t })) });
     continue;
   }
   // fuzzy: same month, same state, city edit distance <= 2
-  const month = byMonth.get(rec.ym) || [];
+  const month = (byMonth.get(rec.ym) || []).filter((c) => !rejectedNaIds.has(String(c.naId)));
   const fuzzy = month.filter((c) => !claimed.has(String(c.naId)) && c.state === rec.state && editDistance(c.city, rec.city) <= 2);
   if (fuzzy.length === 1) { claim(rec, fuzzy[0].naId, 'fuzzy'); continue; }
   if (fuzzy.length > 1) {
@@ -222,7 +265,7 @@ for (const rec of ours) {
   // no match — but record "probable" candidates for human adjudication:
   // a unique hit in an adjacent month (filing-date drift), or a unique
   // same-place unit whose month is illegible. Never auto-matched.
-  const place = (byPlace.get(`${rec.city}|${rec.state || ''}`) || []).filter((c) => !claimed.has(String(c.naId)));
+  const place = (byPlace.get(`${rec.city}|${rec.state || ''}`) || []).filter((c) => !claimed.has(String(c.naId)) && !rejectedNaIds.has(String(c.naId)));
   const adjacent = place.filter((c) => c.ym === shiftMonth(rec.ym, 1) || c.ym === shiftMonth(rec.ym, -1));
   const monthless = place.filter((c) => !c.ym);
   let probable = null;

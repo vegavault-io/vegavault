@@ -265,6 +265,18 @@ window.viewer = new Cesium.Viewer('cesiumContainer', {
     }
 });
 
+// Render at NATIVE device resolution. Cesium's default
+// (useBrowserRecommendedResolution: true) renders at CSS pixels — on a DPR-3
+// phone that is one ninth of the panel's physical pixels, and the globe read
+// as soft/smeared next to the pin-sharp DOM around it (measured on-device:
+// canvas backing 360×217 for a 1080×651 strip). Capped at 2× above DPR 2:
+// 2×→3× costs 2.25× the fragment work for detail this imagery cannot return,
+// and the base map tiles top out well below 3× anyway.
+viewer.useBrowserRecommendedResolution = false;
+if (window.devicePixelRatio > 2) {
+    viewer.resolutionScale = 2 / window.devicePixelRatio;
+}
+
 // Don't let a single bad render tick halt the globe permanently. Without this,
 // a Cesium-internal error inside DataSourceDisplay.update (e.g. dh.updateShows
 // hitting a stale entity slot) raises a modal and stops the requestAnimationFrame
@@ -323,6 +335,10 @@ viewer.scene.renderError.addEventListener(function (_scene, error) {
 // layer, then flies to and highlights the pin; offworld/unlocated records
 // return false (their wiki card still opens).
 // ===================================
+// NO LONGER TINTS RECORD MARKERS (2026-07-21). war.gov was the only layer keyed
+// on domain, and marker colour now means REPORTING NATION (vvReporterColor).
+// Kept as the canonical domain palette: space.js still draws offworld records in
+// the space/lunar hues below, and the card/legend copy refers to these.
 const UAP_DOMAIN_COLORS = {
     air:   '#FFB000',  // amber phosphor — the hero hue (war.gov is the live layer)
     sea:   '#99CCFF',  // Anakiwa ice (VV-ICD-001 info hue)
@@ -336,14 +352,17 @@ const UAP_DOMAIN_COLORS = {
 // stroke="white" (not currentColor): Cesium tints billboards multiplicatively
 // via billboard.color, so white strokes take the per-source/per-domain hue.
 // Icon semantics:
-//   locate-fixed  record with a point-quality position (geoPrecision exact|city)
-//   locate-off    record pinned to a REGION/COUNTRY CENTROID (D-001 honesty) - glows
+//   locate-fixed  EVERY on-Earth record, at any precision (2026-07-21)
+//   locate-off    RETIRED as a record glyph — see vvIconFor. Kept in the table
+//                 because the art is referenced by the legend and may return.
 //   crosshair     offworld lunar records (space.js)
 //   capsule       offworld orbital records - the point tracking the orbit line
 //                 (every orbital record today is a capsule-era crewed mission:
 //                 Mercury/Gemini/Skylab; custom glyph in the Lucide idiom)
-//   satellite     reserved for ISS reports (none in the archive yet - space.js
-//                 name-tests each orbit entry so ISS ingests pick it up)
+//   satellite     UNUSED on the globe since D-053 — every orbit track wears the
+//                 capsule. Kept because the art is referenced by the legend.
+//   moon          the lunar destination marker off to the side of Earth; the
+//                 globe's clickable route to the lunar views (space.js)
 //   landmark      institutions: government programs (instType gov|governance)
 //   satellite-dish institutions: SETI/radio arrays (instType seti)
 //   telescope     institutions: observatories (custom dome base, not the lucide
@@ -356,11 +375,18 @@ const VV_LUCIDE = {
     'satellite': '<path d="m13.5 6.5-3.148-3.148a1.205 1.205 0 0 0-1.704 0L6.352 5.648a1.205 1.205 0 0 0 0 1.704L9.5 10.5"/><path d="M16.5 7.5 19 5"/><path d="m17.5 10.5 3.148 3.148a1.205 1.205 0 0 1 0 1.704l-2.296 2.296a1.205 1.205 0 0 1-1.704 0L13.5 14.5"/><path d="M9 21a6 6 0 0 0-6-6"/><path d="M9.352 10.648a1.205 1.205 0 0 0 0 1.704l2.296 2.296a1.205 1.205 0 0 0 1.704 0l4.296-4.296a1.205 1.205 0 0 0 0-1.704l-2.296-2.296a1.205 1.205 0 0 0-1.704 0z"/>',
     // reentry capsule: blunt cone + hatch window + base line + heat-shield arc
     'capsule': '<path d="M8 15 9.3 6a3.9 3.9 0 0 1 5.4 0L16 15"/><path d="M7 15h10"/><path d="M8.6 18a5.5 5.5 0 0 0 6.8 0"/><circle cx="12" cy="10.5" r="1.7"/>',
+    // lucide moon — the globe's route to the lunar views. Larger than the record
+    // glyphs on purpose: it is a destination, not a datum.
+    'moon': '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
     'satellite-dish': '<path d="M4 10a7.31 7.31 0 0 0 10 10Z"/><path d="m9 15 3-3"/><path d="M17 13a6 6 0 0 0-6-6"/><path d="M21 13A10 10 0 0 0 11 3"/>',
     'landmark': '<path d="M10 18v-7"/><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M3 22h18"/><path d="M6 18v-7"/>',
     'university': '<path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M18 12h.01"/><path d="M18 16h.01"/><path d="M22 7a1 1 0 0 0-1-1h-2a2 2 0 0 1-1.143-.359L13.143 2.36a2 2 0 0 0-2.286-.001L6.143 5.64A2 2 0 0 1 5 6H3a1 1 0 0 0-1 1v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2z"/><path d="M6 12h.01"/><path d="M6 16h.01"/><circle cx="12" cy="10" r="2"/>',
+    // lucide folder — the cluster blob (2026-07-21). Clusters used to be coloured
+    // circles; a folder says "these are FILES, grouped" and matches the source
+    // folders already on the globe. The count rides as a label on top of it.
+    'folder': '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
     // lucide telescope with the A-frame legs replaced by a dome + ground line
-    'telescope': '<path d="m10.065 12.493-6.18 1.318a.934.934 0 0 1-1.108-.702l-.537-2.15a1.07 1.07 0 0 1 .691-1.265l13.504-4.44"/><path d="m13.56 11.747 4.332-.924"/><path d="M16.485 5.94a2 2 0 0 1 1.455-2.425l1.09-.272a1 1 0 0 1 1.212.727l1.515 6.06a1 1 0 0 1-.727 1.213l-1.09.272a2 2 0 0 1-2.425-1.455z"/><path d="m6.158 8.633 1.114 4.456"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/><path d="M3 21h18"/><circle cx="12" cy="13" r="2"/>',
+    'telescope':'<path d="m10.065 12.493-6.18 1.318a.934.934 0 0 1-1.108-.702l-.537-2.15a1.07 1.07 0 0 1 .691-1.265l13.504-4.44"/><path d="m13.56 11.747 4.332-.924"/><path d="M16.485 5.94a2 2 0 0 1 1.455-2.425l1.09-.272a1 1 0 0 1 1.212.727l1.515 6.06a1 1 0 0 1-.727 1.213l-1.09.272a2 2 0 0 1-2.425-1.455z"/><path d="m6.158 8.633 1.114 4.456"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/><path d="M3 21h18"/><circle cx="12" cy="13" r="2"/>',
 };
 const vvIconCache = {};
 function vvIconDataUrl(name, glow) {
@@ -391,9 +417,51 @@ function vvIconFor(prefix, props) {
         if (t === 'observatory') return { name: 'telescope', glow: false };
         return { name: 'university', glow: false };
     }
-    const prec = props.geoPrecision;
-    if (prec === 'region' || prec === 'country') return { name: 'locate-off', glow: true };
+    // ONE record glyph, whatever the location precision (Troy, 2026-07-21:
+    // "markers should be the same regardless if the location is known or not,
+    // with the exceptions for offworld"). This retires the locate-off/glow
+    // variant that marked centroid-pinned records.
+    //
+    // THE HONESTY IS NOT LOST, IT MOVED — read this before restoring the glyph.
+    // D-001 needs a region/country-precision pin to not read as a point fact. It
+    // now says so with MOTION and GEOMETRY instead of a second icon: the pin
+    // visibly wanders its whole polygon (vvMarkerMotion.startWander) while that
+    // polygon is drawn as an OUTLINE WITH NO FILL and the camera frames the whole
+    // of it (vvShowRecordRegion). A roaming pin inside a drawn boundary states
+    // "somewhere in here" more plainly than a different glyph did, and the card's
+    // Location row still says it in words (D-023). Two glyphs plus the wander was
+    // saying it twice, and the second glyph made an unlocated record look like a
+    // different KIND of record rather than the same record known less precisely.
+    // Offworld keeps its own glyphs (crosshair / capsule) over in space.js.
     return { name: 'locate-fixed', glow: false };
+}
+
+// ---- Reporting nation → marker hue (Troy, 2026-07-21) ---------------------
+// Marker colour now answers "WHO REPORTED THIS", not "what domain was it".
+// That is the globe half of the axis split in D-047: position is where the
+// incident happened, colour is who filed it. Selecting a nation's agency shows
+// every marker in that hue, wherever on Earth the incidents actually were.
+//
+// war-gov and blue-book share the amber because they are ONE source — the US
+// Department of War (D-022) — and this consequently RETIRES war.gov's
+// per-domain tinting (air/sea/space/lunar). That was the only layer coloured by
+// a record field rather than by provenance, so it was the only layer whose
+// colour meant something different from every other layer's. The domain is
+// still on the card; it is no longer a hue on the map.
+// Two-colour scheme (Troy, 2026-07-25 — simplifies away the per-nation
+// VV_REPORTER_COLORS of D-047): every national RECORD MARKER reads amber, every
+// FOLDER/CLUSTER reads cyan. Institutions keep their own hue. Position still says
+// where it happened; the who-filed-it colour axis is retired.
+const MARKER_AMBER = '#FFB000';
+const FOLDER_CYAN = '#99CCFF';
+// Which sources are national record layers (vs institutions, which keep cfg.color).
+const VV_SOURCE_REPORTER = {
+    'war-gov': 'US', 'blue-book': 'US', 'geipan': 'FR', 'canada-lac': 'CA',
+    'italy-am': 'IT', 'uk-tna': 'GB', 'chile-sefaa': 'CL',
+};
+/** Marker hue: amber for any national record layer; institutions keep their own. */
+function vvReporterColor(cfg) {
+    return VV_SOURCE_REPORTER[cfg && cfg.source] ? MARKER_AMBER : ((cfg && cfg.color) || '#C7BFA9');
 }
 // Layer colors per VV-ICD-001 §08 legend: war.gov=amber (the live/hero layer),
 // archive/resolved=CRT green, GEIPAN=African-Violet mauve, big civilian set=
@@ -405,12 +473,17 @@ const VV_BOOT_T0 = performance.now();
 const VV_ATTRACT_GRACE_MS = 8000;
 
 const UAP_LAYERS = {
-    WGV:  { source: 'war-gov', geojson: 'data/uap-wargov.geojson',   name: 'uap-wargov',   eager: true,  cluster: false, labels: true,  colorBy: 'domain' },
+    // `color` is now a FALLBACK only — the live hue comes from vvReporterColor(),
+    // keyed on `source` → reporting nation (2026-07-21). WGV lost `colorBy:
+    // 'domain'` with that change; it and BB are both US and now share amber.
+    // Every record layer clusters now: clustering is how a reporting nation's
+    // markers stay readable when its agency card reveals all of them at once.
+    WGV:  { source: 'war-gov', geojson: 'data/uap-wargov.geojson',   name: 'uap-wargov',   eager: true,  cluster: true,  labels: true,  color: '#FFB000' },
     BB:   { source: 'blue-book', geojson: 'data/uap-bluebook.geojson',  name: 'uap-bluebook',  eager: false, cluster: true,  labels: false, color: '#78C39A' },
     GEI:  { source: 'geipan', geojson: 'data/uap-geipan.geojson',    name: 'uap-geipan',    eager: false, cluster: true,  labels: false, color: '#CC99CC' },
     CAN:  { source: 'canada-lac', geojson: 'data/uap-canada.geojson',    name: 'uap-canada',    eager: false, cluster: true,  labels: false, color: '#99CCFF' },
     ITA:  { source: 'italy-am', geojson: 'data/uap-italy.geojson',     name: 'uap-italy',     eager: false, cluster: true,  labels: false, color: '#9C9CFF' },
-    UK:   { source: 'uk-tna', geojson: 'data/uap-uk.geojson',        name: 'uap-uk',        eager: false, cluster: false, labels: true,  color: '#E86A5C' },
+    UK:   { source: 'uk-tna', geojson: 'data/uap-uk.geojson',        name: 'uap-uk',        eager: false, cluster: true,  labels: true,  color: '#E86A5C' },
     CL:   { source: 'chile-sefaa', geojson: 'data/uap-chile.geojson',     name: 'uap-chile',     eager: false, cluster: true,  labels: false, color: '#F2C14E' },
     // D1 (2026-07-18): institutions are NO LONGER the boot marker layer. All 132
     // drew at once and 54 of them (gov + governance) had far=0, i.e. no distance
@@ -423,6 +496,18 @@ const UAP_LAYERS = {
 };
 const UAP_PIN_SIZE = 9;
 const UAP_PIN_SIZE_SELECTED = 16;
+
+// THE CAMERA LOOKS STRAIGHT DOWN (Troy, 2026-07-21: "camera should stay at 90
+// degrees above globe or moon for all scenes and flytos"). One constant instead
+// of a dozen scattered pitch literals (-45 in four near-identical marker blocks,
+// -60 on the record scene, -55, -35, -15 …), which is the simplification he
+// expected: there is now exactly one place to change the framing.
+//
+// SCOPE: Earth and the lunar SURFACE. The Earth-ORBIT view in space.js is
+// deliberately oblique inside an inertial (ICRF) frame lock so the reader watches
+// the ellipse turn — straight down flattens it into a meaningless loop — and is
+// left alone pending Troy's call. See D-047's open note before "fixing" it.
+const VV_NADIR = Cesium.Math.toRadians(-90);
 const uapLayerPromises = {};   // prefix -> Promise<DataSource|null>
 const uapLayerDs = {};         // prefix -> resolved DataSource (synchronous reveal sweeps)
 let uapSelectedEntity = null;
@@ -432,27 +517,43 @@ function uapPrefixOf(gislink) {
     return m && UAP_LAYERS[m[1]] ? m[1] : null;
 }
 
+// A CLUSTER IS A FOLDER WITH A COUNT (Troy, 2026-07-21) — it was a coloured
+// circle with a count. The circle read as a data-viz bubble; a folder says
+// "these are FILES, grouped", which is what the app is, and it matches the
+// source folders already standing on the globe. The blob keeps its layer's
+// REPORTING-NATION hue (vvReporterColor), so a cluster tells you who filed the
+// records in it while its position tells you where they happened.
 function styleUapCluster(cfg, ds) {
     ds.clustering.enabled = true;
     ds.clustering.pixelRange = 42;
     ds.clustering.minimumClusterSize = 6;
-    const color = Cesium.Color.fromCssColorString(cfg.color || '#FFFFFF');
+    const color = Cesium.Color.fromCssColorString(FOLDER_CYAN);   // all clusters cyan (2026-07-25)
+    const folder = vvIconDataUrl('folder', false);
     ds.clustering.clusterEvent.addEventListener(function (entities, cluster) {
+        // Size steps with the count so a big pile reads bigger, but is capped —
+        // an uncapped sqrt made continental clusters swallow their neighbours.
+        const px = Math.min(46, 26 + Math.round(Math.sqrt(entities.length) * 2));
+        cluster.point.show = false;          // the circle is retired
+        cluster.billboard.show = true;
+        cluster.billboard.image = folder;
+        cluster.billboard.color = color;
+        cluster.billboard.width = px;
+        cluster.billboard.height = px;
+        cluster.billboard.verticalOrigin = Cesium.VerticalOrigin.CENTER;
+        cluster.billboard.horizontalOrigin = Cesium.HorizontalOrigin.CENTER;
+        cluster.billboard.disableDepthTestDistance = 0;
         cluster.label.show = true;
         cluster.label.text = String(entities.length);
-        cluster.label.font = '600 12px "IBM Plex Mono", monospace';
+        cluster.label.font = '700 11px "IBM Plex Mono", monospace';
         cluster.label.fillColor = Cesium.Color.WHITE;
         cluster.label.outlineColor = Cesium.Color.fromCssColorString('#201C14');
         cluster.label.outlineWidth = 3;
         cluster.label.style = Cesium.LabelStyle.FILL_AND_OUTLINE;
         cluster.label.verticalOrigin = Cesium.VerticalOrigin.CENTER;
+        cluster.label.horizontalOrigin = Cesium.HorizontalOrigin.CENTER;
+        // Nudged onto the folder's body, below the tab.
+        cluster.label.pixelOffset = new Cesium.Cartesian2(0, Math.round(px * 0.09));
         cluster.label.disableDepthTestDistance = 0;   // depth-test: never draw through the globe
-        cluster.point.show = true;
-        cluster.point.pixelSize = Math.min(34, 14 + Math.round(Math.sqrt(entities.length)));
-        cluster.point.color = color.withAlpha(0.85);
-        cluster.point.outlineColor = Cesium.Color.WHITE;
-        cluster.point.outlineWidth = 2;
-        cluster.point.disableDepthTestDistance = 0;
     });
 }
 
@@ -467,11 +568,12 @@ function ensureUapLayer(prefix) {
                 ds.name = cfg.name;
                 const time = viewer.clock.currentTime;
                 const instCellCounts = new Map();   // stacked-HQ ring spread (INST only)
+                // ONE hue per layer: its REPORTING NATION's (2026-07-21). This used
+                // to be a per-entity lookup so war.gov could tint by record domain —
+                // the only layer whose colour meant something other than provenance.
+                const css = vvReporterColor(cfg);
                 for (const entity of ds.entities.values) {
                     const props = entity.properties ? entity.properties.getValue(time) : {};
-                    const css = cfg.colorBy === 'domain'
-                        ? (UAP_DOMAIN_COLORS[props.domain] || UAP_DOMAIN_COLORS.air)
-                        : cfg.color;
                     // Lucide billboard markers (2026-07-16): icon by record
                     // precision / institution type, tinted with the layer hue.
                     const icon = vvIconFor(prefix, props);
@@ -519,11 +621,22 @@ function ensureUapLayer(prefix) {
                             pixelOffset: new Cesium.Cartesian2(0, -12),
                             heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
                             disableDepthTestDistance: 0,
-                            // Icons carry the far view; text only appears inside
-                            // regional zoom (fades in 2,000→1,500 km) or while
-                            // the marker is selected (showUapScene lifts the gate).
-                            distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0.0, 2.0e6),
-                            translucencyByDistance: new Cesium.NearFarScalar(1.5e6, 1.0, 2.0e6, 0.0),
+                            // RECORD labels are selection-only (Troy, 2026-07-25:
+                            // the case label was showing on the map before the
+                            // target was clicked). They used to fade in at
+                            // regional zoom, which put long archival file titles
+                            // on the globe unbidden. The zero-width condition
+                            // never matches at rest; showUapScene clears it for
+                            // the one open record, which is the only time a case
+                            // name belongs on the map. INSTITUTIONS keep the
+                            // zoom-in behaviour — naming a facility you have
+                            // flown to is the point of that layer.
+                            distanceDisplayCondition: prefix === 'INST'
+                                ? new Cesium.DistanceDisplayCondition(0.0, 2.0e6)
+                                : new Cesium.DistanceDisplayCondition(0.0, 1.0),
+                            translucencyByDistance: prefix === 'INST'
+                                ? new Cesium.NearFarScalar(1.5e6, 1.0, 2.0e6, 0.0)
+                                : undefined,
                         });
                     }
                     // fcATLAS model: every marker is born hidden. Exactly one pin —
@@ -553,11 +666,23 @@ function ensureUapLayer(prefix) {
  * @param {string} gislink e.g. WGV-0042 / BB-00012 / GEI-1893 / HAT-00317
  * @returns {Promise<boolean>} true if the record has a pin
  */
+// LATEST NAVIGATION WINS — the fcATLAS serializeNavigation lesson, applied to
+// record scenes (regions already had serializeRegion). showUapScene awaits a
+// layer fetch mid-flight; without an epoch, two rapid record clicks resumed
+// in the WRONG order (the slower layer hid the newer pin and flew to the old
+// record), and a region nav could be trampled by a record scene resuming
+// after its teardown. Every navigation engine bumps the shared epoch; every
+// await inside a scene re-checks it before touching the camera or selection.
+let vvSceneEpoch = 0;
+function vvBumpSceneEpoch() { return ++vvSceneEpoch; }
+
 async function showUapScene(gislink) {
     const prefix = uapPrefixOf(gislink);
     if (!prefix) return false;
+    const myEpoch = vvBumpSceneEpoch();
+    const epochStale = () => myEpoch !== vvSceneEpoch;
     const ds = await ensureUapLayer(prefix);
-    if (!ds) return false;
+    if (!ds || epochStale()) return false;
 
     const time = viewer.clock.currentTime;
     let target = null;
@@ -574,16 +699,25 @@ async function showUapScene(gislink) {
         // (space.js) gives them an HONEST destination instead: a real orbit line
         // or a fly-to toward the ephemeris Moon. Records with no offworld data
         // keep the card-only fallback — never fake coordinates.
-        if (window.VVSpace) {
+        if (window.VVSpace && !epochStale()) {
             const handled = await window.VVSpace.showOffworldRecord(gislink);
             if (handled) {
                 if (window.VVMarine && window.VVMarine.isActive()) window.VVMarine.clear();
+                // An off-world record holds the floor like any other (Troy,
+                // 2026-07-25: "all other records and folders on the globe do not
+                // hide when an orbital record is open and it should"). This branch
+                // had just called vvRestoreAmbientAfterSolo(), which puts every
+                // marker and nation folder BACK — so the orbit drew over a full
+                // globe. Solo with no target: nothing is exempt, and
+                // hideActiveUapMarker's vvExitSoloMarker restores on the way out.
+                vvEnterSoloMarker(null);
                 return true;
             }
         }
         console.log(`[VegaVault] ${gislink} has no pin (offworld or unlocated) — card only`);
         return false;
     }
+    if (epochStale()) return false;   // a newer navigation started during the layer await
 
     // Returning from an orbit/Moon view to a ground pin: restore the normal globe.
     if (window.VVSpace && window.VVSpace.isActive()) window.VVSpace.exitSpaceMode();
@@ -610,6 +744,12 @@ async function showUapScene(gislink) {
         // Zoom-tiered institutions must be visible while selected.
         target._vvBillDDC = target.billboard.distanceDisplayCondition;
         target.billboard.distanceDisplayCondition = undefined;
+        // The opened target reads amber for EVERY nation (Troy, 2026-07-25): the
+        // selected glyph highlights amber regardless of its per-nation layer hue,
+        // so a Canada (cyan) target no longer reads cyan-on-cyan against the LED.
+        // Unselected markers keep their reporting-nation hue; restored on deselect.
+        target._vvBillColor = target.billboard.color;
+        target.billboard.color = Cesium.Color.fromCssColorString('#FFB000');
     }
     else if (target.point) { target.point.pixelSize = UAP_PIN_SIZE_SELECTED; target.point.outlineWidth = 3; }
     // Selected markers always show their label, whatever the zoom gate says.
@@ -620,21 +760,113 @@ async function showUapScene(gislink) {
         target.label.translucencyByDistance = undefined;
     }
     uapSelectedEntity = target;
+    // Everything else stands down while this record holds the floor
+    // (solo-target mode — see vvEnterSoloMarker).
+    vvEnterSoloMarker(target);
+
+    // THE TARGET LED (Troy, 2026-07-23): a slow-pulsing point in the centre of
+    // the open record's target glyph, breathing between the theme cyan and
+    // purple. Position is a CallbackProperty over the TARGET's own position, so
+    // it rides the wander/drift motion for free; colour and size run on
+    // performance.now(), immune to viewer.clock (the D-050 lesson). Added here
+    // and removed at the top of hideActiveUapMarker — the one add/remove pair
+    // every selection path already funnels through. The id must NOT match
+    // /^vv-(moon|orbit-)/: space.js's lunar sweep spares those, and a record
+    // LED glowing over the Moon would be wrong.
+    try {
+        // Cyan⇄GREEN, 1.3s, 6→11px, with a translucent same-hue outline that
+        // breathes alongside — the fuzz that a hard point can't give (Troy,
+        // 2026-07-24: "bigger, brighter, fuzzy edges; flash faster and swap
+        // the purple for a green"). The lunar target LED is this same entity,
+        // so the coloration matches there by construction.
+        const LED_CYAN = Cesium.Color.fromCssColorString('#99CCFF');
+        const LED_GREEN = Cesium.Color.fromCssColorString('#7CE8A4');
+        const LED_MS = 1300;
+        viewer.entities.add({
+            id: 'vv-target-led',
+            position: new Cesium.CallbackProperty(function (t) {
+                return target.position ? target.position.getValue(t) : undefined;
+            }, false),
+            point: {
+                pixelSize: new Cesium.CallbackProperty(function () {
+                    const ph = (performance.now() % LED_MS) / LED_MS;
+                    return 6 + 5 * (0.5 - 0.5 * Math.cos(ph * 2 * Math.PI));
+                }, false),
+                color: new Cesium.CallbackProperty(function () {
+                    const ph = (performance.now() % LED_MS) / LED_MS;
+                    const k = 0.5 - 0.5 * Math.cos(ph * 2 * Math.PI);
+                    return Cesium.Color.lerp(LED_CYAN, LED_GREEN, k, new Cesium.Color()).withAlpha(1.0);
+                }, false),
+                outlineColor: new Cesium.CallbackProperty(function () {
+                    const ph = (performance.now() % LED_MS) / LED_MS;
+                    const k = 0.5 - 0.5 * Math.cos(ph * 2 * Math.PI);
+                    return Cesium.Color.lerp(LED_CYAN, LED_GREEN, k, new Cesium.Color()).withAlpha(0.28);
+                }, false),
+                outlineWidth: new Cesium.CallbackProperty(function () {
+                    const ph = (performance.now() % LED_MS) / LED_MS;
+                    return 5 + 3 * (0.5 - 0.5 * Math.cos(ph * 2 * Math.PI));
+                }, false),
+                // The LED sits ON the selected glyph — never behind the globe
+                // while its record is the one thing being looked at.
+                disableDepthTestDistance: Number.POSITIVE_INFINITY,
+            },
+        });
+    } catch (e) { /* an LED is decoration; selection must not fail on it */ }
 
     // Centroid-pinned records (region/country precision) light up the polygon
     // they actually refer to; point-precision records restore the ambient world.
     const prec = seaProps && seaProps.geoPrecision;
-    if (prec === 'region' || prec === 'country') {
-        vvShowRecordRegion(seaProps, target).catch(() => {});
-    } else {
-        vvRestoreAmbientAfterSolo().catch(() => {});
-    }
+    const nonSpecific = (prec === 'region' || prec === 'country');
     vvMarkerMotion.start(target, seaProps);
 
-    viewer.flyTo(target, {
-        duration: 1.8,
-        offset: new Cesium.HeadingPitchRange(0.0, Cesium.Math.toRadians(-60.0), 250000),
-    });
+    const flyToPin = function () {
+        // Both guards: a newer navigation epoch OR a newer selection means
+        // this flight belongs to a scene the user has already left.
+        if (epochStale() || uapSelectedEntity !== target) return;
+        viewer.flyTo(target, {
+            duration: 1.8,
+            offset: new Cesium.HeadingPitchRange(0.0, VV_NADIR, 250000),
+        });
+    };
+
+    if (nonSpecific) {
+        // FRAME THE WHOLE POLYGON, NOT THE PIN (Troy, 2026-07-21: "the camera
+        // follows the moving marker, zooming out to show the whole poly it is in").
+        // A region-precision pin WANDERS its entire region (vvMarkerMotion
+        // .startWander), so a 250km pin's-eye framing parked the camera somewhere
+        // the marker was about to leave — the pin would drift out of shot. Framing
+        // the region keeps it in view for its whole circuit and simultaneously
+        // shows the area the record is actually attributable to, which IS the
+        // claim. flyToRegionBounds uses a Rectangle destination, i.e. top-down.
+        vvShowRecordRegion(seaProps, target).then(async function (solo) {
+            const stale = function () { return epochStale() || uapSelectedEntity !== target; };
+            if (stale()) return;
+            const framed = solo && solo.code ? await flyToRegionBounds(solo.code, 2.0, stale) : false;
+            if (framed || stale()) return;
+            // No paintable region — the 82 combatant-command AOR records carry
+            // neither regionCode nor isoCountry, so there is no outline to solo
+            // and the old fallback was the 250km pin shot: the wandering marker
+            // left frame before the flight even landed (Troy, 2026-07-23). Fly
+            // a VIEW rectangle for the named command instead. These are camera
+            // FRAMING boxes, not boundaries: nothing is painted, the record
+            // stays icon-only, and no coordinate is asserted (invariant 1) —
+            // the camera simply pulls back far enough that the region named on
+            // the card, and the marker roaming it, are both in shot.
+            // Post-await re-check (the same class of race the 'stale' comment
+            // in flyToRegionBounds documents): a nav landing in the microtask
+            // between the last check and this flight must still win.
+            if (stale()) return;
+            const aor = vvAorViewRect(seaProps && seaProps.locationName);
+            if (aor) {
+                viewer.camera.flyTo({ destination: aor, duration: 2.0 });
+            } else {
+                flyToPin();
+            }
+        }).catch(function (e) { console.warn('[VegaVault] region framing failed:', e); flyToPin(); });
+    } else {
+        vvRestoreAmbientAfterSolo().catch(() => {});
+        flyToPin();
+    }
     console.log(`[VegaVault] scene ${gislink}: pin shown + highlighted (${prefix})`);
     return true;
 }
@@ -659,7 +891,12 @@ async function showUapScene(gislink) {
 // (only geipan and blue-book carry it). A subregion selection therefore reveals
 // its parent country rather than silently showing nothing for four sources.
 // ===================================
-let vvRevealedIso = null;
+// A SET since 2026-07-24 (Troy: "targets do not reliably appear across
+// countries when zoomed in — like only one country's will appear at a
+// time"): the free-zoom trigger now reveals every record-bearing country
+// intersecting the VIEW, not just the one under the camera's centre point,
+// so a border view (FR/DE, US/CA) shows both sides' records.
+let vvRevealedSet = new Set();
 let vvRevealSeq = 0;
 // Whether the current reveal was requested by a REGION SELECTION rather than by
 // free zooming. A selection owns its pins for as long as it is focused: fitting
@@ -668,8 +905,17 @@ let vvRevealSeq = 0;
 let vvRevealBySelection = false;
 
 function vvClearRevealedPins() {
-    if (!vvRevealedIso) return;
-    vvRevealedIso = null;
+    if (!vvRevealedSet.size) return;
+    // The folders come back when their countries' pins fold away (Troy,
+    // 2026-07-24: "the big nation folder goes away when the nation is
+    // opened" — and only while it is).
+    for (const iso of vvRevealedSet) {
+        try {
+            const blob = viewer.entities.getById('vv-nation-' + iso);
+            if (blob) blob.show = true;
+        } catch (e) {}
+    }
+    vvRevealedSet = new Set();
     vvRevealBySelection = false;
     for (const prefix of Object.keys(UAP_LAYERS)) {
         const ds = uapLayerDs[prefix];
@@ -681,25 +927,32 @@ function vvClearRevealedPins() {
             if (e !== uapSelectedEntity) e.show = !!e._vvAlwaysVisible;
         }
     }
+    // The institutions index lifts INST zoom tiers while it holds the floor —
+    // restore them whenever the reveal folds (same lifecycle as the pins).
+    try { vvRestoreInstDDC(); } catch (e) {}
 }
 
-async function vvRevealPinsFor(iso, opts) {
-    if (iso === vvRevealedIso) return;
+// isoOrList: one ISO2 string (selection path) or an array (viewport path).
+async function vvRevealPinsFor(isoOrList, opts) {
+    const isoSet = new Set((Array.isArray(isoOrList) ? isoOrList : [isoOrList]).filter(Boolean));
+    if (isoSet.size === vvRevealedSet.size && [...isoSet].every(i => vvRevealedSet.has(i))) return;
     const myGen = ++vvRevealSeq;
     vvClearRevealedPins();
     // AFTER the clear, never before: vvClearRevealedPins() resets this flag, so
     // setting it first left the window between clear and load unprotected — a
     // moveEnd landing there saw bySelection=false and tore the reveal down.
     if (opts && opts.bySelection) vvRevealBySelection = true;
-    if (!iso) return;
-    let bySource;
-    try {
-        const idx = await getRegionsIndex();
-        bySource = idx[iso] && idx[iso].counts && idx[iso].counts.bySource;
-    } catch (e) { return; }
-    if (!bySource || myGen !== vvRevealSeq) return;
+    if (!isoSet.size) return;
+    let idx;
+    try { idx = await getRegionsIndex(); } catch (e) { return; }
+    if (myGen !== vvRevealSeq) return;
+    const wantedSources = {};
+    for (const iso of isoSet) {
+        const bySource = idx[iso] && idx[iso].counts && idx[iso].counts.bySource;
+        if (bySource) for (const s of Object.keys(bySource)) wantedSources[s] = true;
+    }
     const prefixes = Object.keys(UAP_LAYERS)
-        .filter(p => UAP_LAYERS[p].source && bySource[UAP_LAYERS[p].source]);
+        .filter(p => UAP_LAYERS[p].source && wantedSources[UAP_LAYERS[p].source]);
     if (!prefixes.length) return;
     const sources = await Promise.all(prefixes.map(ensureUapLayer));
     // A newer reveal (or a zoom-out) overtook us while the layers loaded.
@@ -710,17 +963,107 @@ async function vvRevealPinsFor(iso, opts) {
         const time = viewer.clock.currentTime;
         for (const e of ds.entities.values) {
             const props = e.properties && e.properties.getValue(time);
-            if (!props || props.isoCountry !== iso) continue;
+            if (!props || !isoSet.has(props.isoCountry)) continue;
             e._vvRevealed = true;
-            e.show = true;
+            // While a record holds the floor (solo-target mode) the reveal
+            // updates FLAGS only — the moveEnd sweep fires right after the
+            // record's own flight lands and used to re-show 250 pins over
+            // the solo. vvExitSoloMarker recomputes show from the flags.
+            e.show = vvSoloMarkerOn ? (e === uapSelectedEntity) : true;
             shown++;
         }
     }
-    vvRevealedIso = iso;
-    console.log(`[VegaVault] revealed ${shown} pins for ${iso} (${prefixes.join(',')})`);
+    vvRevealedSet = isoSet;
+    // Every revealed nation's folder STANDS DOWN while its records are out
+    // (Troy, 2026-07-24): fitting a large country parks the camera above the
+    // folder's DistanceDisplayCondition near-bound, so without this the
+    // 60px chip sat on top of the very pins it had just handed over to.
+    for (const iso of isoSet) {
+        try {
+            const blob = viewer.entities.getById('vv-nation-' + iso);
+            if (blob) blob.show = false;
+        } catch (e) {}
+    }
+    console.log(`[VegaVault] revealed ${shown} pins for ${[...isoSet].join('+')} (${prefixes.join(',')})`);
 }
 window.vvRevealPinsFor = vvRevealPinsFor;
-window.vvRevealProbe = { iso: () => vvRevealedIso };
+window.vvRevealProbe = { iso: () => (vvRevealedSet.size ? [...vvRevealedSet].sort().join('+') : null) };
+
+// Which record-bearing countries intersect the current view? Bounds come from
+// regions.json (the same index the nation folders draw from). Rectangle
+// intersection is cheap for ~39 candidates; capped so a whole-hemisphere view
+// cannot flip thousands of pins (the folders own that zoom range anyway).
+async function vvIsosInView() {
+    const rect = viewer.camera.computeViewRectangle(viewer.scene.globe.ellipsoid);
+    if (!rect) return null;   // horizon/space in frame — caller falls back to the point resolve
+    const idx = await getRegionsIndex();
+    const hits = [];
+    for (const code of Object.keys(idx)) {
+        if (!/^[A-Z]{2}$/.test(code)) continue;
+        const r = idx[code];
+        if (!r || !r.bounds || !(r.counts && r.counts.total)) continue;
+        const b = Cesium.Rectangle.fromDegrees(r.bounds[0], r.bounds[1], r.bounds[2], r.bounds[3]);
+        if (Cesium.Rectangle.intersection(rect, b, new Cesium.Rectangle())) hits.push(code);
+    }
+    return hits.length <= 8 ? hits : null;   // too wide a view — not a reveal zoom
+}
+window.vvIsosInView = vvIsosInView;   // harness probe
+
+// THE INSTITUTIONS SCENE (Troy, 2026-07-24: "when the card is opened all of
+// the institution markers on the globe should appear, hiding other assets").
+// Reveals every INST pin via the _vvRevealed flag — so the NEXT navigation
+// folds them through the existing vvClearRevealedPins/solo machinery with no
+// new teardown path — and stands down the nation folders + any record reveal
+// while the index card holds the floor.
+async function vvShowInstitutionsScene() {
+    if (window.VVSpace && window.VVSpace.isActive()) window.VVSpace.exitSpaceMode();
+    if (window.VVMarine && window.VVMarine.isActive()) window.VVMarine.clear();
+    hideActiveUapMarker();
+    vvClearRevealedPins();
+    const ds = await ensureUapLayer('INST');
+    if (!ds) return false;
+    let shown = 0;
+    for (const e of ds.entities.values) {
+        e._vvRevealed = true;
+        // Lift the per-type zoom tiers while the index is open — "all of the
+        // institution markers" means all of them, at any camera height.
+        if (e.billboard && e.billboard.distanceDisplayCondition) {
+            e._vvInstDDC = e.billboard.distanceDisplayCondition;
+            e.billboard.distanceDisplayCondition = undefined;
+        }
+        e.show = true;
+        shown++;
+    }
+    viewer.entities.values.forEach(function (e) {
+        if (String(e.id).indexOf('vv-nation-') === 0) e.show = false;
+    });
+    // Sentinel membership: vvClearRevealedPins() early-returns on an empty
+    // set, and without this the 132 revealed pins were IMMORTAL — GEO-WORLD
+    // could never fold them (measured). '__INST' matches no nation folder,
+    // so the clear's blob-restore loop skips it harmlessly.
+    vvRevealedSet = new Set(['__INST']);
+    // ...and the scene OWNS its pins like a region selection does: its own
+    // flyHome ends above the reveal altitude, and without this the zoom-out
+    // sweep tore all 132 pins down two seconds after they appeared (measured
+    // — masked in an earlier run by a dead render loop).
+    vvRevealBySelection = true;
+    await vvShowAmbientWorld();
+    viewer.camera.flyHome(1.6);
+    console.log('[VegaVault] institutions scene: ' + shown + ' pins out');
+    return true;
+}
+// Fold the DDC lift when the reveal clears (vvClearRevealedPins resets show;
+// the tier restore rides the same sweep via this hook).
+function vvRestoreInstDDC() {
+    const ds = uapLayerDs['INST'];
+    if (!ds) return;
+    for (const e of ds.entities.values) {
+        if (e._vvInstDDC && e.billboard) {
+            e.billboard.distanceDisplayCondition = e._vvInstDDC;
+            delete e._vvInstDDC;
+        }
+    }
+}
 
 // Zoom trigger. moveEnd (not camera.changed, and not the dead postRender LOD
 // listener at setupDomainZoomListener) because it fires ONCE when the user stops
@@ -739,20 +1082,78 @@ function vvInstallRevealOnZoom() {
             if (h > VV_REVEAL_HEIGHT && !vvRevealBySelection) { vvClearRevealedPins(); return; }
             if (vvFocusedCountry) { vvRevealPinsFor(vvFocusedCountry, { bySelection: true }).catch(() => {}); return; }
             if (h > VV_REVEAL_HEIGHT) return;
-            const c = viewer.camera.positionCartographic;
-            vvResolveRegion(Cesium.Math.toDegrees(c.latitude), Cesium.Math.toDegrees(c.longitude))
-                .then(r => { if (r && r.iso) return vvRevealPinsFor(r.iso); })
-                .catch(() => {});
+            // Free zoom: reveal EVERY record-bearing country in view, so a
+            // border view shows both sides. Falls back to the single
+            // point-resolve when the horizon is in frame.
+            vvIsosInView().then(isos => {
+                if (isos && isos.length) return vvRevealPinsFor(isos);
+                const c = viewer.camera.positionCartographic;
+                return vvResolveRegion(Cesium.Math.toDegrees(c.latitude), Cesium.Math.toDegrees(c.longitude))
+                    .then(r => { if (r && r.iso) return vvRevealPinsFor(r.iso); });
+            }).catch(e => console.warn('[VegaVault] reveal sweep failed:', e));
         }, 320);
     });
 }
 
+// SOLO-TARGET MODE (Troy, 2026-07-24: "hide everything but the one target
+// when a record is selected"). While a record's card is open, every OTHER
+// marker on the globe stands down — revealed country pins, always-visible
+// institution pins, the nation folders — leaving the one target (plus its
+// solo region outline, when the record wanders a region). Restoration is
+// a RECOMPUTE, not a saved list: a pin's resting state is fully derived
+// from _vvRevealed / _vvAlwaysVisible, so nothing needs remembering.
+let vvSoloMarkerOn = false;
+function vvEnterSoloMarker(target) {
+    vvSoloMarkerOn = true;
+    for (const prefix of Object.keys(UAP_LAYERS)) {
+        const ds = uapLayerDs[prefix];
+        if (!ds) continue;
+        for (const e of ds.entities.values) {
+            if (e !== target && e.show) e.show = false;
+        }
+    }
+    viewer.entities.values.forEach(function (e) {
+        const id = String(e.id);
+        // Nation blobs AND the ocean folders stand down — both are aggregate
+        // chips on the globe, and an open record holds the floor alone
+        // (ocean folders added 2026-07-25).
+        if (id.indexOf('vv-nation-') === 0 || id.indexOf('vv-ocean-') === 0) e.show = false;
+    });
+}
+function vvExitSoloMarker() {
+    if (!vvSoloMarkerOn) return;
+    vvSoloMarkerOn = false;
+    for (const prefix of Object.keys(UAP_LAYERS)) {
+        const ds = uapLayerDs[prefix];
+        if (!ds) continue;
+        for (const e of ds.entities.values) {
+            if (e === uapSelectedEntity) continue;
+            e.show = !!(e._vvRevealed || e._vvAlwaysVisible);
+        }
+    }
+    viewer.entities.values.forEach(function (e) {
+        const id = String(e.id);
+        if (id.indexOf('vv-ocean-') === 0) { e.show = true; return; }   // no reveal state to honour
+        if (id.indexOf('vv-nation-') !== 0) return;
+        // Revealed countries' own folders stay down (their pins are out).
+        e.show = !vvRevealedSet.has(id.slice('vv-nation-'.length));
+    });
+}
+
 function hideActiveUapMarker() {
+    // The LED dies with the selection, unconditionally and FIRST — before the
+    // early return can strand it (same reasoning as setEarthVisible in
+    // exitSpaceMode: decoration must never outlive the state that justifies it).
+    try { const led = viewer.entities.getById('vv-target-led'); if (led) viewer.entities.remove(led); } catch (e) {}
+    // Solo mode ends with the selection — also unconditionally, same logic.
+    try { vvExitSoloMarker(); } catch (e) {}
     if (!uapSelectedEntity) return;
     vvMarkerMotion.stop();
     if (uapSelectedEntity.billboard) {
         uapSelectedEntity.billboard.scale = 1.0;
         if ('_vvBillDDC' in uapSelectedEntity) uapSelectedEntity.billboard.distanceDisplayCondition = uapSelectedEntity._vvBillDDC;
+        // Restore the per-nation layer hue the amber selection highlight overrode.
+        if ('_vvBillColor' in uapSelectedEntity) { uapSelectedEntity.billboard.color = uapSelectedEntity._vvBillColor; delete uapSelectedEntity._vvBillColor; }
     }
     else if (uapSelectedEntity.point) {
         uapSelectedEntity.point.pixelSize = UAP_PIN_SIZE;
@@ -770,6 +1171,7 @@ function hideActiveUapMarker() {
     uapSelectedEntity = null;
 }
 
+window.vvSoloProbe = { on: () => vvSoloMarkerOn };   // harnesses assert on this
 window.showUapScene = showUapScene;
 window.hideActiveUapMarker = hideActiveUapMarker;
 window.clearUapScene = hideActiveUapMarker;   // legacy alias
@@ -799,11 +1201,17 @@ const REGION_LAYERS = {
 // Cyan collides with nothing in the palette and reads cold against the amber
 // air pins. Blue Book and the card chrome KEEP green; only map state moved.
 const REGION_SELECTED = Cesium.Color.fromCssColorString('#5AC8E0');   // focused region
-const REGION_SIBLING = Cesium.Color.fromCssColorString('#D5D8DC');
+// TRUE NEUTRAL greys (2026-07-18). These were #D5D8DC / #94989F — both carried a
+// cool cast (blue +7 and +11 over red) which, layered at low alpha over the dark
+// basemap, made the region lighten/darken read as a navy tint rather than as
+// plain dimming. Luminance is held (216 and 153) so the contrast bump D-026.1
+// verified by screenshot still stands. Do not "harmonise" these back toward the
+// basemap hue — neutral is the point.
+const REGION_SIBLING = Cesium.Color.fromCssColorString('#D8D8D8');
 const REGION_OUTLINE_SELECTED = Cesium.Color.fromCssColorString('#5AC8E0').withAlpha(0.9);
 // 0.35/1.0px read as "nothing" over the dark basemap at country zoom (verified
 // by screenshot 2026-07-16) - sibling outlines and fills got a contrast bump.
-const REGION_OUTLINE_SIBLING = Cesium.Color.fromCssColorString('#94989F').withAlpha(0.55);
+const REGION_OUTLINE_SIBLING = Cesium.Color.fromCssColorString('#999999').withAlpha(0.55);
 // D3 (2026-07-18): a region with no records is not a destination. It keeps its
 // geography — the outline stays legible so the world still reads as a map — but
 // its fill recedes and it is NOT pickable. The map itself shows where the corpus
@@ -1113,7 +1521,15 @@ function paintRegionSolo(ds, cfg, code) {
         const props = entity.properties && entity.properties.getValue(time);
         if (entity.polygon) {
             const mine = props && props[cfg.codeProp] === code;
-            vvSetMatColor(entity.polygon, mine ? REGION_SELECTED.withAlpha(0.22) : REGION_SIBLING.withAlpha(0.0));
+            // OUTLINE, NO FILL (Troy, 2026-07-21). This paint is only ever used for
+            // a centroid-pinned record's containing region (vvShowRecordRegion is
+            // its sole caller, and only for region/country precision). A filled
+            // wash there read as "the record covers this area"; an outline reads as
+            // "the record is somewhere inside this boundary", which is the actual
+            // claim, and it leaves the wandering pin legible against the terrain.
+            // Alpha, never `show` — flipping show on ground geometry is what the
+            // retention fix forbids (see the note above vvBindPaintChannel).
+            vvSetMatColor(entity.polygon, mine ? REGION_SELECTED.withAlpha(0.0) : REGION_SIBLING.withAlpha(0.0));
         } else if (entity.polyline && props && props.vvOutlineFor !== undefined) {
             const mine = props.vvOutlineFor === code;
             vvSetMatColor(entity.polyline, mine ? REGION_OUTLINE_SELECTED : REGION_OUTLINE_SIBLING.withAlpha(0.0));
@@ -1122,6 +1538,25 @@ function paintRegionSolo(ds, cfg, code) {
 }
 
 /** Show the polygon a centroid-pinned record refers to. Returns {layerKey, code} or null. */
+// Camera VIEW rectangles for the combatant-command AORs — the region-precision
+// records that have no regionCode/isoCountry and therefore no outline to solo.
+// FRAMING boxes only (west, south, east, north): matched loosely against the
+// record's locationName, never painted, never a boundary claim.
+const VV_AOR_VIEWS = [
+    [/central command|centcom|middle east/i,  [24, 3, 78, 42]],
+    [/northern command|northcom|north america/i, [-170, 12, -50, 75]],
+    [/european command|eucom/i,               [-26, 30, 62, 72]],
+    [/africa command|africom/i,               [-20, -36, 52, 38]],
+    [/indo.?pacom|pacific command/i,          [60, -45, 180, 50]],
+];
+function vvAorViewRect(locationName) {
+    const name = String(locationName || '');
+    for (const [re, b] of VV_AOR_VIEWS) {
+        if (re.test(name)) return Cesium.Rectangle.fromDegrees(b[0], b[1], b[2], b[3]);
+    }
+    return null;
+}
+
 async function vvShowRecordRegion(props, forEntity) {
     const rc = props && props.regionCode, iso = props && props.isoCountry;
     let layerKey = null, code = null;
@@ -1162,8 +1597,18 @@ async function flyToRegionBounds(geoCode, fallbackDuration, isStale) {
         if (isStale && isStale()) return false;
         const r = idx[geoCode];
         if (r && r.bounds) {
+            // FLOOR THE DESTINATION (Troy, 2026-07-24: "clicking a country
+            // sometimes flies to below the ground"). Rectangle destinations
+            // resolve against the ELLIPSOID — terrain-blind — and a small
+            // rectangle can put the arrival under real relief. Pad tiny
+            // rectangles so the fitted camera height never lands below
+            // ~30 km: a Rectangle spanning s° settles at roughly 0.87·s·111km.
+            const MIN_SPAN = 0.35;   // degrees ≈ 34 km camera height
+            let [w, s, e2, n] = r.bounds;
+            if (e2 - w < MIN_SPAN) { const c = (e2 + w) / 2; w = c - MIN_SPAN / 2; e2 = c + MIN_SPAN / 2; }
+            if (n - s < MIN_SPAN) { const c = (n + s) / 2; s = Math.max(-89, c - MIN_SPAN / 2); n = Math.min(89, c + MIN_SPAN / 2); }
             viewer.camera.flyTo({
-                destination: Cesium.Rectangle.fromDegrees(r.bounds[0], r.bounds[1], r.bounds[2], r.bounds[3]),
+                destination: Cesium.Rectangle.fromDegrees(w, s, e2, n),
                 duration: fallbackDuration || 1.6,
             });
             return true;
@@ -1199,19 +1644,45 @@ function serializeRegion(fn) {
  */
 async function showRegionSceneRaw(gislink, isStale) {
     const stale = () => !!(isStale && isStale());
+    const sceneCode = String(gislink).replace(/^GEO-/, '');
+    // A region navigation supersedes any record scene still awaiting its
+    // layer — without this a slow record fetch resumed AFTER this teardown,
+    // re-showed its pin and flew the camera off the region just framed.
+    vvBumpSceneEpoch();
+    // ALREADY THERE: navigating to the lunar view while standing in it must be
+    // a scene NO-OP (Troy, 2026-07-23: clicking the Moon marker "just moves the
+    // earth which is far away so it makes the moon jump and disappear"). The
+    // old path tore the whole thing down first — exitSpaceMode removed vv-moon
+    // (it lives in orbitEntities), un-hid Earth, reset the deep-space look —
+    // and then rebuilt it mid-flight. The card still opens via the wiki leg.
+    if (window.VVSpace && window.VVSpace.activeMode &&
+        window.VVSpace.activeMode() === 'lunar' &&
+        (sceneCode === 'OW-LO' || sceneCode === 'OW-LS')) {
+        return true;
+    }
     // Region navigation always leaves any orbit/Moon view (space.js), drops a
     // sea record's water-body shading (marine.js), and hides the selected
     // record pin (markers only show while their card is the selection).
     if (window.VVSpace && window.VVSpace.isActive()) window.VVSpace.exitSpaceMode();
     if (window.VVMarine && window.VVMarine.isActive()) window.VVMarine.clear();
     hideActiveUapMarker();
+    // Any region nav re-seats the nation folders (the institutions index
+    // hides ALL of them without marking a reveal — this is their way back).
+    viewer.entities.values.forEach(function (e) {
+        if (String(e.id).indexOf('vv-nation-') === 0) {
+            e.show = !vvRevealedSet.has(String(e.id).slice('vv-nation-'.length));
+        }
+    });
     // A GEO nav absorbs any record-solo paint: the branches below repaint every
     // region entity they show, so only the state flag needs clearing.
     vvSoloRegion = null;
     const code = String(gislink).replace(/^GEO-/, '');
     // WORLD and off-world (GEO-OW-*, no boundaries) both keep the ambient
     // world baseline: subregion layers hidden, all country outlines visible.
-    if (code === 'WORLD' || /^OW-/.test(code)) {
+    // OC ("Oceanic") joins this branch too (2026-07-25): international water has
+    // no boundary polygon to load, so it keeps the ambient world — but unlike
+    // off-world it HAS a position, so it flies to its bounds instead of home.
+    if (code === 'WORLD' || /^O[WC]-/.test(code)) {
         vvFocusedCountry = null;
         vvClearRevealedPins();   // back to the world view: no country's pins are on
         for (const key of Object.keys(REGION_LAYERS)) {
@@ -1228,15 +1699,37 @@ async function showRegionSceneRaw(gislink, isStale) {
         // their own individual fly-tos.
         if (/^OW-/.test(code) && window.VVSpace) {
             if (code === 'OW-EO') {
-                window.VVSpace.showAmbientOrbits({ rearm: true });
+                // Illustrative-only (Troy, 2026-07-25): the fixed screen-left
+                // Earth-orbit folder + its illustrative ring are the persistent HUD
+                // (armed at boot), so the card just pulls back to frame them. The
+                // REAL SGP4 orbits load per record (showOrbitalRecord), not here —
+                // so no showAmbientOrbits attract-layer anymore.
                 viewer.camera.flyHome(1.6);
             } else if (code === 'OW-LO' || code === 'OW-LS') {
+                // Both lunar buckets share the one Moon visit — the cards
+                // differ (orbit docs vs surface imagery), the destination
+                // does not (2026-07-24 re-split).
                 window.VVSpace.showLunarRecord(gislink, null);
-            } else {   // OW-OS and any future bucket: deep space, Earth in frame
+            } else {   // any future bucket: deep space, Earth in frame
                 window.VVSpace.setDeepSpaceLook(true);
                 viewer.camera.flyHome(1.6);
             }
             return true;
+        }
+        // Oceanic: frame the ocean band its records fall in, so the sea pins
+        // reveal rather than dropping the camera at the world default.
+        if (/^OC-/.test(code)) {
+            try {
+                const idx = await getRegionsIndex();
+                const b = idx && idx[code] && idx[code].bounds;
+                if (b) {
+                    viewer.camera.flyTo({
+                        destination: Cesium.Rectangle.fromDegrees(b[0], b[1], b[2], b[3]),
+                        duration: 1.6,
+                    });
+                    return true;
+                }
+            } catch (e) { /* fall through to home */ }
         }
         viewer.camera.flyHome(1.6);
         return true;
@@ -1394,7 +1887,18 @@ async function vvResolveRegion(lat, lng) {
 function vvNavigateToRegion(iso, sub) {
     if (!iso) return;
     flyToGislink('GEO-' + iso);
-    if (sub) setTimeout(() => flyToGislink('GEO-' + sub), 1400);
+    if (sub) {
+        // The second hop must YIELD to any navigation made inside its 1.4 s
+        // window — an uncancelled timer used to override a fresh click,
+        // stealing both the camera and the card. vvNavSeq counts flyToGislink
+        // ENTRIES (synchronous), so the snapshot taken here — after our own
+        // country hop — only trips on someone else's navigation.
+        const seqAtSchedule = window.vvNavSeq || 0;
+        setTimeout(() => {
+            if ((window.vvNavSeq || 0) !== seqAtSchedule) return;
+            flyToGislink('GEO-' + sub);
+        }, 1400);
+    }
 }
 
 function vvReadGeoCache() {
@@ -1432,8 +1936,13 @@ function vvRequestPosition(fresh) {
 //
 // The one selected record pin is alive: point-precision records (exact|city)
 // drift a few hundred meters around their anchor; centroid-precision records
-// (region|country) wander INSIDE the polygon they refer to - motion mirrors
-// the honesty of the icon (locate-fixed sits, locate-off roams its region).
+// (region|country) wander INSIDE the polygon they refer to.
+//
+// SINCE 2026-07-21 THIS MOTION *IS* THE PRECISION SIGNAL, not a mirror of it.
+// Both precisions now draw the same glyph (vvIconFor), so the wander is what
+// says "somewhere in this region" — together with the region drawn as an
+// outline with no fill and the camera framing the whole of it (showUapScene).
+// Do not quieten the wander without restoring some other honest signal.
 // Offworld records already move (space.js orbit propagation) - not handled
 // here. Exactly one entity ever animates; CallbackProperty(_, false) is
 // evaluated per rendered frame (the app renders continuously). The wall clock
@@ -1733,6 +2242,15 @@ viewer.scene.screenSpaceCameraController.enableRotate = true;
 viewer.scene.screenSpaceCameraController.enableTilt = true;
 viewer.scene.screenSpaceCameraController.enableTranslate = true;
 viewer.scene.screenSpaceCameraController.enableInputs = true;
+// North-up. Without a constrained axis Cesium runs a free trackball: pan3D
+// rotates about cross(p0,p1), which is non-commutative, so roll accumulates a
+// little with every drag, never self-corrects, and the horizon ends up tipping
+// toward upside-down. Automatically inert while camera.transform is not
+// Matrix4.IDENTITY, so it cannot fight the ICRF lock the Earth-orbit view
+// installs (D-047 keeps that view oblique on purpose).
+viewer.scene.camera.constrainedAxis = Cesium.Cartesian3.UNIT_Z;
+// Free-look is the other roll source, and nothing in the app wants it.
+viewer.scene.screenSpaceCameraController.enableLook = false;
 // Ensure all zoom methods work (right drag, wheel, pinch, ctrl+wheel for trackpad)
 viewer.scene.screenSpaceCameraController.zoomEventTypes = [
     Cesium.CameraEventType.RIGHT_DRAG,
@@ -1741,10 +2259,12 @@ viewer.scene.screenSpaceCameraController.zoomEventTypes = [
     // Trackpad pinch-to-zoom on desktop sends wheel events with ctrlKey=true
     { eventType: Cesium.CameraEventType.WHEEL, modifier: Cesium.KeyboardEventModifier.CTRL }
 ];
-// Ensure tilt works with middle mouse and ctrl+right drag
+// Ensure tilt works with middle mouse and ctrl+right drag.
+// PINCH is deliberately absent: it is already in zoomEventTypes above, and
+// listing it in both made every pinch zoom AND tilt at once, which is a large
+// part of how the view got tipped on touch.
 viewer.scene.screenSpaceCameraController.tiltEventTypes = [
     Cesium.CameraEventType.MIDDLE_DRAG,
-    Cesium.CameraEventType.PINCH,
     { eventType: Cesium.CameraEventType.RIGHT_DRAG, modifier: Cesium.KeyboardEventModifier.CTRL }
 ];
 // Increase zoom sensitivity (trackpad pinch sends smaller deltas than mouse wheel)
@@ -2151,7 +2671,7 @@ if (entity && entity.polygon) {
     // Zoom to a position 300m away
     viewer.camera.lookAt(
         parcelCenter,
-        new Cesium.HeadingPitchRange(0, -Cesium.Math.PI_OVER_FOUR, 300)
+        new Cesium.HeadingPitchRange(0, VV_NADIR, 300)
     );
     viewer.camera.lookAtTransform(Cesium.Matrix4.IDENTITY);
 } else {
@@ -2701,14 +3221,21 @@ if (entity && entity.polygon) {
             await Promise.all([ensureUapLayer('WGV'), ensureUapLayer('INST')]);
         } catch (e) { console.warn('[VegaVault] boot layer skipped:', e); }
         hideLoadingOverlay();
-        vvShowInstitutionChip();   // after INST resolved; needs #cesiumContainer
         vvInstallRevealOnZoom();
         // Attract mode half 2: ambient orbit tracks (space.js loads deferred -
         // retry once if it hasn't evaluated yet).
         // D1: ONE Earth-orbit representative at boot, not five. The GEO-OW-EO card
         // still arms the full set — that card's subject IS the orbital regime.
-        const armOrbits = () => window.VVSpace && window.VVSpace.showAmbientOrbits && window.VVSpace.showAmbientOrbits({ limit: 1 });
+        // PERSISTENT since D-067 (was showAmbientOrbits({limit:1}), an attract
+        // layer cleared on first navigation): the boot track now carries the
+        // EARTH ORBIT folder chip + count, and returns whenever the camera
+        // pulls back out — the same lifecycle as the nation folders.
+        const armOrbits = () => window.VVSpace && window.VVSpace.initEarthOrbitWorld && window.VVSpace.initEarthOrbitWorld();
         if (!armOrbits()) setTimeout(armOrbits, 1000);
+        // The Moon beside Earth: mini-moon sphere + folder chip + orbit ring +
+        // the 13 Apollo-site pins, all persistent (D-066). Same deferred retry.
+        const armLunar = () => window.VVSpace && window.VVSpace.initLunarWorld && window.VVSpace.initLunarWorld();
+        if (!armLunar()) setTimeout(armLunar, 1000);
     }
 
     // Start initialization after a brief delay for viewer setup
@@ -2727,19 +3254,19 @@ if (entity && entity.polygon) {
     // ===================================
     const VV_DASH_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNkcnVlb2hlZHh2bWFndHJmbWZkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM5MTU1NzYsImV4cCI6MjA5OTQ5MTU3Nn0.9p-uF8NSf7RVDE28dtb8zzNaF97sbRpR0drSYlW3U5A';
     const VV_SOURCE_FOLDERS = [
-        { iso: 'US', gislink: 'GOV:US:INST-0013', lng: -77.02, lat: 38.90, color: '#FFB000', keys: ['war-gov', 'blue-book'] },
-        { iso: 'FR', gislink: 'GOV:FR:INST-0028', lng: 1.44,  lat: 43.60, color: '#CC99CC', keys: ['geipan'] },
+        { iso: 'US', gislink: 'GOV:US:INST-0013', lng: -77.02, lat: 38.90, color: '#99CCFF', keys: ['war-gov', 'blue-book'] },
+        { iso: 'FR', gislink: 'GOV:FR:INST-0028', lng: 1.44,  lat: 43.60, color: '#99CCFF', keys: ['geipan'] },
         { iso: 'CA', gislink: 'GEO-CA',    lng: -75.70, lat: 45.42, color: '#99CCFF', keys: ['canada-lac'] },
-        { iso: 'IT', gislink: 'GOV:IT:INST-0033', lng: 12.49, lat: 41.93, color: '#9C9CFF', keys: ['italy-am'] },
+        { iso: 'IT', gislink: 'GOV:IT:INST-0033', lng: 12.49, lat: 41.93, color: '#99CCFF', keys: ['italy-am'] },
         // INST-0030, not INST-0053: 0053 is JAPAN's "Ministry of Defense UAP
         // protocol" (Tokyo, 139.73/35.69). The uk-tna archive holder is the MoD
         // "UFO desk" (London, defunct 2009) — a folder sitting in London must
         // not open a Tokyo card (invariant 2).
-        { iso: 'GB', gislink: 'GOV:GB:INST-0030', lng: -0.13, lat: 51.50, color: '#E86A5C', keys: ['uk-tna'] },
+        { iso: 'GB', gislink: 'GOV:GB:INST-0030', lng: -0.13, lat: 51.50, color: '#99CCFF', keys: ['uk-tna'] },
         // Chile was missing entirely though chile-sefaa is a live source with
         // 249 mapped records. Coordinates are INST-0043's own (SEFAA/DGAC,
         // Santiago) — read from institutions.geojson, not invented.
-        { iso: 'CL', gislink: 'GOV:CL:INST-0043', lng: -70.79, lat: -33.39, color: '#F2C14E', keys: ['chile-sefaa'] },
+        { iso: 'CL', gislink: 'GOV:CL:INST-0043', lng: -70.79, lat: -33.39, color: '#99CCFF', keys: ['chile-sefaa'] },
     ];
     function vvFolderCountDataUrl(count) {
         const label = Number(count).toLocaleString('en-US');
@@ -2777,47 +3304,152 @@ if (entity && entity.polygon) {
             console.log('[VegaVault] source folders armed');
         } catch (e) { console.warn('[VegaVault] source folders unavailable:', e); }
     }
-    vvShowSourceFolders();
+    // NOT called at boot any more (Troy, 2026-07-23: "the old color folders are
+    // still visible on the globe; it should only have the new ones"). The
+    // per-source colored chips duplicated the neutral nation folders' story —
+    // two folder vocabularies on one globe read as clutter. The function stays
+    // for the GEO-OW-EO card path should a source view ever want it back.
 
-    // ===================================
-    // INSTITUTIONS HUD CHIP (D1, 2026-07-18)
+    // NATION BLOBS (Troy, 2026-07-21) — one folder per country of INCIDENT,
+    // carrying the number of records that happened there. This is the boot answer
+    // to "where did these happen", the same axis as the catalog card's nation
+    // panel (D-047). Deliberately NOT the reporting axis: the six source folders
+    // above already carry that, which is why these are PUTTY and not a reporting
+    // hue — a blob must never be misread as "this country reported these".
     //
-    // D1 asked for "one representative per asset type", but institutions have no
-    // honest single point on the globe: any position for a set of 132 would be
-    // invented (invariant 1), and there is no Applied Research card to open —
-    // the pill drives a DOM panel, not a gislink. So the institutions leave the
-    // globe entirely and their COUNT rides in the chrome instead, opening the
-    // same panel the pill does. Count comes from the layer itself, never
-    // hardcoded (the Catalog card rule).
-    // ===================================
-    async function vvShowInstitutionChip() {
+    // ON INVARIANT 1 (read before calling this an invented coordinate): the
+    // position is the centre of the country's OWN bounds from regions.json — a
+    // label anchor for an aggregate, the way a country name is set on a paper
+    // map. It asserts nothing about any individual sighting, it is not a record
+    // pin, and clicking it opens the COUNTRY card, never a record. The records
+    // inside it keep their own coordinates and their own honesty treatment.
+    // Folder art with the country's FLAG inlined above the count (Troy,
+    // 2026-07-23). The flag SVG must be embedded as a data URI: an SVG used as
+    // a billboard image loads via <img> semantics, which refuse EXTERNAL
+    // references inside the document — a plain href="flags/flag-CA.svg" would
+    // silently render an empty box. Fetch is same-origin and cached per ISO.
+    const vvFlagB64Cache = {};
+    async function vvNationFolderDataUrl(count, iso) {
+        let flag = '';
+        // iso null = a folder with no nation (the ocean folders): a wave glyph
+        // stands in for the flag, and no flag fetch happens (2026-07-25).
+        if (!iso) {
+            flag = '<path d="M5 8.8c1.6-1.4 3.2-1.4 4.8 0s3.2 1.4 4.8 0 3.2-1.4 4.8 0 3.2 1.4 4.8 0" fill="none" ' +
+                'stroke="#99CCFF" stroke-width="1.6" stroke-linecap="round"/>' +
+                '<path d="M5 13.2c1.6-1.4 3.2-1.4 4.8 0s3.2 1.4 4.8 0 3.2-1.4 4.8 0 3.2 1.4 4.8 0" fill="none" ' +
+                'stroke="#99CCFF" stroke-width="1.6" stroke-linecap="round"/>';
+        }
         try {
-            const ds = await ensureUapLayer('INST');
-            if (!ds) return;
-            const n = ds.entities.values.filter(e => e.billboard).length;
-            if (!n) return;
-            const host = document.getElementById('cesiumContainer');
-            if (!host || document.getElementById('vv-inst-chip')) return;
-            const chip = document.createElement('button');
-            chip.id = 'vv-inst-chip';
-            chip.type = 'button';
-            chip.textContent = '⌂ INSTITUTIONS · ' + n.toLocaleString('en-US');
-            chip.title = 'Observatories, agencies and research bodies — open Applied Research';
-            chip.style.cssText = 'position:absolute;left:14px;bottom:14px;z-index:55;cursor:pointer;' +
-                'padding:6px 11px;border:1px solid #3B3E43;border-radius:3px;' +
-                'background:rgba(10,22,40,0.86);color:#C7BFA9;' +
-                'font:600 10.5px "IBM Plex Mono",monospace;letter-spacing:.1em;';
-            chip.addEventListener('mouseenter', () => { chip.style.borderColor = '#C7BFA9'; });
-            chip.addEventListener('mouseleave', () => { chip.style.borderColor = '#3B3E43'; });
-            chip.addEventListener('click', () => {
-                const f = document.getElementById('wikiFrame');
-                if (f && f.contentWindow) f.contentWindow.postMessage({ type: 'open-applied-research' }, '*');
-                if (typeof openResearchPanel === 'function') openResearchPanel('national', null, null, []);
-            });
-            host.appendChild(chip);
-            console.log('[VegaVault] institutions chip: ' + n);
-        } catch (e) { console.warn('[VegaVault] institutions chip unavailable:', e); }
+            if (iso && !(iso in vvFlagB64Cache)) {
+                const res = await fetch('flags/flag-' + iso + '.svg');
+                vvFlagB64Cache[iso] = res.ok
+                    ? btoa(unescape(encodeURIComponent(await res.text())))
+                    : null;   // no flag file — folder renders without one
+            }
+            if (vvFlagB64Cache[iso]) {
+                flag = '<image x="4" y="6" width="22" height="9" preserveAspectRatio="xMidYMid slice" ' +
+                    'href="data:image/svg+xml;base64,' + vvFlagB64Cache[iso] + '"/>';
+            }
+        } catch (e) { /* folder without flag */ }
+        const label = Number(count).toLocaleString('en-US');
+        // Putty is BAKED into the art (stroke + count) rather than applied as a
+        // billboard `color` tint: the tint MULTIPLIES the whole image, and a
+        // putty-multiplied flag turns red fields brown. The flag must render in
+        // its own colors — it is the one part of the chip that identifies.
+        const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="96" viewBox="0 0 30 24">' +
+            '<path d="M25 22a2.5 2.5 0 0 0 2.5-2.5V7.5A2.5 2.5 0 0 0 25 5h-9.6a2.5 2.5 0 0 1-2.1-1.1l-.9-1.3A2.5 2.5 0 0 0 10.3 1.5H5A2.5 2.5 0 0 0 2.5 4v15.5A2.5 2.5 0 0 0 5 22Z" fill="rgba(20,22,26,0.88)" stroke="#99CCFF" stroke-width="1.4" stroke-linejoin="round"/>' +
+            flag +
+            '<text x="15" y="20.6" text-anchor="middle" font-family="Consolas,Menlo,monospace" font-weight="700" font-size="7.6" fill="#99CCFF">' + label + '</text></svg>';
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     }
+
+    async function vvShowNationBlobs() {
+        try {
+            const idx = await getRegionsIndex();
+            let n = 0;
+            for (const code of Object.keys(idx)) {
+                if (!/^[A-Z]{2}$/.test(code)) continue;   // countries only, not WORLD or subregions
+                const r = idx[code];
+                const total = r && r.counts && Number(r.counts.total);
+                if (!total || !r.bounds) continue;
+                if (viewer.entities.getById('vv-nation-' + code)) continue;
+                // Scale the chip to the COUNTRY'S FOOTPRINT (Troy, 2026-07-23:
+                // "constrained to the size of their country") — uniform 52px
+                // folders drew Luxembourg as large as Russia and the boot view
+                // read as a wall of identical chips. Geometric mean of the
+                // bounds extent, sqrt-mapped so area differences compress into
+                // a legible 26–60px range instead of a 100x one.
+                const spanDeg = Math.sqrt(Math.max(0.2, (r.bounds[2] - r.bounds[0]) *
+                                                        (r.bounds[3] - r.bounds[1])));
+                const w = Math.round(Math.max(26, Math.min(60, 10 * Math.sqrt(spanDeg))));
+                viewer.entities.add({
+                    id: 'vv-nation-' + code,
+                    position: Cesium.Cartesian3.fromDegrees((r.bounds[0] + r.bounds[2]) / 2,
+                                                            (r.bounds[1] + r.bounds[3]) / 2),
+                    // A GEO- gislink, so the existing pick routing sends a click to
+                    // the country card with no special case.
+                    properties: { gislink: 'GEO-' + code },
+                    billboard: {
+                        image: await vvNationFolderDataUrl(total, code),
+                        width: w, height: Math.round(w * 42 / 52),
+                        // No `color` tint — putty is baked into the art so the
+                        // inlined flag keeps its own colors.
+                        verticalOrigin: Cesium.VerticalOrigin.CENTER,
+                        heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
+                        disableDepthTestDistance: 0,
+                        // Hands over to the individual pins at the SAME altitude the
+                        // reveal sweep uses (VV_REVEAL_HEIGHT, 2.6e6), so a country
+                        // never shows its blob and its own pins at the same time.
+                        distanceDisplayCondition: new Cesium.DistanceDisplayCondition(2.6e6, 1e12),
+                    },
+                });
+                n++;
+            }
+            console.log('[VegaVault] nation blobs armed: ' + n);
+        } catch (e) { console.warn('[VegaVault] nation blobs unavailable:', e); }
+    }
+    vvShowNationBlobs();
+
+    // ---- OCEAN FOLDERS (Troy, 2026-07-25) ---------------------------------
+    // The 41 open-water records happen where no country reaches, so they carried
+    // no region and fell out of every card — findable only as pins on empty sea.
+    // They now share ONE region (OC "Oceanic"); TWO folders anchor it, over the
+    // Pacific and the Atlantic, so whichever hemisphere faces the camera one is
+    // on screen. Both chips carry the same gislink, so either opens the one card.
+    // The positions are label anchors for the aggregate (same justification as the
+    // nation blobs) — every record keeps its own source coordinates (invariant 1).
+    async function vvShowOceanFolders() {
+        try {
+            const idx = await getRegionsIndex();
+            const oc = idx['OC-IW'];
+            const total = oc && oc.counts && Number(oc.counts.total);
+            if (!total) return;
+            const DEFS = [
+                { key: 'PO', lng: -150, lat: 5 },    // Pacific
+                { key: 'AO', lng: -35, lat: 25 },    // Atlantic
+            ];
+            const image = await vvNationFolderDataUrl(total, null);
+            for (const def of DEFS) {
+                if (viewer.entities.getById('vv-ocean-' + def.key)) continue;
+                viewer.entities.add({
+                    id: 'vv-ocean-' + def.key,
+                    position: Cesium.Cartesian3.fromDegrees(def.lng, def.lat),
+                    properties: { gislink: 'GEO-OC-IW' },
+                    billboard: {
+                        image: image,
+                        width: 44, height: Math.round(44 * 42 / 52),
+                        verticalOrigin: Cesium.VerticalOrigin.CENTER,
+                        disableDepthTestDistance: 0,
+                        // Same far-zoom→pins handoff as the nation blobs.
+                        distanceDisplayCondition: new Cesium.DistanceDisplayCondition(2.6e6, 1e12),
+                    },
+                });
+            }
+            console.log('[VegaVault] ocean folders armed: ' + total + ' records');
+        } catch (e) { console.warn('[VegaVault] ocean folders unavailable:', e); }
+    }
+    vvShowOceanFolders();
+
 
     // ===================================
     // BOOT ATTRACT MODE - slow auto-pan (2026-07-16)
@@ -3699,6 +4331,57 @@ if (entity && entity.polygon) {
     // the cursor via client-side point-in-polygon and open its region card —
     // the globe is clickable everywhere, not only where a region polygon
     // happens to be painted. Off-globe (stars) resolves nothing.
+    // PICK PRIORITY (Troy, 2026-07-21 — "clicking a marker should open that
+    // marker, not the region first"). There were TWO independent causes of that,
+    // and neither was in the routing code, which is why it looked like a flyto bug:
+    //  1. scene.pick() returns only the topmost primitive under ONE pixel, and a
+    //     record marker is a 22px billboard. A near-miss returned nothing at all
+    //     and fell into the empty-space branch — which resolves a REGION and flies
+    //     to it. The wandering pins (vvMarkerMotion) made the miss more likely.
+    //  2. A cluster primitive's id is an ARRAY of entities, not an entity with a
+    //     gislink, so every cluster click ALSO failed the id test and fell to the
+    //     region path. Clicking a cluster could never reach anything inside it.
+    // drillPick over a widened box returns everything under the tap; we then choose
+    // deliberately instead of taking whatever happened to be on top.
+    const PICK_BOX = 14;   // px — forgiving for touch, tight enough not to steal clicks
+    function pickAt(position) {
+        let list = [];
+        try {
+            list = viewer.scene.drillPick(position, 12, PICK_BOX, PICK_BOX) || [];
+        } catch (e) {
+            const one = viewer.scene.pick(position);
+            list = Cesium.defined(one) ? [one] : [];
+        }
+        let marker = null, cluster = null, region = null;
+        for (const p of list) {
+            if (!Cesium.defined(p) || !p.id) continue;
+            if (Array.isArray(p.id)) { if (!cluster) cluster = p.id; continue; }
+            const e = p.id;
+            const g = getEntityGislink(e);
+            if (!g) continue;
+            if (/^GEO-/.test(g)) { if (!region) region = e; continue; }
+            if (!marker) marker = e;
+        }
+        return { marker: marker, cluster: cluster, region: region };
+    }
+
+    // A folder blob zooms to what it holds. Previously a cluster click did
+    // nothing useful (it opened whatever region was underneath).
+    function flyToCluster(entities) {
+        try {
+            const time = viewer.clock.currentTime;
+            const pts = entities
+                .map(function (e) { return e.position && e.position.getValue(time); })
+                .filter(Boolean);
+            if (!pts.length) return;
+            const sphere = Cesium.BoundingSphere.fromPoints(pts);
+            viewer.camera.flyToBoundingSphere(sphere, {
+                duration: 1.2,
+                offset: new Cesium.HeadingPitchRange(0, VV_NADIR, Math.max(sphere.radius * 3.0, 40000)),
+            });
+        } catch (e) { console.warn('[VegaVault] cluster fly failed:', e); }
+    }
+
     function resolveBareGlobeClick(position) {
         const cart = viewer.camera.pickEllipsoid(position, viewer.scene.globe.ellipsoid);
         if (!cart) return;
@@ -3707,12 +4390,17 @@ if (entity && entity.polygon) {
         const lng = Cesium.Math.toDegrees(c.longitude);
         vvResolveRegion(lat, lng).then(r => {
             if (!r || !r.iso) return;
-            // Drill-down (fcATLAS depth-follows-focus): the first click on a
-            // country opens the COUNTRY card (its subregion boundaries appear
-            // via showRegionScene); only a click inside the already-focused
-            // country goes to a state / département. Deep links still land
-            // directly.
-            const target = (r.sub && vvFocusedCountry === r.iso) ? r.sub : r.iso;
+            // NO MORE TWO-STEP DRILL (Troy, 2026-07-21 — "clicking a state or
+            // France subregion should open that subregion"). This used to require
+            // the country to be focused FIRST — `r.sub && vvFocusedCountry ===
+            // r.iso` — so the first click on a US state opened the whole country
+            // and you had to click the same spot again. Now a resolvable
+            // subregion IS the target, and flyToGislink brings the country card in
+            // collapsed beneath it so the context is not lost.
+            // Note this is naturally progressive: r.sub is only non-null once that
+            // country's subregion layer has loaded, so a first click at world
+            // level still lands on the country.
+            const target = r.sub || r.iso;
             // D3: a region with no records is not a destination. Gate the CLICK,
             // not the geometry — transparent ground geometry stays pickable, and
             // the retention fix (:757+) forbids flipping show to hide it.
@@ -3725,56 +4413,94 @@ if (entity && entity.polygon) {
         // If this tap dismissed an open wiki menu (latched at pointerdown), consume
         // it here — close the menu only, and leave navigation for the next tap.
         if (swallowNextMapClick) { swallowNextMapClick = false; return; }
-        const pickedFeature = viewer.scene.pick(movement.position);
+        const hit = pickAt(movement.position);
 
-        if (Cesium.defined(pickedFeature) && pickedFeature.id) {
-            const entity = pickedFeature.id;
-
-            // Extract gislink from entity and navigate wiki
-            const gislink = getEntityGislink(entity);
-            if (gislink && /^GEO-/.test(gislink)) {
-                // Hidden region layers are alpha-0 paint, not show=false (the
-                // retention fix), so their geometry may still be picked: an
-                // invisible boundary must not steal the click. Resolve the tap
-                // as a bare-globe click instead.
-                const owner = entity.entityCollection && entity.entityCollection.owner;
-                if (owner && owner._vvVisible === false) {
-                    resolveBareGlobeClick(movement.position);
+        // IN THE LUNAR VIEW, A TAP ON EARTH COMES HOME (Troy, 2026-07-24:
+        // "tapping earth when in moon mode does not return... the globe tap
+        // should bring it back"). Before this, an Earth tap from the Moon
+        // only returned if it happened to land on a country WITH records —
+        // open ocean resolved to nothing and a records-less country raised
+        // the D3 toast, both leaving the user stranded at the Moon. Now: any
+        // tap that reaches Earth — polygon, bare ellipsoid, records or not —
+        // returns to the world view. Lunar entities keep their own routes,
+        // and a country with records still navigates straight to its card
+        // (which exits the lunar view anyway).
+        if (window.VVSpace && window.VVSpace.activeMode &&
+            window.VVSpace.activeMode() === 'lunar' && !hit.marker && !hit.cluster) {
+            const regionGis = hit.region ? String(getEntityGislink(hit.region) || '') : '';
+            const regionCode = regionGis.replace(/^GEO-/, '');
+            if (!regionGis) {
+                if (viewer.camera.pickEllipsoid(movement.position, viewer.scene.globe.ellipsoid)) {
+                    flyToGislink('GEO-WORLD');
                     return;
                 }
-                // D3: same gate as the bare-globe path. A record-less region is
-                // painted recessive and is not a destination — clicking its
-                // polygon says so rather than flying nowhere.
-                const geoCode = gislink.replace(/^GEO-/, '');
-                if (!vvHasRecords(geoCode)) { vvNoticeNoRecords(geoCode); return; }
-                // Region polygon: full GIS navigation — paint the focus
-                // (showRegionScene), fly the camera, AND open the wiki card,
-                // exactly like arriving via a flyto-record deep link.
-                flyToGislink(gislink);
+            } else if (!/^OW-/.test(regionCode) && !vvHasRecords(regionCode)) {
+                flyToGislink('GEO-WORLD');
                 return;
             }
+        }
+
+        // 1. A MARKER BEATS EVERYTHING UNDER IT. This is the whole fix: a record
+        //    pin sits on top of its own country polygon, so under the old
+        //    topmost-only pick the polygon won any time the tap was a few pixels
+        //    off the 22px billboard.
+        if (hit.marker) {
+            const gislink = getEntityGislink(hit.marker);
             if (gislink && /^GOV:/.test(gislink)) { flyToGislink(gislink); return; }
             if (gislink) {
-                navigateWikiByGislink(gislink);
+                // Route a record through flyToGislink, not navigateWikiByGislink:
+                // the latter only opened the card and left the globe where it was,
+                // so a marker click and a deep link to the same record behaved
+                // differently. One path now.
+                if (uapPrefixOf(gislink)) flyToGislink(gislink);
+                else navigateWikiByGislink(gislink);
             }
-
-            // Only zoom to markers (billboards/points), NOT polygons
-            // Polygons are boundaries - wiki navigation is enough
-            // Markers are discrete locations that benefit from close-up view
-            const isMarker = entity.billboard || entity.point;
-            if (isMarker && entity.properties) {
-                viewer.selectedEntity = entity;
+            if ((hit.marker.billboard || hit.marker.point) && hit.marker.properties) {
+                viewer.selectedEntity = hit.marker;
             }
-        } else {
-            // Clicked empty space - deselect county if active
-            if (currentCountyFips) {
-                // In county view - deselect county but stay in state view
-                console.log('Empty click - deselecting county:', currentCountyFips);
-                clearCountyHighlight();
-                currentCountyFips = null;
-            }
-            resolveBareGlobeClick(movement.position);
+            return;
         }
+
+        // 2. A CLUSTER EXPANDS. It holds records, so it must not fall through to
+        //    the region beneath it — that was the old behaviour and it made the
+        //    folder blobs feel inert.
+        if (hit.cluster && hit.cluster.length) { flyToCluster(hit.cluster); return; }
+
+        // 3. A REGION POLYGON: full GIS navigation — paint the focus
+        //    (showRegionScene), fly the camera, AND open the wiki card, exactly
+        //    like arriving via a flyto-record deep link.
+        if (hit.region) {
+            const gislink = getEntityGislink(hit.region);
+            // Hidden region layers are alpha-0 paint, not show=false (the
+            // retention fix), so their geometry may still be picked: an invisible
+            // boundary must not steal the click. Resolve as a bare-globe tap.
+            const owner = hit.region.entityCollection && hit.region.entityCollection.owner;
+            if (owner && owner._vvVisible === false) {
+                resolveBareGlobeClick(movement.position);
+                return;
+            }
+            // D3: a record-less region is painted recessive and is not a
+            // destination — clicking its polygon says so rather than flying nowhere.
+            const geoCode = String(gislink).replace(/^GEO-/, '');
+            // Off-world buckets (OW-EO/LO/LS/OS) are wiki-side display groupings,
+            // not rows in regions.json — that file holds WORLD plus Earth ISO
+            // codes and nothing else. So vvHasRecords() rejected EVERY off-world
+            // click and fired the toast instead of the flight, which silently
+            // broke the Moon marker and the ambient orbit tracks even though both
+            // set a gislink specifically to be clickable. They are always
+            // destinations; the record-less-region rule is about Earth polygons.
+            if (!/^OW-/.test(geoCode) && !vvHasRecords(geoCode)) { vvNoticeNoRecords(geoCode); return; }
+            flyToGislink(gislink);
+            return;
+        }
+
+        // 4. Bare globe — deselect any active county, then resolve by position.
+        if (currentCountyFips) {
+            console.log('Empty click - deselecting county:', currentCountyFips);
+            clearCountyHighlight();
+            currentCountyFips = null;
+        }
+        resolveBareGlobeClick(movement.position);
     }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
 
     // Tapping anywhere on the map dismisses any open wiki tag-pill menu — the
@@ -3884,10 +4610,15 @@ if (entity && entity.polygon) {
         if (selectedEntity) {
             const isMarker = selectedEntity.billboard || selectedEntity.point;
             if (isMarker) {
+                // A gislink marker already has its DESIGNED flight (showUapScene's
+                // 250 km record framing / the region path). This legacy 200 m hop
+                // raced it — and WON whenever the record's layer fetch failed,
+                // leaving the camera on a street-level shot no path chose.
+                if (getEntityGislink(selectedEntity)) return;
                 viewer.flyTo(selectedEntity, {
                     offset: new Cesium.HeadingPitchRange(
                         0, // heading
-                        Cesium.Math.toRadians(-45), // pitch (looking down at 45 degrees)
+                        VV_NADIR, // pitch — straight down (see VV_NADIR)
                         200 // range in meters - close enough for 3D buildings to appear
                     ),
                     duration: 0.8  // Fast since assets are preloaded
@@ -3937,6 +4668,17 @@ if (entity && entity.polygon) {
      */
     function flyToGislink(gislink) {
         if (!gislink) return;
+        // Synchronous entry counter — timers that want to yield to "any newer
+        // navigation" (geolocation's second hop) snapshot and compare this.
+        window.vvNavSeq = (window.vvNavSeq || 0) + 1;
+        // Stamp the CURRENT navigation target on the history entry for every
+        // path, not just hash navigations — marker clicks and in-app calls
+        // come here directly, and consumers of the stamp (Back/Forward, the
+        // arcade's exit re-sync) must see the truth, not the last hash nav.
+        // replaceState: no new history entry.
+        try {
+            history.replaceState(Object.assign({}, history.state, { fcFlyto: gislink }), '', location.href);
+        } catch (e) {}
 
         // Any REAL navigation permanently ends the boot attract mode (slow
         // auto-pan + ambient orbit tracks). GEO-WORLD/CONUS are exempt ONLY
@@ -3980,6 +4722,16 @@ if (entity && entity.polygon) {
             return;
         }
 
+        // THE INSTITUTIONS INDEX CARD (Troy, 2026-07-24): its own scene — all
+        // 132 mapped institution pins out, record clutter down, world framing.
+        // INST-INDEX misses uapPrefixOf (no digits) and GEO- routing on
+        // purpose; this is the one explicit branch, mirroring GOV: above.
+        if (gislink === 'INST-INDEX') {
+            vvShowInstitutionsScene().catch(function (e) { console.warn('[VegaVault] institutions scene failed:', e); });
+            navigateWikiByGislink('INST-INDEX', true);
+            return;
+        }
+
         // DERIVED from UAP_LAYERS, never a hand-kept list. The hardcoded regex
         // this replaces omitted CL, so all 249 Chile records fell through to
         // legacy handling and could never show a pin — while the wiki's own
@@ -3998,6 +4750,15 @@ if (entity && entity.polygon) {
         if (/^GEO-/.test(gislink)) {
             showRegionScene(gislink).catch(function (e) { console.warn('[VegaVault] region scene failed:', e); });
             navigateWikiByGislink(gislink, true);
+            // A SUBREGION leads with its own card and brings its country in
+            // COLLAPSED beneath it (Troy, 2026-07-21). Previously the country card
+            // opened first and the subregion needed a second click; now the
+            // subregion is the destination and the country is context, folded.
+            // (?!OW-) — off-world regions are subregions of WORLD, not of a
+            // country. Without the guard this reads 'OW' as an ISO code and asks
+            // the wiki to open a 'GEO-OW' card that does not and cannot exist.
+            const sub = /^GEO-(?!O[WC]-)([A-Z]{2})-/.exec(gislink);
+            if (sub) openRegionCollapsedInWiki('GEO-' + sub[1]);
             return;
         }
 
@@ -4058,7 +4819,7 @@ if (entity && entity.polygon) {
                         viewer.flyTo(entity, {
                             offset: new Cesium.HeadingPitchRange(
                                 0, // heading (north)
-                                Cesium.Math.toRadians(-45), // pitch (looking down at 45°)
+                                VV_NADIR, // pitch — straight down (see VV_NADIR)
                                 200 // range in meters
                             ),
                             duration: 0.8  // Fast since assets are preloaded
@@ -4145,7 +4906,7 @@ if (entity && entity.polygon) {
                     viewer.flyTo(entity, {
                         offset: new Cesium.HeadingPitchRange(
                             0, // heading (north)
-                            Cesium.Math.toRadians(-45), // pitch (looking down at 45°)
+                            VV_NADIR, // pitch — straight down (see VV_NADIR)
                             200 // range in meters
                         ),
                         duration: 0.8  // Fast since assets are preloaded
@@ -4255,7 +5016,7 @@ if (entity && entity.polygon) {
                     viewer.flyTo(entity, {
                         offset: new Cesium.HeadingPitchRange(
                             0,
-                            Cesium.Math.toRadians(-45),
+                            VV_NADIR,
                             200
                         ),
                         duration: 0.8
@@ -4428,7 +5189,7 @@ if (entity && entity.polygon) {
                     viewer.selectedEntity = entity;
                     viewer.flyTo(entity, {
                         duration: 1.5,
-                        offset: new Cesium.HeadingPitchRange(0.0, Cesium.Math.toRadians(-55.0))
+                        offset: new Cesium.HeadingPitchRange(0.0, VV_NADIR)
                     });
                     console.log('[VegaVault] flyTo', gislink);
                     return true;
@@ -5217,10 +5978,10 @@ if (entity && entity.polygon) {
      * Calculates appropriate altitude based on entity bounds
      * @param {Cesium.DataSource} dataSource - The data source to center on
      * @param {number} altitudeMultiplier - Multiplier for altitude (default 2.5 for margin)
-     * @param {number} pitchDegrees - Camera pitch in degrees (default -45 for angled county view, use -90 for top-down state view)
+     * @param {number} pitchDegrees - Camera pitch in degrees. Defaults to -90 (straight down) since 2026-07-21; every caller now passes or inherits nadir, so the oblique branches below are retained only for the parameter's contract.
      * @param {string} stateFips - Optional state FIPS for camera override (Alaska/Hawaii cross antimeridian)
      */
-    async function flyToAngled(dataSource, altitudeMultiplier = 2.5, pitchDegrees = -45, stateFips = null) {
+    async function flyToAngled(dataSource, altitudeMultiplier = 2.5, pitchDegrees = -90, stateFips = null) {
         // Check for state-specific camera override (Alaska crosses antimeridian, Hawaii far from CONUS)
         if (stateFips && STATE_CAMERA_OVERRIDES[stateFips]) {
             const override = STATE_CAMERA_OVERRIDES[stateFips];
@@ -5362,7 +6123,7 @@ if (entity && entity.polygon) {
             if (polylineEntity) {
                 await viewer.flyTo(polylineEntity, {
                     duration: 0.8,  // Fast since state grid is preloaded
-                    offset: new Cesium.HeadingPitchRange(0, Cesium.Math.toRadians(-45), 0)
+                    offset: new Cesium.HeadingPitchRange(0, VV_NADIR, 0)
                 });
             }
 
@@ -5433,7 +6194,7 @@ if (entity && entity.polygon) {
             });
 
             // Fly to county (angled view at -45 degrees)
-            await flyToAngled(dataSource, 1.6, -45);
+            await flyToAngled(dataSource, 1.6, -90);
 
             notifyWiki('county-load-complete', { fips: fipsCode, assetId: assetId });
             return true;
@@ -5941,6 +6702,19 @@ if (entity && entity.polygon) {
         }
     }
     window.navigateWikiByGislink = navigateWikiByGislink;
+
+    /**
+     * Ask the wiki to add a region card to the river COLLAPSED, under whatever is
+     * on top. Used when a subregion opens so its country comes along for context
+     * without stealing the view (Troy, 2026-07-21).
+     */
+    function openRegionCollapsedInWiki(gislink) {
+        const iframe = document.getElementById('wikiFrame');
+        if (iframe && iframe.contentWindow) {
+            iframe.contentWindow.postMessage({ type: 'open-region-collapsed', gislink: gislink }, '*');
+        }
+    }
+    window.openRegionCollapsedInWiki = openRegionCollapsedInWiki;
 
     /**
      * Extract gislink from entity properties

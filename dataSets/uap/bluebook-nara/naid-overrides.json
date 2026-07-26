@@ -1,4 +1,28 @@
 {
+ "BB-00010": {
+  "naId": 28930644,
+  "note": "scan-adjudicated 2026-07-24: Record card (Temporary ATIC Form 329) reads 'DATE OF INFO 5 April 1948' and 'LOCATION Holloman AFB, N.M.', Incident #122 — the exact day 5 April 1948 = 1948-04-05, matching BB-00010's event date."
+ },
+ "BB-00011": {
+  "naId": 28931285,
+  "note": "scan-adjudicated 2026-07-24: Card header 'Incident #151' with 'DATE OF INFO 29 July 1948'; corroborated by the same-file summary sheet (0058.jpg): 'Incident No. 151 -- 29 July 1948, 0955 Hours, Indianapolis, Indiana.' This exactly matches BB-00011 ("
+ },
+ "BB-00012": {
+  "naId": 28931342,
+  "note": "scan-adjudicated 2026-07-24: Card header 'Incident #152' with 'DATE OF INFO 31 July 1948'; corroborated by the same-file summary sheet (0110.jpg): 'Incident #152 -- Indianapolis, Indiana -- 31 July 1948.' This exactly matches BB-00012 (event date 19"
+ },
+ "BB-00022": {
+  "naId": 28934631,
+  "note": "scan-adjudicated 2026-07-24: Card shows 'INCIDENT NO. 316' and '1. Date of Observation 5 May 1949' at 'Place of Observation Waco Firing Range #4, Fort Bliss, Texas' — exact day match to BB-00022 (1949-05-05, incident 316). The washed-out companion s"
+ },
+ "BB-00028": {
+  "naId": 28937425,
+  "note": "scan-adjudicated 2026-07-24: Card DATE OF INFO reads \"24 Feb 1950\" at Albuquerque, N. Mex., and the same-file AFOSI cover letter (File (24-8)-21) records \"Fireball Sighted 1358 hours, 24 February 1950, at Albuquerque, New Mexico\" — an exact-day matc"
+ },
+ "BB-00030": {
+  "naId": 28937492,
+  "note": "scan-adjudicated 2026-07-24: Card DATE OF INFO reads \"3 March 1950\" at LOCATION \"Selfridge AFB, Mich.\", SOURCE \"AF Pilot\" — the exact day of BB-00030 (eventDate 1950-03-03, NICAP case #650). The narrative filing note \"(Filed: 9 March 1950 - Selfridg"
+ },
  "BB-00053": {
   "naId": null,
   "note": "reviewed against the scans 2026-07-14: file is the 1947 Alaska SIGN incident #72 (exact date unknown, concl. daylight meteor); candidate rejected"
@@ -6,6 +30,14 @@
  "BB-00072": {
   "naId": null,
   "note": "reviewed against the scans 2026-07-14: file is the 24 NOVEMBER 1951 Mankato F-51 case (suspected month typo in our NICAP date — same day/place, adjacent month); candidate rejected"
+ },
+ "BB-00104": {
+  "naId": 28941710,
+  "note": "scan-adjudicated 2026-07-24: Card DATE field reads \"1 May 52\" and the GMT date-time group reads \"01/1750Z\" (day 01) — the exact day of BB-00104 (1952-05-01). Location \"George AFB, California\" matches. The same-file teletype (p.1262) is the George AF"
+ },
+ "BB-00107": {
+  "naId": 28941946,
+  "note": "scan-adjudicated 2026-07-24: Card DATE field reads \"9 May 52\" — the exact day of BB-00107 (1952-05-09). Location \"George AFB, California\" matches. The same-file supporting teletype (p.00057) explicitly states \"ON 9 MAY A SIGHTING OF AN UNIDENTIFIED "
  },
  "BB-00115": {
   "naId": null,
@@ -26,6 +58,10 @@
  "BB-00126": {
   "naId": null,
   "note": "reviewed against the scans 2026-07-14: file is a different Middletown incident (AF Form 112 date differs); candidate rejected"
+ },
+ "BB-00127": {
+  "naId": null,
+  "note": "reviewed against the scans 2026-07-24: record card in naId 28944904 is the 21 Jul 1952 Louisville 2-AF-pilot case with its conclusion marked in the balloon group; ours is 15 Jun 1952; candidate rejected"
  },
  "BB-00134": {
   "naId": 28942886,
@@ -53,19 +89,50 @@
  },
  "BB-00155": {
   "naId": null,
-  "note": "reviewed against the scans 2026-07-14: file is the 29 Aug 1952 Colorado Springs case (accepted for BB-00227); candidate rejected"
+  "note": "reviewed against the scans 2026-07-14: file is the 29 Aug 1952 Colorado Springs case (accepted for BB-00227); candidate rejected | scan-verified 2026-07-24: card + AF Form 112 in naId 28945152 date it 22 July 52 (1845 MST, Cessna 140, 2 airmen, concl. insufficient data); ours is 9 Jul 1952; candidate rejected",
+  "rejectNaIds": [
+   28945152
+  ]
  },
  "BB-00159": {
   "naId": null,
-  "note": "reviewed against the scans 2026-07-14: file is the 5 Aug 1952 Norfolk GOC card; candidate rejected"
+  "note": "reviewed against the scans 2026-07-14: file is the 5 Aug 1952 Norfolk GOC card; candidate rejected | scan-verified 2026-07-24: naId 28945384 is the 23 Jul 52 Norfolk MASSACHUSETTS case (MCI-Norfolk prison guards, witness in Wrentham Mass, pencil note Pres Balloon); ours is Norfolk VIRGINIA 14 Jul 1952; candidate rejected",
+  "rejectNaIds": [
+   28945384
+  ]
  },
  "BB-00162": {
   "naId": null,
-  "note": "reviewed against the scans 2026-07-14: file is the 2 Sep 1952 Rapid City case; candidate rejected"
+  "note": "reviewed against the scans 2026-07-14: file is the 2 Sep 1952 Rapid City case; candidate rejected | scan-verified 2026-07-24: card in naId 28945181 is dated 23 Jul 52 (DTG 23/0433 MST / 23/1133 Z; teletype attributes flashes to aircraft flash bombs); ours is 17 Jul 1952; candidate rejected",
+  "rejectNaIds": [
+   28945181
+  ]
+ },
+ "BB-00165": {
+  "naId": null,
+  "rejectNaIds": [
+   28944935
+  ],
+  "note": "scan-verified 2026-07-24: naId 28944935 worksheet is handwritten 21 July 52 with DTG night of 21/22 Jul; ours is 18 Jul 1952; candidate rejected"
+ },
+ "BB-00170": {
+  "naId": 28944857,
+  "note": "reviewed against the scans 2026-07-24: AF Form 112 in the file reads DATE OF INFORMATION 20 Jul 52, Lavallette New Jersey, two moving lights over the coastal area (Seton Hall Ph.D. via Newark News aviation editor) — matches our 1952-07-20 Lavalette case exactly; card day box also reads 20"
+ },
+ "BB-00173": {
+  "naId": null,
+  "note": "reviewed against the scans 2026-07-24: AF Form 112 in naId 28944560 dates the Randolph AFB bluish-white light sighting at 2220 hours on 17 July 1952; ours is 21 Jul 1952; candidate rejected"
  },
  "BB-00182": {
   "naId": null,
   "note": "reviewed against the scans 2026-07-14: file is a 1957 South Bend case; candidate rejected"
+ },
+ "BB-00185": {
+  "naId": null,
+  "rejectNaIds": [
+   28944993
+  ],
+  "note": "scan-verified 2026-07-24: card + HQ CADF teletype in naId 28944993 date it 21 July 52 2115 CST, handwritten conclusion (METEOR); ours is 26 Jul 1952; candidate rejected"
  },
  "BB-00189": {
   "naId": null,
@@ -77,7 +144,18 @@
  },
  "BB-00201": {
   "naId": null,
-  "note": "reviewed against the scans 2026-07-14: file is the 7 Aug 1952 San Antonio case; candidate rejected"
+  "note": "reviewed against the scans 2026-07-14: file is the 7 Aug 1952 San Antonio case; candidate rejected | scan-verified 2026-07-24: naId 28944498 DTG reads 16/1515 Z and the observer questionnaire gives 16 July 1952 9:15 AM CST; ours is 30 Jul 1952; candidate rejected",
+  "rejectNaIds": [
+   28944498
+  ]
+ },
+ "BB-00203": {
+  "naId": 28947286,
+  "note": "scan-adjudicated 2026-07-24: Card field 1 DATE reads '2 Aug 52' and field 2 LOCATION reads 'LAKE CHARLES, LA.', with Date-Time Group 'Local 02/0300 CST'. The page-2 supporting teletype confirms 'TIME OF SIGHTING ... TWO/ZERO/THREE ZERO ZERO/CEN STAN"
+ },
+ "BB-00204": {
+  "naId": 28947514,
+  "note": "scan-adjudicated 2026-07-24: Card block 1 DATE reads '4 Aug 52' with DATE-TIME GROUP 'Local 04/0220 MST / GMT 04/0920Z' at PHOENIX, ARIZ.; same-file FLYOBRPT (page 1286) states '(2) Time of sighting 0220M 4 August 52, for period of approximately 5 m"
  },
  "BB-00212": {
   "naId": null,
@@ -91,6 +169,13 @@
   "naId": 28950542,
   "note": "verified against the scans 2026-07-14 (supervised multi-agent read): Record card 1209.jpg: LOCATION \"Yaak, Montana\", DATE faintly \"1 Sep 52\", GMT 1945. Confirmed by 1210.jpg typed heading \"1 September 1952, Yaak, Montana\" with handwritten \"Yaak, Montana 1 Sep 52\"; 1211.jpg item 3: \"Observed from 1145Z to 1245Z on 1 Sept 52 (044"
  },
+ "BB-00232": {
+  "naId": 28949608,
+  "rejectNaIds": [
+   28950042
+  ],
+  "note": "scan-verified 2026-07-24: card reads 6 Sep 52, TUSCON ARIZONA (catalog misspelling), orange tear-drop object, source ex-congresswoman + chauffeur, concl. Unknown — exact day match to our 6 Sep 1952 Tucson case. The other Sep-52 Tucson unit (28950042, 17 Sep) is assigned to BB-00245."
+ },
  "BB-00242": {
   "naId": 28949447,
   "note": "verified against the scans 2026-07-14 (supervised multi-agent read): Record card on 0202.jpg reads location 'Olmsted AFB, Pa.' (date smudged, year '52' visible). Date confirmed on 0204.jpg: ATIC Joint Messageform DTG '061530Z OCT 52' addressed to 'CO OLMSTED AFB MIDDLETOWN PA' requesting clarification 'concerning sighting of un"
@@ -98,6 +183,10 @@
  "BB-00244": {
   "naId": 28950721,
   "note": "verified against the scans 2026-07-14 (supervised multi-agent read): Page 1375.jpg (AF Form 112): Area Reported On 'Warner Robins, Georgia', DATE OF INFORMATION '16 September 1952', body text 'sighted two (2) unidentified flying objects at Warner Robins, Georgia, on 16 September 1952 ... approximately 1930 hours EST.' Page 1380"
+ },
+ "BB-00245": {
+  "naId": 28950042,
+  "note": "scan-adjudicated 2026-07-24: Card box 1 DATE reads \"17 Sep 52\" and Date-Time Group \"Local 17/1140 MST\"; the same-file PROJECT 10073 WORKSHEET (page 2) confirms \"17 Sept '52\". This is the exact day of BB-00245 (1952-09-17), not BB-00232 (1952-09-06)."
  },
  "BB-00252": {
   "naId": 28950786,
@@ -123,6 +212,17 @@
   "naId": null,
   "note": "reviewed against the scans 2026-07-14: file is the 13 Sep 1967 Pennsylvania case; candidate rejected"
  },
+ "BB-00311": {
+  "naId": 28957774,
+  "note": "scan-adjudicated 2026-07-24: The card's Date-Time Group reads \"5 March 1954 -7Mar 54\" with \"05/2000Z\", so the incident opens exactly on 5 March 1954 — the event day of BB-00311 (1954-03-05, case #2926). The same-file teletype (0826.jpg) independentl"
+ },
+ "BB-00312": {
+  "naId": null,
+  "rejectNaIds": [
+   28957774
+  ],
+  "note": "scan-adjudicated 2026-07-24: the single Nouasseur Mar-1954 unit (naId 28957774) opens 5 Mar 1954, assigned to BB-00311; our 12 Mar 1954 case has no digitized unit"
+ },
  "BB-00318": {
   "naId": null,
   "note": "reviewed against the scans 2026-07-14: file is the 28 Aug 1952 Washington DC case; candidate rejected"
@@ -131,13 +231,41 @@
   "naId": null,
   "note": "reviewed against the scans 2026-07-14: file is the 31 Oct 1948 Lagens AB, Azores incident #201 (weather balloon); candidate rejected"
  },
+ "BB-00346": {
+  "naId": 28960294,
+  "note": "scan-adjudicated 2026-07-24: Card DATE reads \"15 November 1954\" at \"Augusta, Maine\", exactly matching BB-00346's event date 1954-11-15; DATE-TIME GROUP \"15/2100Z\". The same file's supporting teletype (0233) independently corroborates \"15/2100Z AUGUS"
+ },
+ "BB-00376": {
+  "naId": 28967203,
+  "note": "scan-adjudicated 2026-07-24: Card shows Date \"27-28 Aug 56\" and Date-Time Group \"28/0255Z Aug 56\"; page 0290 originating teletype confirms \"P 281700Z\" and \"UFOB 28/0255Z\" from the 772D ACWRON, Claysburg AF Sta PA — the single Juniata sighting of the"
+ },
+ "BB-00393": {
+  "naId": 28975439,
+  "note": "scan-adjudicated 2026-07-24: Card field 1 DATE reads '30 November 1957' and field 3 GMT reads '30/2011Z'; the same-file teletype (00332) carries the handwritten DTG '30/2011' and a Dec 1957 date stamp — an exact day match to BB-00393 (event date 195"
+ },
  "BB-00436": {
   "naId": null,
   "note": "reviewed against the scans 2026-07-14: file is a different Springfield OH case; candidate rejected"
  },
+ "BB-00481": {
+  "naId": 302534866,
+  "note": "scan-adjudicated 2026-07-24: Card Date-Time Group reads '27 July 64    28/0310Z' at Denver, Colorado, matching BB-00481's event date 1964-07-27 exactly; page-2 supporting teletype is hand-annotated '27 July, 1964 / Denver, Colorado'. The rival unit "
+ },
  "BB-00483": {
   "naId": null,
   "note": "reviewed against the scans 2026-07-14: file is the Feb 1956 New York City case; candidate rejected"
+ },
+ "BB-00499": {
+  "naId": 302543266,
+  "note": "scan-adjudicated 2026-07-24: Card 1 Date-Time Group reads '30 August 65  31/0315Z' at Urbana, Ohio — the exact event day of BB-00499 (1965-08-30). The same-file supporting FTD letter (page 0622) independently confirms 'your recent unidentified sight"
+ },
+ "BB-00508": {
+  "naId": null,
+  "rejectNaIds": [
+   302547636,
+   302548815
+  ],
+  "note": "scan-adjudicated 2026-07-24: both Houston Mar-1966 candidate units are the 20 Mar 66 event (and a companion); neither is our 22 Mar 1966 case; candidates rejected"
  },
  "BB-00514": {
   "naId": null,

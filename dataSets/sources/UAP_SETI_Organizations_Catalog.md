@@ -268,6 +268,17 @@ The sweep specifically checked several regions and claims and found **no standin
 
 **Sourcing caveats (transparency):** the verification agents hit web rate-limiting (HTTP 429) mid-sweep, so many rows rest on Wikipedia plus at least one primary/authoritative corroborator; official URLs were used wherever reachable. **Treat with extra caution:** the **KGB "Blue Folder"** label, the **Norway 2024** declassification specifics, **SETI Italia's "1995"** (documented observations start 1998 — UNVERIFIED), and startup-DB dates (Enigma Labs 2020). Unconfirmable leads (Univ. Rochester/Frank; Curtin/ICRAR) are flagged UNVERIFIED rather than dropped or invented.
 
+## 11. Media & documentation channels
+
+Independent channels and programmes that document, narrate or archive UAP material. They are not
+research bodies and make no investigative claim — they are listed so the people telling these stories
+are findable alongside the institutions holding the records.
+
+| Name | Country | Years | Status | Notes | Source |
+|---|---|---|---|---|---|
+| **The Dreamland Motel** | USA | 2025 | 🟢 | YouTube channel and podcast; slow, softly-spoken narration of UFO lore, hidden technologies and altered states. Framed as a fictional desert motel "on the edge of known reality" — the pin marks that conceit's setting (Rachel, Nevada, the inhabited place nearest the Nevada Test and Training Range known as "Dreamland"), not a business address. | [youtube](https://www.youtube.com/@TheDreamlandMotel) |
+
+
 *Verified edition compiled July 12, 2026 for the VegaVault project. Companion to `UAP_Records_Master_Reference.md`.*
 
 

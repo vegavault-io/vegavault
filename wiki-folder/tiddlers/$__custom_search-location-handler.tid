@@ -49,8 +49,14 @@ type: text/vnd.tiddlywiki
         }
 
         if (!navigateTo) {
-            console.warn('Search location: no tiddler for', result.state_fips, result.county_fips);
-            setStatus('notfound');
+            // VegaVault carries no US state/county cards — FIPS gislinks are
+            // fcATLAS's grain. A successfully geocoded US place still deserves
+            // a real destination: the US country card + flight, not 'notfound'.
+            console.log('Search location: no FIPS card here — routing to GEO-US');
+            if (window.top !== window) {
+                window.top.location.hash = 'flyto-record:' + encodeURIComponent('GEO-US');
+            }
+            setStatus('');
             return;
         }
 
@@ -72,9 +78,11 @@ type: text/vnd.tiddlywiki
             });
         }
 
-        // Trigger Cesium flyto/asset load
+        // Trigger Cesium flyto/asset load. GEO-US, not the raw FIPS: the
+        // shell's legacy FIPS router has no county entities in VegaVault, so
+        // the old emit opened the card and left the camera parked (measured).
         if (window.top !== window) {
-            window.top.location.hash = 'flyto-record:' + encodeURIComponent(result.county_fips || result.state_fips);
+            window.top.location.hash = 'flyto-record:' + encodeURIComponent('GEO-US');
         }
 
         setStatus('');

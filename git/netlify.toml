@@ -7,6 +7,13 @@
 # manifest written by scripts/deploy.mjs.
 #
 # Deploy with:  node scripts/deploy.mjs
+#
+# Functions read SUPABASE_SERVICE_KEY (secret, Functions scope, per-context values —
+# the secret flag forbids "same value for all contexts"). Netlify injects secrets at
+# BUILD time and cancels any deploy whose content hash matches the previous one, so
+# an empty commit cannot deliver a new env var: the build "succeeds" then cancels,
+# and the running functions keep the old environment. A real content change is
+# required (this comment was that change, 2026-07-21).
 [build]
   publish = "."
   command = "node netlify-prune.mjs"

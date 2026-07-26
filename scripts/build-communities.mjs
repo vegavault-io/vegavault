@@ -42,7 +42,7 @@ for (const g of GROUPS) for (const t of g.types) TYPE_TO_GROUP[t] = g.key;
 // research/science orgs live under Applied Research ▸ Institutions (the
 // 145-row institutions catalog) — carrying them here doubled them up in
 // Get Involved (Troy, 2026-07-16).
-const SUPPRESS = new Set(['research', 'science']);
+const SUPPRESS = new Set(['research', 'science', 'government']);   // government retired from Get Involved (Troy, 2026-07-24)
 
 const SCOPES = new Set(['local', 'national', 'international', 'global']);
 

@@ -2,14 +2,16 @@
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "_comment": [
     "Project-level Claude Code config for VegaVault. Checked in on purpose: every",
-    "session that works on this codebase — whoever or whatever drives it — gets the",
+    "session that works on this codebase \u2014 whoever or whatever drives it \u2014 gets the",
     "same briefing and the same obligation to leave a trail.",
     "",
     "  SessionStart   -> briefs the session: invariants, gotchas, open work.",
     "  Stop           -> refuses to finish silently if code changed but the",
     "                    changelog did not. Self-resolving: update it and it passes.",
     "",
-    "See docs/CONTRIBUTING.md. Do not remove these."
+    "See docs/CONTRIBUTING.md. Do not remove these.",
+    "",
+    "permissions.allow: read-only MCP reads plus NAMED in-repo scripts. Deliberately absent: bare `node`/`python`/`npx`/`npm run *` (arbitrary code execution), Supabase execute_sql and apply_migration (arbitrary SQL / DDL), playwright browser_evaluate (arbitrary JS), every Netlify *-updater, and curl (can POST). Those should keep prompting."
   ],
   "hooks": {
     "SessionStart": [
@@ -35,6 +37,39 @@
           }
         ]
       }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "mcp__playwright__browser_take_screenshot",
+      "mcp__playwright__browser_snapshot",
+      "mcp__claude_ai_Netlify__netlify-project-services-reader",
+      "mcp__claude_ai_Netlify__netlify-deploy-services-reader",
+      "mcp__claude_ai_Supabase__list_projects",
+      "mcp__claude_ai_Supabase__list_tables",
+      "mcp__claude_ai_Supabase__list_edge_functions",
+      "mcp__claude_ai_Supabase__get_edge_function",
+      "mcp__claude_ai_Supabase__get_project",
+      "mcp__claude_ai_Supabase__get_project_url",
+      "mcp__claude_ai_Supabase__get_publishable_keys",
+      "mcp__claude_ai_Supabase__get_advisors",
+      "mcp__claude_ai_Supabase__list_migrations",
+      "mcp__claude_ai_Supabase__list_extensions",
+      "mcp__claude_ai_Supabase__get_logs",
+      "mcp__claude_ai_Supabase__search_docs",
+      "mcp__claude_ai_Gmail__search_threads",
+      "Bash(node --check *)",
+      "Bash(node scripts/verify-arcade.mjs *)",
+      "Bash(node scripts/verify-globe.mjs *)",
+      "Bash(node scripts/verify-render.mjs *)",
+      "Bash(node scripts/serve-git.mjs *)",
+      "Bash(node scripts/make-arcade-thumbs.mjs *)",
+      "Bash(node scripts/shot-arcade.mjs *)",
+      "Bash(npm run verify:arcade)",
+      "Bash(npm run verify:globe)",
+      "Bash(npm run verify:soak)",
+      "Bash(npm run verify:render)",
+      "Bash(npm run thumbs:arcade)"
     ]
   }
 }

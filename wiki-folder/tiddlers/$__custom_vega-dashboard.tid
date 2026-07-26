@@ -1,5 +1,5 @@
 created: 20260713000000000
-modified: 20260716000000000
+modified: 20260721000000000
 tags: $:/tags/RawMarkup
 title: $:/custom/vega-dashboard
 type: text/vnd.tiddlywiki
@@ -15,20 +15,31 @@ type: text/vnd.tiddlywiki
     // fetches vw_region_dashboard from Supabase and renders:
     //   · the live record count into the card's TITLE BAR ("Catalog | 5,167
     //     records found") - the KPI tiles retired 2026-07-16;
-    //   · Catalog card: [Governments] [Decade] tabs. Government rows click
-    //     through to their country card; decade rows expand an accordion
-    //     drill-down of per-government counts (green bars) for that decade.
-    //   · Region cards: a plain "Records by decade" section (no tab chrome).
+    //   · Catalog card: ONE panel — records by NATION OF INCIDENT, a 3-column
+    //     grid of flag+name+count pills including the three off-world regions
+    //     (2026-07-22; replaced the bar-chart rows and the Choose Location
+    //     picker in the same stroke).
+    //   · Country cards: the SAME grid over that country's subregions,
+    //     alphabetical, replacing the Pick State/Département dropdown.
+    //   · Subregion/off-world cards: nothing. Their records panel is the
+    //     reports table mounted immediately below (.vv-region-reports).
+    //
+    // 2026-07-21 (Troy): the Decade and Governments panels came out of both
+    // card types. They conflated the app's two axes — "where it happened"
+    // (iso_country, the region axis the globe navigates) and "who reported it"
+    // (source/agency). The catalog now answers the first question only; the
+    // reporting axis is reached deliberately, via the globe's source folders
+    // and the region cards' Sources pills, which open the agency's own card.
     // ------------------------------------------------------------------------
 
     var SUPABASE_URL = 'https://sdrueohedxvmagtrfmfd.supabase.co';
     var ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNkcnVlb2hlZHh2bWFndHJmbWZkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM5MTU1NzYsImV4cCI6MjA5OTQ5MTU3Nn0.9p-uF8NSf7RVDE28dtb8zzNaF97sbRpR0drSYlW3U5A';
 
     // Display names follow "Country | Agency" (D-022). war-gov and blue-book
-    // share one label — they present as ONE US Department of War source; the
-    // dashboard merges their counts display-side (mergedByCountry below).
+    // share one label — they present as ONE US Department of War source.
+    // Still exported on window.vvDash for region-pills + the reports table.
     var SOURCE_LABELS = {
-        'war-gov': 'United States | Department of War',
+        'war-gov': 'United States | All-domain Anomaly Resolution Office (AARO)',
         'blue-book': 'United States | Department of War',
         'geipan': 'France | Centre National d\'Études Spatiales',
         'canada-lac': 'Canada | Library and Archives Canada',
@@ -36,55 +47,34 @@ type: text/vnd.tiddlywiki
         'uk-tna': 'United Kingdom | Ministry of Defence',
         'chile-sefaa': 'Chile | SEFAA / DGAC',
     };
-    // Source → ISO of its country card; label maps are DERIVED so a label
-    // rewording can never silently break the click-through.
+
+    // Space-constrained forms: authoritative ISO-3 nation + agency acronym.
+    // Swapped in where a full label will not fit - never an ellipsis on a
+    // nation's name (Troy, 2026-07-24).
+    var SOURCE_SHORT = {
+        'war-gov': 'USA | AARO', 'blue-book': 'USA | DoW',
+        'geipan': 'FRA | CNES', 'canada-lac': 'CAN | LAC',
+        'italy-am': 'ITA | AM', 'uk-tna': 'GBR | MoD', 'chile-sefaa': 'CHL | SEFAA',
+    };
+    // ISO2 -> ISO 3166-1 alpha-3 for every record-bearing nation. A bounded,
+    // authoritative set (regions.json is the gate); unlisted codes fall back
+    // to the ISO2 itself rather than inventing anything.
+    var ISO3 = { US:'USA', CA:'CAN', FR:'FRA', GB:'GBR', IT:'ITA', CL:'CHL', JP:'JPN', SY:'SYR',
+        IQ:'IRQ', DE:'DEU', MA:'MAR', IS:'ISL', KR:'KOR', GR:'GRC', PH:'PHL', MX:'MEX', KZ:'KAZ',
+        AE:'ARE', KE:'KEN', DJ:'DJI', GL:'GRL', ZA:'ZAF', CR:'CRI', NI:'NIC', GT:'GTM', PR:'PRI',
+        VN:'VNM', IN:'IND', TM:'TKM', IR:'IRN', SE:'SWE', CH:'CHE', NL:'NLD', NZ:'NZL', CN:'CHN',
+        AZ:'AZE', GE:'GEO', PG:'PNG', RU:'RUS', AU:'AUS', BR:'BRA', ES:'ESP', PT:'PRT', BE:'BEL',
+        NO:'NOR', DK:'DNK', FI:'FIN', PL:'POL', AT:'AUT', IE:'IRL', TR:'TUR', UA:'UKR', AR:'ARG',
+        PE:'PER', CO:'COL', EG:'EGY', IL:'ISR', SA:'SAU', TH:'THA', ID:'IDN', MY:'MYS' };
+    function iso3Of(iso2) { return ISO3[iso2] || iso2; }
+    // Source → ISO of the REPORTING country's card. Kept (exported) because the
+    // reporting axis still exists — it is just no longer a panel on this card.
     var SOURCE_ISO = { 'war-gov': 'US', 'blue-book': 'US', 'geipan': 'FR', 'canada-lac': 'CA', 'italy-am': 'IT', 'uk-tna': 'GB', 'chile-sefaa': 'CL' };
-    // DERIVED from SOURCE_ISO, never hand-kept: the two lists had already drifted
-    // (GOV_GEOS carried CL, SOURCE_AGENCY did not), so identical-looking rows
-    // behaved differently. Deriving makes that class of bug impossible.
-    var GOV_GEOS = Object.keys(SOURCE_ISO).map(function (k) { return SOURCE_ISO[k]; })
-        .filter(function (v, i, a) { return a.indexOf(v) === i; });
-    var ISO_LABEL = {}, LABEL_ISO = {};
-    Object.keys(SOURCE_LABELS).forEach(function (k) {
-        ISO_LABEL[SOURCE_ISO[k]] = SOURCE_LABELS[k];
-        LABEL_ISO[SOURCE_LABELS[k]] = SOURCE_ISO[k];
-    });
 
     // Same announce pattern as region-pills: the parent owns fly + card.
     function announce(gislink) {
         try { if (window.top !== window) window.top.location.hash = 'flyto-record:' + encodeURIComponent(gislink); }
         catch (e) { console.warn('[VegaVault] announce failed:', e); }
-    }
-
-    // Government row click (2026-07-16): the source AGENCY's institution card
-    // opens on top and the associated COUNTRY card joins the river collapsed
-    // (parent-message-handler exposes vvOpenRegionCollapsed). Canada has no
-    // LAC institution record yet, so it falls back to the country card.
-    // GB is INST-0030 (MoD "UFO desk", London, defunct 2009) — the uk-tna
-    // archive holder. INST-0053 is JAPAN's Ministry of Defense UAP protocol
-    // (Tokyo); pointing the UK row at it cited the wrong country's agency.
-    var SOURCE_AGENCY = { US: 'INST-0013', FR: 'INST-0028', IT: 'INST-0033', GB: 'INST-0030', CL: 'INST-0043', CA: null };
-    function openGovernment(iso) {
-        if (!iso) return;
-        var agency = SOURCE_AGENCY[iso];
-        if (agency && window.vvOpenRegionCollapsed) window.vvOpenRegionCollapsed('GEO-' + iso);
-        // D2: announce a COMPOUND token so the globe paints + flies the country
-        // while the agency card opens on top. Announcing a bare INST id (what
-        // this did before) hit the parent's record branch and returned before
-        // any region was painted -- 4 of 5 rows never moved the globe.
-        // The token rides inside the existing flyto-record: verb on purpose; a
-        // new verb would miss the popstate guard and hijack the navigation.
-        announce(agency ? ('GOV:' + iso + ':' + agency) : ('GEO-' + iso));
-    }
-
-    // by_source keys → display entries, US collections summed under one key.
-    function mergedByCountry(bySource) {
-        var out = {};
-        Object.entries(bySource || {}).forEach(function (pair) {
-            var label = SOURCE_LABELS[pair[0]] || pair[0];
-            out[label] = (out[label] || 0) + pair[1];
-        });
-        return out;
     }
 
     var cache = {};
@@ -98,8 +88,35 @@ type: text/vnd.tiddlywiki
         }
         return cache[geo];
     }
-    // shared with region-pills
-    window.vvDash = { get: getDash, sourceLabels: SOURCE_LABELS };
+
+    // EVERY row of the dashboard view in one request — countries, subregions
+    // and the three off-world regions alike. geo_code is the ISO (or bucket) of
+    // the INCIDENT's region, so `total` is "records that happened there", not
+    // records reported by it. One cached fetch feeds both the nation grid and
+    // the per-country subregion grid.
+    var allRows = null;
+    function getAllRows() {
+        if (!allRows) {
+            allRows = fetch(SUPABASE_URL + '/rest/v1/vw_region_dashboard?select=geo_code,total,name,level,parent&limit=1000', {
+                headers: { apikey: ANON_KEY, Authorization: 'Bearer ' + ANON_KEY }
+            }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+              .then(function (rows) { return rows || []; })
+              .catch(function (e) { allRows = null; throw e; });
+        }
+        return allRows;
+    }
+    // Kept for shape-compat although nothing external consumes it today.
+    function getCountryTotals() {
+        return getAllRows().then(function (rows) {
+            return rows
+                .filter(function (x) { return x.level === 'country' && Number(x.total) > 0; })
+                .map(function (x) { return [x.geo_code, Number(x.total)]; })
+                .sort(function (a, b) { return b[1] - a[1]; });
+        });
+    }
+
+    // shared with region-pills + the reports table
+    window.vvDash = { get: getDash, sourceLabels: SOURCE_LABELS, sourceShort: SOURCE_SHORT, sourceIso: SOURCE_ISO, iso3: iso3Of, countryTotals: getCountryTotals };
 
     function el(tag, css, text) {
         var e = document.createElement(tag);
@@ -108,133 +125,200 @@ type: text/vnd.tiddlywiki
         return e;
     }
 
-    // Bar palette: amber = base, CRT green = the decade drill-down (the app's
-    // selection hue - domain colors are reserved for map pins, D-022).
-    var AMBER = { fill: 'rgba(255, 176, 0, 0.87)', trackBg: 'rgba(255,176,0,0.06)', countColor: '#B9852A', hoverBg: 'rgba(255,176,0,0.08)' };
-    var GREEN = { fill: '#78C39A', trackBg: 'rgba(120,195,154,0.07)', countColor: '#78C39A', hoverBg: 'rgba(120,195,154,0.10)' };
+    // Country display names come from the platform rather than a hand-kept map
+    // — a map would drift, and every ISO here is already a real country code.
+    var REGION_NAMES = (function () {
+        try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) { return null; }
+    })();
+    function countryName(iso) {
+        try { return (REGION_NAMES && REGION_NAMES.of(iso)) || iso; } catch (e) { return iso; }
+    }
 
-    function makeBarRow(label, value, max, opts) {
+    // Pill palette: amber = base (the app's selection hue; domain colors are
+    // reserved for map pins, D-022).
+    var AMBER = { countColor: '#B9852A', hoverBg: 'rgba(255,176,0,0.08)' };
+
+    // Off-world regions have no flag file — there is no country to have a flag
+    // OF, and inventing one would be a small lie. They wear the same regime
+    // glyphs the card title bars use (custom-title.tid): Lucide globe for Earth
+    // Orbit, Lucide moon for the two lunar regions, in the lunar putty.
+    // These are the SAME glyphs their folders wear on the globe (Troy, 2026-07-25:
+    // "make sure they use the same glyphs as their on-map folders") — copied from
+    // owFolderDataUrl / vvNationFolderDataUrl, re-centred on a 24-box: orbit rings
+    // for both orbit buckets, the cratered disc for the lunar surface, waves for
+    // Oceanic. A pill and its folder must not be two different pictures.
+    var OW_GLYPHS = {
+        'OW-EO': '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.3" fill="none" stroke="#C7BFA9" stroke-width="1.6"/><ellipse cx="12" cy="12" rx="8.4" ry="3.4" fill="none" stroke="#C7BFA9" stroke-width="1.4" transform="rotate(-18 12 12)"/><circle cx="19.2" cy="8.8" r="1.4" fill="#C7BFA9"/></svg>',
+        'OW-LO': '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.3" fill="none" stroke="#C7BFA9" stroke-width="1.6"/><ellipse cx="12" cy="12" rx="8.4" ry="3.4" fill="none" stroke="#C7BFA9" stroke-width="1.4" transform="rotate(-18 12 12)"/><circle cx="19.2" cy="8.8" r="1.4" fill="#C7BFA9"/></svg>',
+        'OW-LS': '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.6" fill="none" stroke="#C7BFA9" stroke-width="1.6"/><circle cx="9.6" cy="9.8" r="1.9" fill="none" stroke="#C7BFA9" stroke-width="1" opacity="0.75"/><circle cx="14.9" cy="11.6" r="1.2" fill="none" stroke="#C7BFA9" stroke-width="1" opacity="0.75"/><circle cx="11.6" cy="15.4" r="1.45" fill="none" stroke="#C7BFA9" stroke-width="1" opacity="0.7"/></svg>',
+        'OC-IW': '<svg viewBox="0 0 24 24"><path d="M3 9.5c2-1.9 4-1.9 6 0s4 1.9 6 0 4-1.9 6 0" fill="none" stroke="#99CCFF" stroke-width="1.7" stroke-linecap="round"/><path d="M3 15c2-1.9 4-1.9 6 0s4 1.9 6 0 4-1.9 6 0" fill="none" stroke="#99CCFF" stroke-width="1.7" stroke-linecap="round"/></svg>',
+    };
+
+    // Countries whose SUBREGION flag files are just the national flag again.
+    // All 96 git/flags/flag-FR-*.svg are byte-identical to flag-FR.svg (one md5
+    // across the set, 8d0f46c2…, verified 2026-07-25), so the France card wore
+    // the same tricolore ninety-six times — that is noise, not information, and
+    // Troy asked for it off. US state flags ARE genuinely distinct (52 unique
+    // hashes) and stay. To test another country before adding it here:
+    //   md5sum git/flags/flag-XX-*.svg | awk "{print \$1}" | sort -u | wc -l
+    // a result of 1 means every subregion wears the same picture.
+    var SUBREGION_FLAG_IS_JUST_THE_NATIONAL_FLAG = { FR: 1 };
+
+    // One region pill: flag (or off-world glyph) · name · count. A grid cell,
+    // not a bar row — the bar chart went with the single-column layout
+    // (Troy, 2026-07-22: "three columns that are just pill buttons").
+    // opts.noFlag drops the flag slot entirely; opts.abbr is the short form the
+    // overflow sweep falls back to when the cell is too narrow for the name.
+    function makeRegionPill(code, name, total, opts) {
         opts = opts || {};
-        var pal = opts.green ? GREEN : AMBER;
-        var labelWidth = opts.labelWidth || 210;
-        var row = el('div', 'display:flex;align-items:center;gap:8px;border-radius:3px;');
-        // 210px fits the "Country | Agency" names (longest: United States |
-        // Department of War); short decade labels right-align into it.
-        var labelEl = el('div', 'width:' + labelWidth + 'px;flex:0 0 ' + labelWidth + 'px;font:11.5px "Chakra Petch",system-ui,sans-serif;color:#C3C7CD;text-align:' + (opts.labelAlign || 'right') + ';', label);
-        if (opts.flagIso) {
-            // the reporting country's flag rides AFTER the field text
-            var flag = document.createElement('img');
-            flag.src = 'flags/flag-' + opts.flagIso + '.svg';
-            flag.alt = '';
-            flag.style.cssText = 'width:15px;height:10px;margin-left:6px;vertical-align:-1px;object-fit:cover;border-radius:1px;display:inline-block;';
-            labelEl.appendChild(flag);
-        }
-        row.appendChild(labelEl);
-        var track = el('div', 'flex:1;background:' + pal.trackBg + ';border-radius:3px;height:16px;position:relative;');
-        var fill = el('div', 'position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:' + pal.fill + ';opacity:0.82;width:' + Math.max(2, Math.round(value / max * 100)) + '%;');
-        track.appendChild(fill);
-        row.appendChild(track);
-        row.appendChild(el('div', 'width:64px;flex:0 0 64px;font:600 12px "IBM Plex Mono",monospace;color:' + pal.countColor + ';letter-spacing:.05em;', Number(value).toLocaleString()));
-        row._labelEl = labelEl;
-        if (opts.onClick) {
-            row.style.cursor = 'pointer';
-            row.addEventListener('mouseenter', function () { row.style.background = pal.hoverBg; });
-            row.addEventListener('mouseleave', function () { row.style.background = 'transparent'; });
-            row.addEventListener('click', opts.onClick);
-        }
-        return row;
-    }
+        var pill = el('div', 'display:flex;align-items:center;gap:7px;min-width:0;padding:5px 9px;' +
+            'background:rgba(42,44,49,0.5);border:1px solid #3B3E43;border-radius:3px;cursor:pointer;' +
+            'transition:border-color 0.15s ease,background 0.15s ease;');
 
-    function barGroup(entries, opts) {
-        opts = opts || {};
-        var wrap = el('div', 'display:flex;flex-direction:column;gap:6px;margin-top:8px;');
-        var max = entries.length ? entries[0][1] : 1;
-        entries.forEach(function (pair) {
-            wrap.appendChild(makeBarRow(pair[0], pair[1], max, Object.assign({}, opts, {
-                onClick: opts.rowClick ? function () { opts.rowClick(pair[0], pair[1]); } : null,
-            })));
-        });
-        if (!entries.length) wrap.appendChild(el('div', 'font:11px "IBM Plex Mono",monospace;color:#94989F;letter-spacing:.05em;', 'No data.'));
-        return wrap;
-    }
-
-    function sortedEntries(obj, cap) {
-        var e = Object.entries(obj || {}).sort(function (a, b) { return b[1] - a[1]; });
-        return cap ? e.slice(0, cap) : e;
-    }
-
-    // Governments (Catalog card): one row per country|agency, flag after the
-    // label, click → the agency's institution card (+ collapsed country card).
-    function govGroup(row) {
-        var wrap = el('div', 'display:flex;flex-direction:column;gap:6px;margin-top:8px;');
-        var entries = sortedEntries(mergedByCountry(row.by_source));
-        var max = entries.length ? entries[0][1] : 1;
-        entries.forEach(function (pair) {
-            wrap.appendChild(makeBarRow(pair[0], pair[1], max, {
-                flagIso: LABEL_ISO[pair[0]] || null,
-                onClick: function () { openGovernment(LABEL_ISO[pair[0]]); },
-            }));
-        });
-        if (!entries.length) wrap.appendChild(el('div', 'font:11px "IBM Plex Mono",monospace;color:#94989F;letter-spacing:.05em;', 'No data.'));
-        return wrap;
-    }
-
-    // The decade drill: per-government counts for one decade, in green.
-    // Data needs NO schema change - every country has its own dashboard row,
-    // already cached/shared via window.vvDash. Drill sums can undershoot the
-    // decade bar: records without a country attribution are world-only (D-002
-    // spirit - never invent attribution).
-    function fillDrill(decade, drill) {
-        drill.innerHTML = '';
-        drill.appendChild(el('div', 'font:10.5px "IBM Plex Mono",monospace;color:#94989F;letter-spacing:.05em;', 'Loading breakdown…'));
-        Promise.all(GOV_GEOS.map(function (g) { return getDash(g).catch(function () { return null; }); })).then(function (rows) {
-            var items = rows.map(function (cr, i) {
-                return [GOV_GEOS[i], (cr && cr.by_decade && cr.by_decade[decade]) || 0];
-            }).filter(function (p) { return p[1] > 0; })
-              .sort(function (a, b) { return b[1] - a[1]; });
-            drill.innerHTML = '';
-            if (!items.length) {
-                drill.appendChild(el('div', 'font:10.5px "IBM Plex Mono",monospace;color:#94989F;letter-spacing:.05em;', 'No country-attributed records this decade.'));
-                return;
+        if (!opts.noFlag) {
+            var slot = el('span', 'flex:0 0 16px;width:16px;height:12px;display:inline-flex;align-items:center;justify-content:center;');
+            if (OW_GLYPHS[code]) {
+                slot.innerHTML = OW_GLYPHS[code];
+                slot.firstChild.style.cssText = 'width:14px;height:14px;display:block;';
+            } else {
+                var flag = document.createElement('img');
+                flag.src = 'flags/flag-' + code + '.svg';
+                flag.alt = '';
+                flag.style.cssText = 'width:16px;height:11px;object-fit:cover;border-radius:1px;box-shadow:0 0 0 1px rgba(0,0,0,0.35);';
+                // Collapse the SLOT, not just the img: only FR and US ship
+                // subregion flag files at all, so every other country's
+                // subregion pills were reserving 16px for a picture that was
+                // never going to arrive, and the names started at a false indent.
+                flag.addEventListener('error', function () { slot.style.display = 'none'; });
+                slot.appendChild(flag);
             }
-            var dmax = items[0][1];
-            items.forEach(function (p) {
-                drill.appendChild(makeBarRow(ISO_LABEL[p[0]], p[1], dmax, {
-                    green: true, labelWidth: 186, flagIso: p[0],
-                    onClick: function () { openGovernment(p[0]); },
-                }));
-            });
-        }).catch(function () { drill.textContent = 'Breakdown unavailable.'; });
+            pill.appendChild(slot);
+        }
+
+        // NO ellipsis on a place name (Troy, 2026-07-24): when the cell is too
+        // narrow for the full name, the overflow sweep swaps in the
+        // authoritative short code instead — ISO-3 for a country (USA, CAN,
+        // FRA...), the postal/département code for a subregion (TN, 75).
+        // OW rows carry no short form; their names already fit.
+        var nameSpan = el('span', 'flex:1;min-width:0;font:11.5px "Chakra Petch",system-ui,sans-serif;' +
+            'color:#C3C7CD;white-space:nowrap;overflow:hidden;', name);
+        nameSpan.className = 'vv-pill-name';
+        if (opts.abbr) nameSpan.setAttribute('data-abbr', opts.abbr);
+        else if (/^[A-Z]{2}$/.test(code)) nameSpan.setAttribute('data-abbr', iso3Of(code));
+        pill.appendChild(nameSpan);
+
+        pill.appendChild(el('span', 'flex:0 0 auto;font:600 11px "IBM Plex Mono",monospace;color:' +
+            (total > 0 ? AMBER.countColor : '#5A5E66') + ';letter-spacing:.05em;', Number(total).toLocaleString()));
+
+        pill.addEventListener('mouseenter', function () { pill.style.background = AMBER.hoverBg; pill.style.borderColor = 'rgba(255,176,0,0.4)'; });
+        pill.addEventListener('mouseleave', function () { pill.style.background = 'rgba(42,44,49,0.5)'; pill.style.borderColor = '#3B3E43'; });
+        // opens that region's card (and paints + flies its region)
+        pill.addEventListener('click', function () { announce('GEO-' + code); });
+        pill.setAttribute('role', 'button');
+        pill.setAttribute('tabindex', '0');
+        pill.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); announce('GEO-' + code); }
+        });
+        return pill;
     }
 
-    function decadeGroup(row, drillable) {
-        var wrap = el('div', 'display:flex;flex-direction:column;gap:6px;margin-top:8px;');
-        // Chronological (by year), left-justified in a narrow label column —
-        // the 210px agency column left the short decade labels floating in
-        // dead space (Troy 2026-07-16).
-        var entries = Object.entries(row.by_decade || {}).sort(function (a, b) { return a[0].localeCompare(b[0]); });
-        var max = entries.reduce(function (m, p) { return Math.max(m, p[1]); }, 1);
-        var decadeOpts = { labelWidth: drillable ? 74 : 60, labelAlign: 'left' };
-        if (!entries.length) {
-            wrap.appendChild(el('div', 'font:11px "IBM Plex Mono",monospace;color:#94989F;letter-spacing:.05em;', 'No data.'));
-            return wrap;
+    // The no-ellipsis sweep: any pill name that overflows its cell swaps to its
+    // short code. Runs after layout (rAF) and again on pane resize.
+    //
+    // REVERSIBLE, unlike the first version. Measuring the CURRENT text can only
+    // ever shrink a pill: once "Tennessee" has become "TN" it fits by
+    // definition, so widening the pane never brought the name back. Every pass
+    // now restores the full name first and re-measures that — done in two
+    // loops so the writes batch and the reads batch, instead of forcing a
+    // reflow per pill (the France card has 96 of them).
+    function swapOverflowingNames(scope) {
+        var spans = (scope || document).querySelectorAll('.vv-pill-name[data-abbr]');
+        var live = [];
+        for (var i = 0; i < spans.length; i++) {
+            var sp = spans[i];
+            if (!sp.offsetParent) continue;
+            if (!sp.hasAttribute('data-full')) sp.setAttribute('data-full', sp.textContent);
+            var full = sp.getAttribute('data-full');
+            if (sp.textContent !== full) sp.textContent = full;
+            live.push(sp);
         }
-        var open = null;   // accordion: at most one decade expanded
-        entries.forEach(function (pair) {
-            if (!drillable) { wrap.appendChild(makeBarRow(pair[0], pair[1], max, decadeOpts)); return; }
-            var r = makeBarRow('▸ ' + pair[0], pair[1], max, { labelWidth: decadeOpts.labelWidth, labelAlign: 'left', onClick: function () {
-                var opening = !open || open.drill !== drill;
-                if (open) { open.drill.style.display = 'none'; open.row._labelEl.textContent = '▸ ' + open.decade; open = null; }
-                if (opening) {
-                    drill.style.display = 'flex';
-                    r._labelEl.textContent = '▾ ' + pair[0];
-                    fillDrill(pair[0], drill);
-                    open = { drill: drill, row: r, decade: pair[0] };
-                }
-            } });
-            var drill = el('div', 'display:none;flex-direction:column;gap:5px;margin:2px 0 8px 24px;');
-            wrap.appendChild(r);
-            wrap.appendChild(drill);
+        for (var j = 0; j < live.length; j++) {
+            if (live[j].scrollWidth > live[j].clientWidth + 1) live[j].textContent = live[j].getAttribute('data-abbr');
+        }
+    }
+    try {
+        window.addEventListener('resize', function () {
+            requestAnimationFrame(function () { swapOverflowingNames(document); });
+        });
+    } catch (e) {}
+
+    var GRID = 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px;';
+    // Flagless subregion grids pack as many columns as fit instead of taking
+    // three (Troy, 2026-07-25: "dynamically size them so they fit in as few
+    // rows as possible"). France has 96 départements — three columns is 32 rows
+    // of scrolling, and with the flag gone the pill only has to hold a name and
+    // a count. The US keeps the three-column grid by request; its state flags
+    // stay, so its pills are wider anyway.
+    var GRID_DENSE = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px;margin-top:8px;';
+    var MUTED = 'font:11px "IBM Plex Mono",monospace;color:#94989F;letter-spacing:.05em;';
+
+    // Catalogue: every nation with records, count-desc, PLUS the three off-world
+    // regions in the same sorted order — they are regions of incident like any
+    // other, and this grid is now the only route to them since the Choose
+    // Location picker retired (same session).
+    function nationGroup() {
+        var wrap = el('div', GRID);
+        wrap.appendChild(el('div', MUTED, 'Loading nations…'));
+        getAllRows().then(function (rows) {
+            wrap.innerHTML = '';
+            var entries = rows
+                .filter(function (x) {
+                    return Number(x.total) > 0 &&
+                        (x.level === 'country' || OW_GLYPHS[x.geo_code]);
+                })
+                .sort(function (a, b) { return Number(b.total) - Number(a.total); });
+            if (!entries.length) { wrap.appendChild(el('div', MUTED, 'No data.')); return; }
+            entries.forEach(function (r) {
+                var name = OW_GLYPHS[r.geo_code] ? (r.name || r.geo_code) : countryName(r.geo_code);
+                wrap.appendChild(makeRegionPill(r.geo_code, name, Number(r.total)));
+            });
+            requestAnimationFrame(function () { swapOverflowingNames(wrap); });
+        }).catch(function (e) {
+            wrap.innerHTML = '';
+            wrap.appendChild(el('div', MUTED, 'Nation breakdown unavailable.'));
+            console.warn('[VegaVault] nation panel failed:', e);
+        });
+        return wrap;
+    }
+
+    // Country cards: the same grid over the country's subregions, alphabetical
+    // (a place list, not a leaderboard), zero-count entries dimmed. Replaces
+    // the "Pick State/Département" dropdown (Troy, 2026-07-22) — the list IS
+    // the card now instead of hiding behind a picker.
+    function subregionGroup(geo) {
+        var noFlag = !!SUBREGION_FLAG_IS_JUST_THE_NATIONAL_FLAG[geo];
+        var wrap = el('div', noFlag ? GRID_DENSE : GRID);
+        wrap.appendChild(el('div', MUTED, 'Loading…'));
+        getAllRows().then(function (rows) {
+            wrap.innerHTML = '';
+            var entries = rows
+                .filter(function (x) { return x.level === 'subregion' && x.parent === geo; })
+                .sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
+            if (!entries.length) { wrap.parentNode && (wrap.parentNode.style.display = 'none'); return; }
+            entries.forEach(function (r) {
+                // The half after the dash IS the short form the place is known
+                // by — US-TN → TN, FR-75 → 75 — so no lookup table is needed.
+                var code = String(r.geo_code || '');
+                var dash = code.indexOf('-');
+                var abbr = dash > 0 ? code.slice(dash + 1) : code;
+                wrap.appendChild(makeRegionPill(r.geo_code, r.name || r.geo_code, Number(r.total),
+                    { noFlag: noFlag, abbr: abbr }));
+            });
+            requestAnimationFrame(function () { swapOverflowingNames(wrap); });
+        }).catch(function (e) {
+            wrap.innerHTML = '';
+            wrap.appendChild(el('div', MUTED, 'Subregion breakdown unavailable.'));
+            console.warn('[VegaVault] subregion panel failed:', e);
         });
         return wrap;
     }
@@ -259,60 +343,143 @@ type: text/vnd.tiddlywiki
         var s = el('span', 'font:500 11px "IBM Plex Mono",monospace;color:#94989F;letter-spacing:.08em;margin-left:10px;white-space:nowrap;');
         s.className = 'vv-title-count';
         // Only the Catalog spells it out; region cards carry the bare count.
-        s.textContent = row.geo_code === 'WORLD'
-            ? '| ' + n.toLocaleString() + ' record' + (n === 1 ? '' : 's') + ' found'
-            : '| ' + n.toLocaleString();
+        // The bare number always shows; " records found" is a suffix that hides on
+        // a narrow title bar (mobile) so the App-chrome buttons can't squeeze the
+        // count out of the Catalogue title (Troy, 2026-07-25).
+        if (row.geo_code === 'WORLD') {
+            // The suffix lives INSIDE the number's own span (not beside the "|"),
+            // so when it wraps it centres under the NUMBER rather than under
+            // "| 5,419" — the pipe would drag it left (Troy, 2026-07-25).
+            s.innerHTML = '| <span class="vv-count-num">' + n.toLocaleString() +
+                '<span class="vv-count-suffix"> record' + (n === 1 ? '' : 's') + '</span></span>';
+        } else {
+            s.textContent = '| ' + n.toLocaleString();
+        }
         h2.appendChild(s);
     }
+
+    var HEADER = 'font:600 10.5px "IBM Plex Mono",monospace;letter-spacing:.1em;' +
+        'text-transform:uppercase;color:#94989F;border-bottom:1px solid #3B3E43;padding-bottom:6px;margin-top:6px;';
 
     function render(mount, row) {
         mount.innerHTML = '';
         if (!row) { mount.textContent = 'No stats available.'; return; }
-        var isWorld = row.geo_code === 'WORLD';
 
-        if (!isWorld) {
-            // Region cards: one section, no tab chrome for a single tab.
-            var header = el('div', 'font:600 10.5px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#94989F;border-bottom:1px solid #3B3E43;padding-bottom:6px;margin-top:6px;', 'Records by decade');
-            mount.appendChild(header);
-            mount.appendChild(decadeGroup(row, false));
+        if (row.geo_code === 'WORLD') {
+            // No section header and no top gap (Troy, 2026-07-23): the grid IS
+            // the card, so it starts hard against the title bar — the header
+            // line restated what the title already says.
+            mount.style.display = '';
+            mount.style.minHeight = '0';
+            var g = nationGroup();
+            g.style.marginTop = '0';
+            mount.appendChild(g);
             return;
         }
 
-        var tabsWrap = el('div', 'margin-top:6px;');
-        var tabRow = el('div', 'display:flex;gap:6px;border-bottom:1px solid #3B3E43;padding-bottom:6px;');
-        var content = el('div', '');
-        // Decade leads (chronological); Governments second (Troy 2026-07-16).
-        var TABS = [
-            ['Decade', function () { return decadeGroup(row, true); }],
-            ['Governments', function () { return govGroup(row); }],
-        ];
-        TABS.forEach(function (t, i) {
-            var b = el('button', 'border:1px solid #3B3E43;border-radius:2px;background:' + (i === 0 ? 'rgba(255,176,0,0.12)' : 'transparent') + ';cursor:pointer;padding:3px 11px;color:#C3C7CD;font:600 10.5px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;', t[0]);
-            b.addEventListener('click', function () {
-                tabRow.querySelectorAll('button').forEach(function (x) { x.style.background = 'transparent'; });
-                b.style.background = 'rgba(255,176,0,0.12)';
-                content.innerHTML = '';
-                content.appendChild(t[1]());
+        if (row.level === 'country') {
+            // Country cards: the subregion grid (Troy, 2026-07-22 — replaces the
+            // "Pick State/Département" dropdown). subregionGroup collapses the
+            // whole mount if this country has no subregion rows, so countries
+            // without geocoded subdivisions (CA, IT, GB…) stay clean.
+            mount.style.display = '';
+            mount.appendChild(el('div', HEADER,
+                'Records by ' + (row.subdivision_term || 'subregion')));
+            mount.appendChild(subregionGroup(row.geo_code));
+            return;
+        }
+
+        // Subregion and off-world cards carry no stats panel: their records
+        // panel is the reports table mounted directly below this node.
+        // Collapse rather than leave an empty bordered box.
+        mount.style.display = 'none';
+        mount.style.minHeight = '0';
+    }
+
+    // ---- The INSTITUTIONS index card (Troy, 2026-07-24) ----------------------
+    // Tiles by nation, the Catalogue recipe exactly: flag · name · count.
+    // Counts aggregate client-side from one bounded REST fetch (145 rows).
+    // A nation tile expands an inline list of that nation's institutions;
+    // each row announces its INST-#### (the shell flies + opens the card).
+    var instRows = null;
+    function getInstitutions() {
+        if (!instRows) {
+            instRows = fetch(SUPABASE_URL + '/rest/v1/institutions?select=gislink,name,inst_type,status,iso_country&order=name.asc&limit=1000', {
+                headers: { apikey: ANON_KEY, Authorization: 'Bearer ' + ANON_KEY }
+            }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+              .catch(function (e) { instRows = null; throw e; });
+        }
+        return instRows;
+    }
+    function renderInstDash(mount) {
+        mount.textContent = 'Loading institutions…';
+        getInstitutions().then(function (rows) {
+            mount.innerHTML = '';
+            var byIso = {};
+            rows.forEach(function (r) {
+                var k = r.iso_country || '??';
+                (byIso[k] = byIso[k] || []).push(r);
             });
-            tabRow.appendChild(b);
+            var wrap = el('div', GRID);
+            var detail = el('div', 'margin-top:8px;display:none;');
+            Object.keys(byIso).sort(function (a, b) { return byIso[b].length - byIso[a].length; })
+                .forEach(function (iso) {
+                    var pill = makeRegionPill(iso, iso === '??' ? 'Unlisted' : countryName(iso), byIso[iso].length);
+                    // Repurpose the click: expand this nation's list, not a GEO
+                    // nav. cloneNode strips the GEO listeners (deliberate) and
+                    // the hover pair with them — re-add the hover.
+                    var fresh = pill.cloneNode(true);
+                    fresh.addEventListener('mouseenter', function () { fresh.style.background = AMBER.hoverBg; fresh.style.borderColor = 'rgba(255,176,0,0.4)'; });
+                    fresh.addEventListener('mouseleave', function () { fresh.style.background = 'rgba(42,44,49,0.5)'; fresh.style.borderColor = '#3B3E43'; });
+                    fresh.addEventListener('click', function () {
+                        detail.style.display = 'block';
+                        detail.innerHTML = '';
+                        detail.appendChild(el('div', MUTED, (iso === '??' ? 'Unlisted' : countryName(iso)) + ' — ' + byIso[iso].length + ' institutions'));
+                        byIso[iso].forEach(function (r) {
+                            var row = el('div', 'padding:5px 9px;margin-top:3px;background:rgba(42,44,49,0.5);border:1px solid #3B3E43;border-radius:3px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;');
+                            row.appendChild(el('span', 'font:12px "Chakra Petch",sans-serif;color:#E0E9F1;min-width:0;', r.name));
+                            row.appendChild(el('span', 'flex:0 0 auto;font:10px "IBM Plex Mono",monospace;color:#94989F;', (r.status === 'defunct' ? 'defunct' : (r.inst_type || ''))));
+                            row.addEventListener('mouseenter', function () { row.style.borderColor = 'rgba(255,176,0,0.4)'; });
+                            row.addEventListener('mouseleave', function () { row.style.borderColor = '#3B3E43'; });
+                            row.addEventListener('click', function () { announce(r.gislink); });
+                            detail.appendChild(row);
+                        });
+                        try { detail.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
+                    });
+                    wrap.appendChild(fresh);
+                });
+            mount.appendChild(wrap);
+            mount.appendChild(detail);
+            requestAnimationFrame(function () { swapOverflowingNames(wrap); });
+        }).catch(function (e) {
+            mount.textContent = 'Institutions unavailable.';
+            console.warn('[VegaVault] institutions dash failed:', e);
         });
-        tabsWrap.appendChild(tabRow);
-        content.appendChild(TABS[0][1]());
-        tabsWrap.appendChild(content);
-        mount.appendChild(tabsWrap);
     }
 
     function scan() {
+        document.querySelectorAll('.vv-inst-dash:not([data-vv-init])').forEach(function (mount) {
+            mount.setAttribute('data-vv-init', 'true');
+            renderInstDash(mount);
+        });
         document.querySelectorAll('.vv-region-dash:not([data-vv-init])').forEach(function (mount) {
             mount.setAttribute('data-vv-init', 'true');
-            mount.style.minHeight = '120px';
-            mount.textContent = 'Loading stats…';
             var geo = mount.getAttribute('data-geo');
+            // The mount ships hidden (display:none). render() reveals it only for the
+            // Catalog (WORLD) and country cards; state/county/off-world cards stay
+            // hidden — no "Loading stats…" flash before the panel would collapse. The
+            // title-bar count still lands: the mount hydrates regardless, and
+            // injectTitleCount touches the title bar, not the (hidden) panel.
             getDash(geo).then(function (row) {
                 resolvedRows[geo] = row;
                 render(mount, row);
                 injectTitleCount(mount, row);
-            }).catch(function (e) { mount.textContent = 'Stats unavailable.'; console.warn('[VegaVault] dashboard failed:', geo, e); });
+            }).catch(function (e) {
+                // Keep the Catalog's failure visible (the earlier "Stats unavailable"
+                // regression); other cards stay hidden rather than surface an error box.
+                if (geo === 'WORLD') { mount.style.display = ''; mount.style.minHeight = '120px'; mount.textContent = 'Stats unavailable.'; }
+                console.warn('[VegaVault] dashboard failed:', geo, e);
+            });
         });
         // Title-bar counts get dropped whenever TW re-renders a title widget -
         // re-inject for every already-initialized mount (no-op when present).

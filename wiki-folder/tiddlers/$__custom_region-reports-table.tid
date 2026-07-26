@@ -1,5 +1,5 @@
 created: 20260717000000000
-modified: 20260717000000000
+modified: 20260721000000000
 tags: $:/tags/RawMarkup
 title: $:/custom/region-reports-table
 type: text/vnd.tiddlywiki
@@ -11,34 +11,58 @@ type: text/vnd.tiddlywiki
     // ------------------------------------------------------------------------
     // Vega Vault — region reports table (native renderer).
     // Watches the story river for <div class="vv-region-reports" data-geo="…">
-    // mounts (emitted by materialized region cards + the baked Catalogue card,
-    // beneath the stats dashboard) and hydrates each into a paginated,
-    // sortable/filterable "file-system" listing of the records in that region.
-    // The off-world cards' .vv-ow-list is the visual precedent; regions hold
-    // hundreds–thousands of records, so this pages against Supabase (PostgREST
-    // offset/limit + count=exact) rather than baking a static list.
+    // mounts (emitted by materialized region cards + the baked Catalogue card)
+    // and hydrates each into a paginated, sortable/filterable listing of the
+    // records in that region.
     //
     // Data source is uap_records DIRECTLY (matching region-pills' recordFetcher,
     // NOT visible_uap_records). If the GEIPAN hide-switchboard is ever re-armed
     // this table would leak hidden rows — same pre-existing risk as the pills.
+    //
+    // 2026-07-21 (Troy): reduced to the three columns that carry meaning at a
+    // glance — Title, Types, Date. File №, Source and Location came out: the
+    // gislink is an internal id the row already navigates by, Source is the
+    // REPORTING agency (which is the *other* axis of the app — see the
+    // deconfliction work — and is still reachable as a filter), and
+    // location_name was sparse enough to render "—" across whole sources.
+    // Rows are padding-free and capped at 12/page so the list reads as a
+    // manifest rather than a spreadsheet.
     // ------------------------------------------------------------------------
 
     var SUPABASE_URL = 'https://sdrueohedxvmagtrfmfd.supabase.co';
     var ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNkcnVlb2hlZHh2bWFndHJmbWZkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM5MTU1NzYsImV4cCI6MjA5OTQ5MTU3Nn0.9p-uF8NSf7RVDE28dtb8zzNaF97sbRpR0drSYlW3U5A';
 
-    var PAGE = 25;
+    var PAGE = 12;
+    // COMPACT MODE. Below this many records the table sheds its chrome — search
+    // box, both filter selects, the column headers and the pager — and renders
+    // as a plain list. Three controls that filter nothing and a pager for a
+    // single page read as scaffolding, not as furniture.
+    //
+    // Added for the off-world cards (7/7/6 records), but it is NOT an off-world
+    // special case and deliberately so: most countries in the archive hold under
+    // ten records, and every one of them had the same problem. One rule, keyed
+    // on the count rather than on the region.
+    //
+    // Safe against feedback: compact mode hides the filters, so in compact mode
+    // q/source/type are always empty and res.total is always the unfiltered
+    // total. The mode cannot oscillate.
+    var COMPACT_MAX = 10;
+    // The load choreography has to be perceptible even when Supabase answers in
+    // 40 ms, so the amber state is held for a floor before the green swap.
+    var MIN_LOAD_MS = 480;
 
     // Display names follow "Country | Agency" (D-022). war-gov + blue-book share
     // one label — one US Department of War source, queried as a union. Prefer the
     // dashboard's shared map when it's loaded; keep a local fallback in case this
     // script's mount fires before vega-dashboard sets window.vvDash.
     var SOURCE_LABELS = {
-        'war-gov': 'United States | Department of War',
+        'war-gov': 'United States | All-domain Anomaly Resolution Office (AARO)',
         'blue-book': 'United States | Department of War',
         'geipan': 'France | Centre National d\'Études Spatiales',
         'canada-lac': 'Canada | Library and Archives Canada',
         'italy-am': 'Italy | Aeronautica Militare',
         'uk-tna': 'United Kingdom | Ministry of Defence',
+        'chile-sefaa': 'Chile | SEFAA / DGAC',
     };
     function labelFor(key) {
         var m = (window.vvDash && window.vvDash.sourceLabels) || SOURCE_LABELS;
@@ -46,7 +70,9 @@ type: text/vnd.tiddlywiki
     }
 
     // One option per DISPLAY source; value = comma-joined source keys (the US
-    // entry carries both war-gov and blue-book → source=in.(…)).
+    // entry carries both war-gov and blue-book → source=in.(…)). chile-sefaa was
+    // missing here while the dashboard already had it — 249 Chile records had no
+    // filter entry (fixed 2026-07-21).
     var SOURCE_OPTS = [
         { val: '', label: 'All sources' },
         { val: 'war-gov,blue-book', key: 'war-gov' },
@@ -54,20 +80,30 @@ type: text/vnd.tiddlywiki
         { val: 'canada-lac', key: 'canada-lac' },
         { val: 'italy-am', key: 'italy-am' },
         { val: 'uk-tna', key: 'uk-tna' },
+        { val: 'chile-sefaa', key: 'chile-sefaa' },
     ];
     var TYPE_OPTS = ['', 'case', 'document', 'image', 'video', 'audio', 'file'];
 
-    // Columns — the fields densely populated across all six sources. gislink is
-    // the "File №" (typewritten). location_name is sparse (uk-tna files carry
-    // none) → renders "—". All map to real DB columns, so all sort server-side.
+    // Columns. `event_date` is the date of the INCIDENT (the same value the
+    // record cards print as their event date), not an accession/release date.
+    // Widths are the initial layout only — every column is drag-resizable.
     var COLS = [
-        { key: 'gislink',       label: 'File №',   cls: 'vv-rrt-id',   defDir: 'asc' },
-        { key: 'title',         label: 'Title',    cls: 'vv-rrt-ttl',  defDir: 'asc' },
-        { key: 'source',        label: 'Source',   cls: 'vv-rrt-src',  defDir: 'asc' },
-        { key: 'record_type',   label: 'Type',     cls: 'vv-rrt-typ',  defDir: 'asc' },
-        { key: 'event_date',    label: 'Date',     cls: 'vv-rrt-dat',  defDir: 'desc' },
-        { key: 'location_name', label: 'Location', cls: 'vv-rrt-loc',  defDir: 'asc' },
+        { key: 'title',       label: 'Title', cls: 'vv-rrt-ttl', defDir: 'asc',  w: null },
+        { key: 'record_type', label: 'Types', cls: 'vv-rrt-typ', defDir: 'asc',  w: 78 },
+        { key: 'event_date',  label: 'Date',  cls: 'vv-rrt-dat', defDir: 'desc', w: 100 },
     ];
+    var MIN_COL_PX = 56;
+
+    // record_type is one column today, but the card model allows a record to
+    // carry several kinds (a case WITH documents and imagery). Split on the
+    // usual separators so multiples render as separate chips the moment the
+    // data carries them — no schema change needed, no behaviour change while
+    // the value stays singular.
+    function typesOf(v) {
+        if (v == null) return [];
+        if (Array.isArray(v)) return v.map(String).map(function (s) { return s.trim(); }).filter(Boolean);
+        return String(v).split(/[,;|/]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+    }
 
     var MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
     // Military date style, matching the record cards ("26 OCT 1966"). event_date
@@ -93,8 +129,9 @@ type: text/vnd.tiddlywiki
 
     // Level inferred from the geo-code shape (avoids threading `level` through the
     // mount): WORLD → no filter; XX → country; XX-YY → subregion. Mirrors
-    // region-pills' geoFilter. Country reaches card-only records (uk-tna files
-    // all carry iso_country); subregion (region_code) exists for US + FR only.
+    // region-pills' geoFilter. These filter on iso_country / region_code, i.e.
+    // WHERE THE INCIDENT HAPPENED — not who reported it. That distinction is the
+    // whole point of the region axis; the reporting agency is the source filter.
     function geoFilterFor(geo) {
         if (!geo || geo === 'WORLD') return '';
         if (/^[A-Z]{2}$/.test(geo)) return '&iso_country=eq.' + encodeURIComponent(geo);
@@ -115,10 +152,11 @@ type: text/vnd.tiddlywiki
 
     // PostgREST page fetch: count=exact returns the total in the Content-Range
     // header (the anon sb() helpers elsewhere discard headers, so read it here
-    // BEFORE .json()).
+    // BEFORE .json()). gislink is still selected — the row navigates by it even
+    // though it no longer has a column.
     function fetchPage(st) {
         var url = SUPABASE_URL + '/rest/v1/uap_records' +
-            '?select=gislink,title,event_date,source,record_type,location_name' +
+            '?select=gislink,title,event_date,record_type' +
             geoFilterFor(st.geo) + sourceFilterFor(st.source) + typeFilterFor(st.type) + searchFilterFor(st.q) +
             '&order=' + st.sort + '.' + st.dir + '.nullslast' +
             '&limit=' + PAGE + '&offset=' + (st.page * PAGE);
@@ -143,13 +181,55 @@ type: text/vnd.tiddlywiki
 
     var states = new WeakMap();
 
+    // Drag-to-resize. The grip swallows mousedown/click so it can never reach
+    // the <th>'s sort handler.
+    function addGrip(th, idx, st) {
+        var grip = el('span', 'vv-rrt-grip');
+        grip.style.cssText = 'position:absolute;top:0;right:0;width:8px;height:100%;' +
+            'cursor:col-resize;user-select:none;touch-action:none;';
+        grip.setAttribute('aria-hidden', 'true');
+        var startX = 0, startW = 0;
+        function pt(ev) { return ev.touches && ev.touches[0] ? ev.touches[0].clientX : ev.clientX; }
+        function onMove(ev) {
+            if (ev.cancelable) ev.preventDefault();
+            st.cols[idx].style.width = Math.max(MIN_COL_PX, startW + (pt(ev) - startX)) + 'px';
+        }
+        function onUp() {
+            document.removeEventListener('mousemove', onMove);
+            document.removeEventListener('mouseup', onUp);
+            document.removeEventListener('touchmove', onMove);
+            document.removeEventListener('touchend', onUp);
+            document.body.style.cursor = '';
+        }
+        function onDown(ev) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            startX = pt(ev);
+            startW = th.getBoundingClientRect().width;
+            document.addEventListener('mousemove', onMove);
+            document.addEventListener('mouseup', onUp);
+            document.addEventListener('touchmove', onMove, { passive: false });
+            document.addEventListener('touchend', onUp);
+            document.body.style.cursor = 'col-resize';
+        }
+        grip.addEventListener('mousedown', onDown);
+        grip.addEventListener('touchstart', onDown, { passive: false });
+        grip.addEventListener('click', function (ev) { ev.stopPropagation(); });
+        th.appendChild(grip);
+    }
+
     function buildShell(mount, st) {
         mount.textContent = '';
         var wrap = el('div', 'vv-rrt-wrap');
+        st.wrap = wrap;   // paint() toggles .is-compact on it
 
-        // Header: REPORTS label + filter controls.
+        // Header: the live status word + blinking ellipsis, then the filters.
         var head = el('div', 'vv-rrt-head');
-        head.appendChild(el('span', 'vv-rrt-title', 'REPORTS'));
+        st.title = el('span', 'vv-rrt-title', 'Loading Reports:');
+        st.dots = el('span', 'vv-rrt-dots', '');
+        head.appendChild(st.title);
+        head.appendChild(st.dots);
+
         var filters = el('div', 'vv-rrt-filters');
 
         var search = el('input', 'vv-rrt-search');
@@ -164,7 +244,7 @@ type: text/vnd.tiddlywiki
         filters.appendChild(search);
 
         var srcSel = el('select', 'vv-rrt-sel');
-        srcSel.setAttribute('aria-label', 'Filter by source');
+        srcSel.setAttribute('aria-label', 'Filter by reporting source');
         SOURCE_OPTS.forEach(function (o) {
             var opt = el('option', null, o.val ? labelFor(o.key) : o.label);
             opt.value = o.val;
@@ -186,13 +266,24 @@ type: text/vnd.tiddlywiki
         head.appendChild(filters);
         wrap.appendChild(head);
 
-        // Table.
+        // Table. table-layout:fixed + a <colgroup> is what makes the columns
+        // independently resizable; the Title col is left auto so it absorbs
+        // whatever the other two give back.
         var scroll = el('div', 'vv-rrt-scroll');
         var table = el('table', 'vv-rrt');
+        var cg = document.createElement('colgroup');
+        st.cols = COLS.map(function (c) {
+            var col = document.createElement('col');
+            if (c.w) col.style.width = c.w + 'px';
+            cg.appendChild(col);
+            return col;
+        });
+        table.appendChild(cg);
+
         var thead = el('thead');
         var htr = el('tr');
         st.ths = {};
-        COLS.forEach(function (c) {
+        COLS.forEach(function (c, i) {
             var th = el('th', 'vv-rrt-th ' + c.cls);
             th.appendChild(el('span', 'vv-rrt-th-lbl', c.label));
             var arrow = el('span', 'vv-rrt-arrow');
@@ -206,11 +297,13 @@ type: text/vnd.tiddlywiki
             }
             th.addEventListener('click', sortBy);
             th.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); sortBy(); } });
+            addGrip(th, i, st);
             st.ths[c.key] = { th: th, arrow: arrow };
             htr.appendChild(th);
         });
         thead.appendChild(htr);
         table.appendChild(thead);
+
         var tbody = el('tbody', 'vv-rrt-body');
         // Delegated row navigation.
         tbody.addEventListener('click', function (ev) {
@@ -256,6 +349,31 @@ type: text/vnd.tiddlywiki
         st.tbody.appendChild(tr);
     }
 
+    // Amber "Loading Reports:" with a cycling ellipsis while the page is in
+    // flight; the tbody is emptied so the incoming rows read as an arrival.
+    function startLoading(st) {
+        st.title.textContent = 'Loading Reports:';
+        st.title.classList.remove('is-ready');
+        st.dots.classList.remove('is-ready');
+        st.tbody.textContent = '';
+        var n = 0;
+        clearInterval(st.dotTimer);
+        st.dots.textContent = '';
+        st.dotTimer = setInterval(function () {
+            n = (n + 1) % 4;
+            st.dots.textContent = new Array(n + 1).join('.');
+        }, 210);
+    }
+
+    function stopLoading(st, ok) {
+        clearInterval(st.dotTimer);
+        st.dotTimer = null;
+        st.dots.textContent = '';
+        st.title.textContent = ok ? 'Available Records List:' : 'Records Unavailable';
+        st.title.classList.toggle('is-ready', !!ok);
+        st.dots.classList.toggle('is-ready', !!ok);
+    }
+
     function renderHeaders(st) {
         COLS.forEach(function (c) {
             var ref = st.ths[c.key];
@@ -265,45 +383,77 @@ type: text/vnd.tiddlywiki
         });
     }
 
+    function paint(st, res) {
+        st.total = res.total;
+        // Small regions lose the chrome. Guarded on the filters being empty so
+        // that a search NARROWING a big region to 3 hits keeps its search box —
+        // otherwise the control you just used would vanish under you.
+        if (st.wrap) {
+            st.wrap.classList.toggle('is-compact',
+                res.total <= COMPACT_MAX && !st.q && !st.source && !st.type);
+        }
+        var pages = Math.max(1, Math.ceil(res.total / PAGE));
+        st.tbody.textContent = '';
+        if (!res.rows.length) {
+            setStatusRow(st, (st.q || st.source || st.type) ? 'No matching records.' : 'No records in this region.');
+        } else {
+            res.rows.forEach(function (r, i) {
+                var tr = el('tr', 'vv-rrt-row');
+                tr.setAttribute('data-gislink', r.gislink || '');
+                tr.setAttribute('tabindex', '0');
+
+                var ttl = el('td', 'vv-rrt-ttl', r.title || '—');
+                if (r.title) ttl.title = r.title;
+                tr.appendChild(ttl);
+
+                var typTd = el('td', 'vv-rrt-typ');
+                var types = typesOf(r.record_type);
+                if (!types.length) typTd.textContent = '—';
+                else types.forEach(function (t) { typTd.appendChild(el('span', 'vv-rrt-type', t)); });
+                tr.appendChild(typTd);
+
+                tr.appendChild(el('td', 'vv-rrt-dat', fmtMil(r.event_date)));
+
+                // Cascade: rows drop in staggered rather than snapping in as a
+                // block. Inline so it needs no keyframes in the stylesheet.
+                tr.style.opacity = '0';
+                tr.style.transform = 'translateY(-6px)';
+                st.tbody.appendChild(tr);
+                (function (row, idx) {
+                    requestAnimationFrame(function () {
+                        row.style.transition = 'opacity .26s ease, transform .26s ease';
+                        row.style.transitionDelay = (idx * 32) + 'ms';
+                        row.style.opacity = '1';
+                        row.style.transform = 'none';
+                    });
+                })(tr, i);
+            });
+        }
+        st.info.textContent = 'page ' + (st.page + 1) + ' / ' + pages +
+            ' · ' + res.total.toLocaleString() + ' file' + (res.total === 1 ? '' : 's');
+        st.prev.disabled = st.page <= 0;
+        st.next.disabled = st.page >= pages - 1;
+    }
+
     function refresh(mount) {
         var st = states.get(mount);
         if (!st) return;
         renderHeaders(st);
         var token = ++st.token;   // drop stale responses when filters change fast
-        setStatusRow(st, 'Loading…');
+        var t0 = Date.now();
+        startLoading(st);
         st.prev.disabled = true; st.next.disabled = true;
         fetchPage(st).then(function (res) {
             if (token !== st.token) return;
-            st.total = res.total;
-            var pages = Math.max(1, Math.ceil(res.total / PAGE));
-            st.tbody.textContent = '';
-            if (!res.rows.length) {
-                setStatusRow(st, st.q || st.source || st.type ? 'No matching records.' : 'No records in this region.');
-            } else {
-                res.rows.forEach(function (r) {
-                    var tr = el('tr', 'vv-rrt-row');
-                    tr.setAttribute('data-gislink', r.gislink || '');
-                    tr.setAttribute('tabindex', '0');
-                    tr.appendChild(el('td', 'vv-rrt-id', r.gislink || '—'));
-                    var ttl = el('td', 'vv-rrt-ttl', r.title || '—');
-                    if (r.title) ttl.title = r.title;
-                    tr.appendChild(ttl);
-                    tr.appendChild(el('td', 'vv-rrt-src', labelFor(r.source)));
-                    tr.appendChild(el('td', 'vv-rrt-typ', r.record_type || '—'));
-                    tr.appendChild(el('td', 'vv-rrt-dat', fmtMil(r.event_date)));
-                    var loc = el('td', 'vv-rrt-loc', r.location_name || '—');
-                    if (r.location_name) loc.title = r.location_name;
-                    tr.appendChild(loc);
-                    st.tbody.appendChild(tr);
-                });
-            }
-            st.info.textContent = 'page ' + (st.page + 1) + ' / ' + pages +
-                ' · ' + res.total.toLocaleString() + ' file' + (res.total === 1 ? '' : 's');
-            st.prev.disabled = st.page <= 0;
-            st.next.disabled = st.page >= pages - 1;
+            setTimeout(function () {
+                if (token !== st.token) return;   // re-check: a filter may have moved during the floor
+                stopLoading(st, true);
+                paint(st, res);
+            }, Math.max(0, MIN_LOAD_MS - (Date.now() - t0)));
         }).catch(function (e) {
             if (token !== st.token) return;
             console.warn('[VegaVault] reports table failed:', st.geo, e);
+            stopLoading(st, false);
             setStatusRow(st, 'Records unavailable.');
             st.info.textContent = '';
         });
@@ -313,7 +463,7 @@ type: text/vnd.tiddlywiki
         document.querySelectorAll('.vv-region-reports:not([data-vv-init])').forEach(function (mount) {
             mount.setAttribute('data-vv-init', 'true');
             var geo = mount.getAttribute('data-geo');
-            var st = { geo: geo, sort: 'event_date', dir: 'desc', page: 0, q: '', source: '', type: '', total: 0, token: 0 };
+            var st = { geo: geo, sort: 'event_date', dir: 'desc', page: 0, q: '', source: '', type: '', total: 0, token: 0, dotTimer: null };
             states.set(mount, st);
             buildShell(mount, st);
             refresh(mount);

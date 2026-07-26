@@ -65,3 +65,6 @@ dataSets/sources/uap-disclosure-archive/
 
 # Verification harness run reports (timestamped, regenerated per run)
 scripts/output/
+
+# summary-generation scratch (batch inputs/outputs; packs are the source of truth)
+dataSets/uap/summaries/_work/

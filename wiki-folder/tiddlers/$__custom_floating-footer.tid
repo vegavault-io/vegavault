@@ -6,10 +6,21 @@ type: text/vnd.tiddlywiki
 (function() {
     'use strict';
 
-    // Subtle floating footer at the bottom of the wiki view. Every pill asks
-    // the PARENT frame (index.html) to open the matching centered popup or
-    // the Oracle chat — the popups live in the parent so they center over
-    // the whole screen (globe + wiki panes), not just the wiki column.
+    // The app-level buttons — About / App / Help / Terms — injected into the
+    // CATALOGUE CARD's TITLE BAR (Troy, 2026-07-25). They briefly lived in the
+    // card footer, and before that in a position:fixed globe strip that showed
+    // only while the Oracle chat was open — but these are app chrome, and the
+    // app's home card title bar is where chrome belongs, visible whether or not
+    // the chat is up.
+    //
+    // The mount is the Catalogue's .tc-titlebar; the row (.vv-cat-links) is
+    // inserted just before the .tc-tiddler-controls cluster (so it never nests
+    // inside the fold-area button). TW re-renders drop foreign nodes; scan()
+    // re-injects — the same survive-the-river pattern as the region pills.
+    //
+    // Every pill except Arcade asks the PARENT frame (index.html) to open the
+    // matching centered popup — the popups live in the parent so they center
+    // over the whole screen (globe + wiki panes), not just the wiki column.
 
     var inIframe = window.parent !== window;
 
@@ -24,17 +35,26 @@ type: text/vnd.tiddlywiki
         window.parent.postMessage(msg, '*');
     }
 
-    function createFooter() {
-        if (document.getElementById('vv-floating-footer')) return;
-        var footer = document.createElement('div');
-        footer.id = 'vv-floating-footer';
-        // One right-justified line of compact pills along the bottom-right edge of
-        // the wiki pane. The footer is fixed inside the wiki iframe, so it hugs the
-        // wiki's right edge (the Split gutter on desktop) — clear of the Oracle chat
-        // FAB, which sits in the parent frame's far bottom-right. Copyright + Early
-        // Release status moved into the About popup; per-card edits moved to the
-        // Edit button on each card.
-        footer.innerHTML =
+    // No Arcade button here (Troy, 2026-07-22): the topbar ARCADE pill is the
+    // one route in. Two entrances to a side room made it read like a feature
+    // of the archive; the openArcadePanel() sidebar-driver went with it.
+
+    function findCatalogueFrame() {
+        var frames = document.querySelectorAll('.tc-tiddler-frame');
+        for (var i = 0; i < frames.length; i++) {
+            if (frames[i].getAttribute('data-tiddler-title') === 'Catalogue') return frames[i];
+        }
+        return null;
+    }
+
+    function inject() {
+        var frame = findCatalogueFrame();
+        if (!frame || frame.querySelector('.vv-cat-links')) return;
+        var titlebar = frame.querySelector('.tc-titlebar');
+        if (!titlebar) return;   // the title bar always renders; never create one
+        var row = document.createElement('div');
+        row.className = 'vv-cat-links';
+        row.innerHTML =
             '<button type="button" class="ff-btn" data-action="about" title="About Vega Vault">' +
                 '<span>About</span>' +
             '</button>' +
@@ -45,21 +65,9 @@ type: text/vnd.tiddlywiki
             '<button type="button" class="ff-btn" data-action="help" title="Get help &amp; report issues">' +
                 '<span>Help</span>' +
             '</button>' +
-            '<button type="button" class="ff-btn" data-action="terms" title="Terms of Service &amp; Privacy">Terms</button>' +
-            '<button type="button" class="ff-btn" data-action="credits" title="Credits &amp; Attributions">Credits</button>';
-        document.body.appendChild(footer);
-
-        // The pills ride with the Oracle chat: visible only while the chat panel is open,
-        // hidden when it collapses to the mascot FAB. Start hidden inside the app shell and
-        // ask the parent for the live state (the footer loads after the parent's chat).
-        // NB: toggle the .ff-hidden class, NOT inline display — the base rule is
-        // `display: flex !important`, which an inline style can't override.
-        if (inIframe) {
-            footer.classList.add('ff-hidden');
-            sendToParent('request-chat-state');
-        }
-
-        footer.addEventListener('click', function(e) {
+            '<button type="button" class="ff-btn" data-action="terms" title="Terms of Service &amp; Privacy">Terms</button>';
+        /* Credits folded into About, 2026-07-24 — the button is gone. */
+        row.addEventListener('click', function(e) {
             var btn = e.target.closest('.ff-btn');
             var action = btn ? btn.getAttribute('data-action') : null;
             if (!action) return;
@@ -70,22 +78,25 @@ type: text/vnd.tiddlywiki
                 case 'get-app':       sendToParent('open-getapp-modal'); break;
                 case 'help':          sendToParent('open-chat', { chips: 'help' }); break;
                 case 'terms':         sendToParent('open-terms-modal'); break;
-                case 'credits':       sendToParent('open-credits-modal'); break;
+
             }
         });
+        // Sit the buttons in the title bar, just before the controls cluster
+        // (save/share/close) so they can't nest inside the fold-area button.
+        var controls = titlebar.querySelector('.tc-tiddler-controls');
+        if (controls) titlebar.insertBefore(row, controls);
+        else titlebar.appendChild(row);
     }
 
-    // Show the pills only while the Oracle chat is open (parent broadcasts this).
-    window.addEventListener('message', function (e) {
-        if (!e || !e.data || e.data.type !== 'chat-open-state') return;
-        var f = document.getElementById('vv-floating-footer');
-        if (f) f.classList.toggle('ff-hidden', !e.data.open);
-    });
-
+    function init() {
+        var river = document.querySelector('.tc-story-river') || document.body;
+        new MutationObserver(inject).observe(river, { childList: true, subtree: true });
+        inject();
+    }
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', createFooter);
+        document.addEventListener('DOMContentLoaded', init);
     } else {
-        createFooter();
+        init();
     }
 })();
 </script>

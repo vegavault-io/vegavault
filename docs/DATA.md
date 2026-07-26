@@ -35,8 +35,10 @@ The full six-criterion gate and current verdicts: [dataSets/SOURCES.md](../dataS
 | `institutions` | 145 | UAP/SETI organisations, programmes, observatories | Compiled; each entry links to its official page | `build-institutions.mjs` |
 | `regions` | 168 | World → countries-with-records → all US states / FR départements (table mirrors `regions.json` exactly, D-019) | ISO 3166 + Natural Earth | `build-regions.mjs` |
 
-Record counts live on the Catalog card and in [dataSets/SOURCES.md](../dataSets/SOURCES.md); do not
-hardcode totals here. Card bodies follow [COMPLIANCE.md](../COMPLIANCE.md) §2; public-domain body packs
+**Record counts have exactly one authority: the Catalog card**, which reads `vw_region_dashboard` live
+(D-078). Do not hardcode totals here, and do not treat
+[dataSets/SOURCES.md](../dataSets/SOURCES.md) as a count authority — it is an *evaluation register* whose
+count column carries upstream units (cases, files, pages) that do not equal shipped records. Card bodies follow [COMPLIANCE.md](../COMPLIANCE.md) §2; public-domain body packs
 are committed under `dataSets/uap/card-bodies/`, rights-reserved packs are DB-only.
 
 ---

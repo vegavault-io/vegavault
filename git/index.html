@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Vega Vault</title>
+    <title>Vega Vault — Declassified UAP Records on a 3D Globe</title>
 
     <!-- PWA Manifest -->
     <link rel="manifest" href="manifest.json">
@@ -11,7 +11,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="ATLAS">
+    <meta name="apple-mobile-web-app-title" content="VegaVault">
     <link rel="icon" type="image/svg+xml" href="icons/icon-v2.svg">
     <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -19,7 +19,7 @@
 
     <!-- Social sharing / Open Graph (preview card for every shared link;
          hash fragments never reach the server, so this is site-wide) -->
-    <meta name="description" content="A worldwide globe of free, open, public-domain knowledge — pinned to the map.">
+    <meta name="description" content="Declassified UAP records from seven government archives, mapped on an interactive 3D globe. Every record cites and links back to its source. Free and open source.">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Vega Vault">
     <meta property="og:title" content="Vega Vault">
@@ -34,6 +34,45 @@
     <meta name="twitter:title" content="Vega Vault">
     <meta name="twitter:description" content="Declassified UAP records on an interactive 3D globe.">
     <meta name="twitter:image" content="https://vegavault.io/social-card.png">
+
+    <!-- Structured data. Deliberately carries NO record total: the Catalog card
+         (vw_region_dashboard) is the one count authority (D-078), and a number
+         baked here would drift the moment a source is rebuilt. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://vegavault.io/#website",
+          "url": "https://vegavault.io/",
+          "name": "Vega Vault",
+          "description": "Declassified UAP records from seven government archives, mapped on an interactive 3D globe. Every record cites its source.",
+          "inLanguage": "en",
+          "isAccessibleForFree": true
+        },
+        {
+          "@type": "Dataset",
+          "@id": "https://vegavault.io/#dataset",
+          "name": "Vega Vault UAP record atlas",
+          "description": "Normalized records of reported unidentified anomalous phenomena drawn from government and institutional archives. Each record keeps its source identifier and links back to the holding archive.",
+          "url": "https://vegavault.io/",
+          "isAccessibleForFree": true,
+          "creator": { "@type": "Organization", "name": "Vega Vault", "url": "https://vegavault.io/" },
+          "keywords": ["UAP", "UFO", "declassified records", "government archives", "Project Blue Book", "GEIPAN", "open data"],
+          "hasPart": [
+            { "@type": "Dataset", "name": "US Department of War — PURSUE releases" },
+            { "@type": "Dataset", "name": "USAF Project Blue Book — unknowns" },
+            { "@type": "Dataset", "name": "GEIPAN / CNES (France) — unexplained + insufficient-data cases" },
+            { "@type": "Dataset", "name": "Library and Archives Canada — Canada's UFOs" },
+            { "@type": "Dataset", "name": "Aeronautica Militare (Italy)" },
+            { "@type": "Dataset", "name": "UK Ministry of Defence via The National Archives" },
+            { "@type": "Dataset", "name": "SEFAA / DGAC (Chile)" }
+          ]
+        }
+      ]
+    }
+    </script>
 
     <!-- Resource hints for faster loading -->
     <link rel="preconnect" href="https://cesium.com" crossorigin>
@@ -1373,6 +1412,17 @@
             text-align: center;
         }
 
+        /* The grip rides ON TOP OF the chat strip while the strip is up (Troy,
+           2026-07-25). At bottom:20% it sat level with the MIDDLE of the
+           terminal and read as a chat control rather than the split handle.
+           Two offsets because the strip has two heights: 234px normally, and
+           min(316px, 62vh) while the welcome is up (see .chat-panel). Chat
+           closed, it keeps the old lower-third position — there is nothing to
+           clear. .gutter-horizontal is the side-by-side (desktop) gutter; the
+           stacked mobile split draws .gutter-vertical and is untouched. */
+        body:has(.chat-panel.open) .gutter-horizontal::after { bottom: 246px; }
+        body:has(.chat-panel.open .chat-welcome) .gutter-horizontal::after { bottom: calc(min(316px, 62vh) + 12px); }
+
         .gutter-horizontal.viewer-active::after {
             opacity: 0.8;
             background: rgba(255, 176, 0, 0.45);
@@ -1838,6 +1888,29 @@
         #fc-pretopbar .tc-topbar-location-btn:hover { background: rgba(255, 176, 0, 0.10); }
         #fc-pretopbar .tc-topbar-btn svg { width: 20px; height: 20px; }
         #fc-pretopbar .tc-topbar-btn-home svg { width: 20px; height: 20px; fill: none; stroke: #C3C7CD; stroke-width: 2; opacity: 0.85; }
+        /* ARCADE pill replica (2026-07-23): same bordered pill + centred LED as
+           the wiki topbar's (stylesheet ~1028). Amber blink only pre-boot — the
+           hue cycling is wiki-side and arrives with the real pill. */
+        #fc-pretopbar .tc-tab-arcade {
+            position: relative; display: inline-flex; align-items: center;
+            padding: 2px 9px; margin: 0 0 0 2px; background: transparent;
+            border: 1px solid #3B3E43; border-radius: 3px; cursor: pointer;
+            color: #C3C7CD; font: 600 10.5px 'Chakra Petch', system-ui, sans-serif;
+            letter-spacing: .06em; text-transform: uppercase; flex-shrink: 0;
+        }
+        #fc-pretopbar .tc-tab-arcade:hover { color: rgba(255,176,0,0.87); border-color: rgba(255,176,0,0.5); }
+        #fc-pretopbar .tc-arcade-led-dot {
+            position: absolute; left: 50%; top: 50%; width: 5px; height: 5px;
+            margin: -2.5px 0 0 -2.5px; border-radius: 50%;
+            background: rgba(255, 176, 0, 0.9);
+            box-shadow: 0 0 6px 1px rgba(255, 176, 0, 0.55);
+            animation: fcPreArcadeLed 1.3s ease-in-out infinite;
+            pointer-events: none;
+        }
+        @keyframes fcPreArcadeLed { 0%, 100% { opacity: 0.16; } 50% { opacity: 0.82; } }
+        @media (prefers-reduced-motion: reduce) {
+            #fc-pretopbar .tc-arcade-led-dot { animation: none; opacity: 0.5; }
+        }
         /* Location pin: 20px, translucent-red body with an evenodd cutout + navy outline (matches production) */
         #fc-pretopbar .tc-topbar-location-btn svg { width: 20px; height: 20px; opacity: 1; stroke-width: 2; }
         #fc-pretopbar .tc-topbar-location-btn .tc-location-icon-rest path { fill: rgba(255, 176, 0, 0.45); fill-rule: evenodd; stroke: rgba(195, 199, 205, 0.92); stroke-width: 2; }
@@ -1876,7 +1949,12 @@
            transparent with 0 border (verified via getComputedStyle on the baked
            wiki); only the icons read. Exclude the logo, which also carries
            .tc-topbar-tab-btn. */
-        #fc-pretopbar .tc-topbar-tab-btn:not(.tc-topbar-home-btn) {
+        /* :not(.tc-tab-arcade) too: this rule's specificity beats the Arcade
+           pill's own (the :not() args count), and it was flattening the pill
+           to a bare 24px box — the "Arcade" label overflowed onto the left
+           cluster's buttons (Troy, 2026-07-24). The pill keeps its bordered
+           width from the .tc-tab-arcade rule above. */
+        #fc-pretopbar .tc-topbar-tab-btn:not(.tc-topbar-home-btn):not(.tc-tab-arcade) {
             position: relative; display: inline-flex; align-items: center; justify-content: center;
             /* 24px flush box (no side margin) so the right cluster shares the
                left cluster's exact 24px pitch — matches the production fix. */
@@ -2182,13 +2260,27 @@
            ================================ */
 
         /* Chat FAB Button */
+        /* The floating launcher disc is retired. The chat is opened from the
+           mascot on the Catalogue card's title bar (in the wiki) and from the
+           topbar wordmark — both persistent, neither floating over content.
+           A disc pinned bottom-left sat on the arcade poster shelf and on the
+           record table; "it's in the way all the time" was the report. The
+           element and its JS stay (the panel still adds/removes .open on it
+           harmlessly); only its box is gone. The panel closes with its own Hide
+           button. In arcade mode there is no chat chrome at all. */
+        .chat-fab { display: none !important; }
+
         .chat-fab {
             position: fixed;
             bottom: calc(24px + env(safe-area-inset-bottom, 0));
             /* Always loads in the bottom-LEFT corner (drag still works per-session). */
             left: calc(24px + env(safe-area-inset-left, 0));
-            width: 52px;
-            height: 52px;
+            /* Doubled (was 52px). The launcher IS the catalog card's mascot now
+               — the same #fc-mascot tilted globe — and at 52px that read as a
+               generic chat blob rather than as this product's mark. The bubble
+               and its bottom-left tail stay, so it still says "chat". */
+            width: 104px;
+            height: 104px;
             /* No pill — the chat-bubble map icon IS the button. Background only appears
                when open (behind the close X). */
             background: transparent;
@@ -2209,9 +2301,22 @@
         .chat-fab:active { transform: scale(0.94); }
         .chat-fab.dragging { transition: none; cursor: grabbing; opacity: 0.92; }
 
+        /* The arcade poster shelf owns the bottom-left while it is open. The
+           launcher fades out and stops taking the pointer so the card under it
+           is clickable; it comes straight back when the shelf closes. Opacity
+           rather than display:none so it reads as yielding, not as vanishing. */
+        body.vv-arcade-choosing .chat-fab {
+            opacity: 0;
+            pointer-events: none;
+        }
+
         /* When the panel is open the icon swaps to the close X — give it a small pill
            backdrop so the X reads and stays tappable without the surrounding bubble. */
+        /* Open, the icon is a close X, not the mascot — so the doubled box would
+           be a large empty amber ring. Back to the compact affordance. */
         .chat-fab.open {
+            width: 52px;
+            height: 52px;
             background: rgba(42, 44, 49, 0.50);
             border: 1px solid rgba(255, 176, 0, 0.35);
             box-shadow: 0 0 18px rgba(255, 176, 0, 0.15);
@@ -2225,8 +2330,8 @@
         /* The multicolor chat-bubble icon fills the button; its own drop-shadow gives it
            lift on any background (no pill needed). */
         .chat-fab .chat-icon {
-            width: 50px;
-            height: 50px;
+            width: 100px;
+            height: 100px;
             overflow: visible;
             filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.32));
         }
@@ -2254,27 +2359,47 @@
         /* Chat Panel */
         .chat-panel {
             position: fixed;
-            bottom: calc(96px + env(safe-area-inset-bottom, 0));
-            left: calc(24px + env(safe-area-inset-left, 0));
+            /* Fallbacks only: on desktop positionPanel() pins the strip to the
+               live #split-wiki rect (left/width/bottom inline) every open,
+               drag and resize. */
+            bottom: 0;
+            left: 0;
             width: 380px;
-            max-width: calc(100vw - 48px);
-            height: 500px;
+            max-width: 100vw;
+            /* 334px − 30% (Troy, 2026-07-23) — a strip, not a pane. */
+            height: 234px;
             max-height: calc(100vh - 140px);
-            /* Near-opaque washed slate so chat text never fights the globe behind it
-               (blur kept as belt-and-suspenders for the residual 6% translucency) */
-            background: rgba(33, 35, 39, 0.94);
-            -webkit-backdrop-filter: blur(11px) saturate(1.06);
-            backdrop-filter: blur(11px) saturate(1.06);
-            border: 1px solid rgba(255, 176, 0, 0.24);
-            border-radius: 3px;
-            box-shadow: 0 0 0 1px rgba(4, 5, 7, 0.4), 0 18px 40px -22px rgba(0, 0, 0, 0.85);
+            /* …except while the WELCOME is up: then it holds the whole thing —
+               four tour rows, three quick-starts, the AI note — with no scrolling
+               on first load (Troy, 2026-07-25). See the :has() rule below; it
+               drops back to 234px the moment the welcome node is removed. */
+            /* A TERMINAL, not a floating card (Troy, 2026-07-22): solid black
+               to the edges, washed with the app's horizontal scanlines (same
+               1px-on/3px-off ~3% recipe as .vv-field in games/_arcade.css) so
+               it reads as a powered CRT strip rather than a sheet of paper.
+               Solid means no backdrop blur — there is nothing to blur through. */
+            background:
+                repeating-linear-gradient(to bottom,
+                    rgba(150, 172, 196, 0.032) 0 1px, transparent 1px 4px),
+                #000000;
+            /* Layer-2 violet, not amber. Amber is the app's VERB — active / live
+               / selected — and an idle panel wearing it competes with every
+               control that has actually earned it. Not alert red either: this
+               panel is not a warning. #9C9CFF says "a layer floating over the
+               archive", which is exactly what the Oracle is. Edge-to-edge, so
+               only the top edge carries a rule — a strip has no sides. */
+            border: none;
+            border-top: 1px solid rgba(156, 156, 255, 0.32);
+            border-radius: 0;
+            box-shadow: 0 -18px 40px -22px rgba(0, 0, 0, 0.85);
             font-family: 'Chakra Petch', 'Public Sans', sans-serif;
             z-index: 1099;
             display: flex;
             flex-direction: column;
             overflow: hidden;
             opacity: 0;
-            transform: translateY(20px) scale(0.95);
+            /* A strip slides up from its bottom edge; it does not zoom. */
+            transform: translateY(14px);
             visibility: hidden;
             transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
         }
@@ -2284,6 +2409,12 @@
             transform: translateY(0) scale(1);
             visibility: visible;
         }
+        /* Fit the welcome whole on EVERY form factor (Troy, 2026-07-25) — desktop
+           overflowed by ~108px too. vh-capped for short windows; mobile portrait
+           repeats this in its own block, and mobile LANDSCAPE keeps its 234px
+           strip (that rule is !important) because a short viewport has no room.
+           If :has() is unsupported the panel stays 234px and simply scrolls. */
+        .chat-panel:has(.chat-welcome) { height: min(316px, 62vh); }
 
         /* Chat Header — no bar; mascot + title float transparently over the tinted panel */
         /* Slim ribbon (just the "Hide" label tall) that doubles as the panel's drag handle. */
@@ -2307,28 +2438,29 @@
         }
         .chat-header.dragging { cursor: grabbing; }
 
+        /* A red X, the close-family idiom — not a "HIDE" word button
+           (Troy, 2026-07-24). */
         .chat-close {
-            background: none;
-            border: none;
-            color: #C3C7CD;
+            background: rgba(232, 106, 92, 0.12);
+            border: 1px solid rgba(232, 106, 92, 0.32);
+            color: #E86A5C;
             cursor: pointer;
-            padding: 3px 9px;
+            padding: 2px 8px;
             border-radius: 3px;
             display: flex;
             align-items: center;
             justify-content: center;
             font-family: 'IBM Plex Mono', monospace;
-            font-weight: 600;
-            font-size: 10px;
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-            opacity: 0.85;
+            font-weight: 700;
+            font-size: 12px;
+            line-height: 1;
+            opacity: 0.9;
             transition: opacity 0.2s, background 0.2s;
         }
 
         .chat-close:hover {
             opacity: 1;
-            background: rgba(255, 176, 0, 0.10);
+            background: rgba(232, 106, 92, 0.22);
         }
 
         .chat-close svg {
@@ -2343,7 +2475,7 @@
             padding: 8px 9px;
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 3px;   /* was 6 — tighter exchange (2026-07-25) */
         }
 
         .chat-messages::-webkit-scrollbar {
@@ -2359,30 +2491,38 @@
             border-radius: 3px;
         }
 
-        /* Chat Message Bubbles */
+        /* Chat messages read as a TERMINAL EXCHANGE, not bubbles (Troy,
+           2026-07-24): plain text on the panel's black, full width, mono.
+           The user's lines lead with the same `>` prompt as the input row;
+           the agent answers in a slightly different phosphor. */
         .chat-message {
-            max-width: 88%;
-            padding: 6px 10px;
-            border-radius: 3px;
-            font-size: 13px;
-            line-height: 1.35;
+            max-width: 100%;
+            padding: 0;
+            border: none;
+            background: transparent;
+            border-radius: 0;
+            /* 1.5 line-height put a visible gap between every wrapped line of an
+               answer — a terminal prints tighter than that (Troy, 2026-07-25:
+               "way too much space between rows of text"). */
+            font: 12.5px/1.28 "IBM Plex Mono", Consolas, monospace;
             word-wrap: break-word;
         }
+        /* The record-id chips must not re-inflate the rows they sit in. */
+        .chat-message a.vv-record-link { line-height: 1.15; padding: 0 3px; }
 
         .chat-message.user {
-            align-self: flex-end;
-            background: linear-gradient(135deg, #4D5158 0%, #333539 100%);
-            color: #ECEEF0;
-            border-bottom-right-radius: 3px;
+            align-self: stretch;
+            color: #9BA3AD;
+        }
+        .chat-message.user::before {
+            content: '> ';
+            color: rgba(255, 176, 0, 0.87);
+            font-weight: 700;
         }
 
         .chat-message.assistant {
-            align-self: flex-start;
-            background: #2C2E33;
-            color: #CDD1D6;
-            border: 1px solid #44474D;
-            border-bottom-left-radius: 4px;
-            box-shadow: none;
+            align-self: stretch;
+            color: #CFE8D6;   /* the agent's phosphor — a shade greener than the user's slate */
         }
 
         .chat-message.assistant strong {
@@ -2403,17 +2543,38 @@
             text-decoration-style: solid;
         }
 
-        /* Typing indicator */
+        /* A record id the agent names — amber, because opening a record is the
+           app's live VERB, and boxed so it reads as a control in a dense table
+           (Troy, 2026-07-25). */
+        .chat-message a.vv-record-link {
+            display: inline-block;
+            padding: 0 4px;
+            border: 1px solid rgba(255, 176, 0, 0.35);
+            border-radius: 3px;
+            color: rgba(255, 176, 0, 0.92);
+            font-family: 'IBM Plex Mono', ui-monospace, monospace;
+            font-size: 0.95em;
+            line-height: 1.35;
+            text-decoration: none;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+        .chat-message a.vv-record-link:hover {
+            background: rgba(255, 176, 0, 0.16);
+            border-color: rgba(255, 176, 0, 0.7);
+            color: #FFC24D;
+        }
+
+        /* Typing indicator — terminal idiom, no bubble */
         .chat-typing {
             display: flex;
             align-items: center;
             gap: 4px;
-            padding: 12px 16px;
-            background: #2A2C31;
-            border-radius: 3px;
-            border-bottom-left-radius: 4px;
+            padding: 3px 0;
+            background: transparent;
+            border-radius: 0;
             align-self: flex-start;
-            box-shadow: none;
         }
 
         /* Worded "thinking" status (replaces the old animated dots; the dot/typingBounce
@@ -2495,8 +2656,11 @@
            line as Hide. Kept in normal flow so it sizes the ribbon naturally and never
            overhangs the messages area. */
         .chat-header-mascot {
-            width: 26px;
-            height: 26px;
+            /* 32px = the Catalogue title-bar mascot's rendered size (24pt in
+               the wiki stylesheet). Same creature, same size, both frames
+               (Troy, 2026-07-22). */
+            width: 32px;
+            height: 32px;
             flex-shrink: 0;
             /* Nudge down 2px from the vertical center so the top inset (~5px) sits about
                halfway toward the ~7px left inset, instead of hugging the top edge. */
@@ -2506,42 +2670,67 @@
             filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
         }
 
-        /* Chat Input Area */
+        /* Chat Input Area — a command line, not a form field (Troy, 2026-07-22).
+           Amber prompt glyph, bare monospace entry on black, amber caret. The
+           box chrome (border, fill, focus ring) is gone: on a terminal the
+           LINE is the affordance, and the blinking caret is the focus state. */
         .chat-input-area {
             display: flex;
             align-items: center;
             gap: 8px;
-            padding: 6px 9px;
-            background: rgba(27, 29, 33, 0.85);
-            border-top: 1px solid #3B3E43;
+            padding: 8px 14px;
+            background: #000000;
+            border-top: 1px solid #24262B;
             flex-shrink: 0;
+        }
+
+        .chat-prompt {
+            flex: 0 0 auto;
+            font: 600 14px 'IBM Plex Mono', ui-monospace, monospace;
+            color: rgba(255, 176, 0, 0.87);
+            user-select: none;
+            pointer-events: none;
         }
 
         .chat-input {
             flex: 1;
-            padding: 8px 13px;
-            background: #212327;
-            color: #E9EBEE;
-            border: 1px solid #4D5158;
-            border-radius: 3px;
+            padding: 6px 0;
+            background: transparent;
+            color: rgba(255, 207, 126, 0.95);
+            caret-color: #FFB000;
+            border: none;
+            border-radius: 0;
             font-size: 13px;
+            letter-spacing: 0.02em;
             outline: none;
-            transition: border-color 0.2s, box-shadow 0.2s;
-            font-family: 'Chakra Petch', -apple-system, sans-serif;
+            font-family: 'IBM Plex Mono', ui-monospace, monospace;
         }
 
         .chat-input:focus {
-            border-color: rgba(255, 176, 0, 0.87);
-            box-shadow: 0 0 0 3px rgba(255, 176, 0, 0.12);
+            outline: none;
         }
 
         .chat-input::placeholder {
-            color: #71757C;
+            color: #5A5E66;
+        }
+
+        /* A terminal caret, not an ellipsis (Troy, 2026-07-25): the empty input
+           shows a blinking "|". ::placeholder can't be animated on its own, so the
+           whole (empty) input is faded on a step timer — it holds only the
+           placeholder glyph, and the moment the reader types, :placeholder-shown
+           stops matching and the animation is off. */
+        @keyframes vvCaretBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+        .chat-input:placeholder-shown {
+            animation: vvCaretBlink 1.06s step-end infinite;
+        }
+        .chat-input:placeholder-shown::placeholder {
+            color: rgba(255, 176, 0, 0.8);
+            font-weight: 600;
         }
 
         .chat-send {
-            width: 40px;
-            height: 40px;
+            width: 34px;
+            height: 34px;
             border-radius: 50%;
             background: linear-gradient(135deg, rgba(255, 176, 0, 0.87) 0%, #D9820F 100%);
             border: none;
@@ -2578,9 +2767,12 @@
            its base navy-tint pill in both modes — the multicolor map-bubble icon reads on any
            background — so the launcher never renders amber. */
         html.app-dark .chat-panel {
-            background: rgba(33, 35, 39, 0.94);
-            border-color: rgba(255, 176, 0, 0.24);
-            box-shadow: 0 0 0 1px rgba(4, 5, 7, 0.4), 0 18px 40px -22px rgba(0, 0, 0, 0.85);
+            background:
+                repeating-linear-gradient(to bottom,
+                    rgba(150, 172, 196, 0.032) 0 1px, transparent 1px 4px),
+                #000000;
+            border-color: rgba(156, 156, 255, 0.32);
+            box-shadow: 0 -18px 40px -22px rgba(0, 0, 0, 0.85);
         }
 
         html.app-dark .chat-header {
@@ -2588,7 +2780,7 @@
             border-bottom: none;
             color: #C3C7CD;
         }
-        html.app-dark .chat-close { color: #C3C7CD; }
+        html.app-dark .chat-close { color: #E86A5C; }
 
         html.app-dark .chat-message.user {
             background: linear-gradient(135deg, #4D5158 0%, #333539 100%);
@@ -2626,15 +2818,17 @@
         }
         html.app-dark .chat-welcome-note a { color: #99CCFF; }
 
+        /* Terminal strip: the command line is black in BOTH themes — a CRT does
+           not have a light mode (2026-07-22). */
         html.app-dark .chat-input-area {
-            background: rgba(27, 29, 33, 0.55);
-            border-top-color: #3B3E43;
+            background: #000000;
+            border-top-color: #24262B;
         }
 
         html.app-dark .chat-input {
-            background: #212327;
-            border-color: #4D5158;
-            color: #E9EBEE;
+            background: transparent;
+            border-color: transparent;
+            color: rgba(255, 207, 126, 0.95);
         }
 
         html.app-dark .chat-input:focus {
@@ -2688,39 +2882,50 @@
            keyboard-open state). Keyed off the shell's body classes set by updateLayout(),
            NOT a width media query, so it applies regardless of the wide landscape width. */
         body.mobile-mode.landscape-mode .chat-panel.open {
-            top: calc(8px + env(safe-area-inset-top, 0)) !important;
-            left: calc(8px + env(safe-area-inset-left, 0)) !important;
-            right: calc(8px + env(safe-area-inset-right, 0)) !important;
+            /* A bottom STRIP here too (Troy, 2026-07-23) — the full-screen
+               sheet is gone; the terminal rises from the screen's bottom edge
+               in every orientation. */
+            top: auto !important;
+            left: 0 !important;
+            right: 0 !important;
             bottom: 0 !important;
             padding-bottom: env(keyboard-inset-height, 0px) !important; /* lift input above keys */
             width: auto !important;
             max-width: none !important;
-            height: auto !important;
-            max-height: none !important;
-            border-radius: 3px !important;
+            height: 234px !important;
+            max-height: 70vh !important;
+            border-radius: 0 !important;
         }
 
         /* Mobile responsive */
         @media (max-width: 480px) {
             .chat-panel {
-                /* was 88px — sit 50% closer to the FAB (FAB top is 68px, so the gap
-                   shrinks from 20px to 10px). */
-                bottom: calc(78px + env(safe-area-inset-bottom, 0));
-                right: 12px;
-                left: 12px;
+                /* Bottom edge of the SCREEN, full width (2026-07-23) — the
+                   floating corner card is gone in every mode. */
+                bottom: 0;
+                right: 0;
+                left: 0;
                 width: auto;
                 max-width: none;
-                height: calc(60vh - 100px);
+                height: 234px;
             }
+            /* While the WELCOME is on screen the panel grows to hold it whole —
+               all four tour rows, the three quick-starts and the AI note, with no
+               scrolling on first load (Troy, 2026-07-25). The moment the reader
+               sends anything the welcome node is removed and the panel drops back
+               to its 234px conversation height. vh-capped for short screens; if
+               :has() is unsupported the panel simply stays 234px and scrolls. */
+            .chat-panel:has(.chat-welcome) { height: min(316px, 62vh); }
 
             .chat-fab {
                 bottom: calc(16px + env(safe-area-inset-bottom, 0));
                 /* Mobile matches the desktop bottom-LEFT default. */
                 left: calc(16px + env(safe-area-inset-left, 0));
                 right: auto;
-                width: 52px;
-                height: 52px;
+                width: 104px;
+                height: 104px;
             }
+            .chat-fab.open { width: 52px; height: 52px; }
         }
 
         /* ============================================================
@@ -2755,6 +2960,27 @@
     </style>
 </head>
 <body>
+    <!-- The app is a 3D globe: to a crawler (or a reader with JS off) the shell is
+         otherwise empty, which is a large part of why the site was hard to find at
+         all. This is the only prose a non-JS visitor gets, so it says plainly what
+         the atlas is and where the records come from. No totals — the Catalog card
+         is the one count authority (D-078). -->
+    <noscript>
+        <div style="max-width:44rem;margin:0 auto;padding:2rem 1.25rem;color:#C3C7CD;background:#1B1D21;font:15px/1.6 system-ui,sans-serif;">
+            <h1 style="color:#E9EBEE;font-size:1.5rem;">Vega Vault</h1>
+            <p><strong>A public atlas of declassified UAP records on an interactive 3D globe.</strong>
+               Vega Vault normalizes government and institutional records of reported unidentified anomalous
+               phenomena into one schema and maps each record with a card that cites and links back to its
+               source archive.</p>
+            <p>Records are drawn from the US Department of War (PURSUE releases), USAF Project Blue Book
+               unknowns, GEIPAN/CNES in France, Library and Archives Canada, Italy's Aeronautica Militare,
+               the UK Ministry of Defence via The National Archives, and Chile's SEFAA/DGAC. Only records
+               whose disposition is unexplained or insufficient-data are shown; identified cases are excluded.</p>
+            <p>The globe requires JavaScript and WebGL. Source code and data pipelines are open:
+               <a href="https://github.com/vegavault-io/vegavault" style="color:#99CCFF;">github.com/vegavault-io/vegavault</a>.
+               Rights questions and corrections: <a href="mailto:team@vegavault.io" style="color:#99CCFF;">team@vegavault.io</a>.</p>
+        </div>
+    </noscript>
     <div id="vv-texture" aria-hidden="true"></div>
     <!-- Shared loader mascot (Vega Vault tilted globe); referenced via <use href="#fc-mascot">
          by every loading screen + the chat header so the icon is defined once.
@@ -2817,6 +3043,15 @@
                 <button type="button" class="tc-topbar-tab-btn tc-tab-fullscreen" data-pre="fullscreen" title="Toggle fullscreen" aria-label="Toggle fullscreen">
                     <span class="tc-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3 M21 8V5a2 2 0 0 0-2-2h-3 M3 16v3a2 2 0 0 0 2 2h3 M16 21h3a2 2 0 0 0 2-2v-3"/></svg></span>
                 </button>
+                <!-- ARCADE replica — RIGHT cluster, between Fullscreen and Map,
+                     where the real topbar puts it (it used to sit at the end of
+                     the LEFT cluster and its label overflowed onto Share/Starred;
+                     Troy, 2026-07-24). Static amber blink pre-boot; the wiki's
+                     own pill does the shuffled-bag hue cycling once it renders. -->
+                <button type="button" class="tc-topbar-tab-btn tc-tab-arcade" data-pre="arcade" title="Arcade — six diversions for the long watch" aria-label="Arcade">
+                    <span class="tc-tab-label">Arcade</span>
+                    <i class="tc-arcade-led-dot"></i>
+                </button>
                 <button type="button" class="tc-topbar-tab-btn tc-tab-map" data-pre="map" title="Show/hide map" aria-label="Show/hide map">
                     <span class="tc-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="9" ry="4"/><path d="M12 3v18"/></svg></span>
                 </button>
@@ -2851,11 +3086,67 @@
     <!-- TiddlyWiki Container -->
     <div id="split-wiki" class="split">
         <iframe id="wikiFrame" src="vegavaultwiki.html" title="Vega Vault" loading="eager" allowfullscreen allow="fullscreen; geolocation"></iframe>
+            <!-- A selected arcade game takes over this pane. Empty until one is
+                 launched; torn back down to about:blank on exit so no game loop
+                 or AudioContext outlives its panel. -->
+            <div id="arcade-stage">
+                <iframe id="arcade-frame" title="Arcade" allow="autoplay" sandbox="allow-scripts allow-same-origin"></iframe>
+                <!-- The parent's half of the game's control row: the exit X,
+                     sharing the row with the game's own buttons. It lives HERE,
+                     in the parent, not in each game — one implementation that no
+                     game can forget to add, cannot style inconsistently, and that
+                     still works if a game throws. A VAULT pill used to sit beside
+                     it calling the identical exit(); two controls doing one thing
+                     just crowded the row on a phone. -->
+                <div id="arcade-bar">
+                    <button type="button" id="arcade-exit" aria-label="Exit to the archive" title="Exit to the archive">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+                    </button>
+                </div>
+            </div>
     </div>
 
     <!-- Cesium Container -->
     <div id="split-cesium" class="split">
         <div id="cesiumContainer"></div>
+        <!-- THE MOON. The globe's route to the lunar views, off to the side of
+             Earth. DOM, not a Cesium entity, on purpose (D-044.1): this is a
+             navigation control and it has to be reachable at EVERY viewport.
+             The cislunar ring it replaces was a Cesium entity and measured only
+             52% on-screen in the 70/30 portrait split, where the globe pane is a
+             390x231 strip shorter than Earth's own radius. A control that is
+             sometimes off-screen is not a control. It also stays out of the
+             lunar-mode hide sweep for free, being outside the scene. -->
+        <!-- The Moon nav BUTTONS are gone (Troy, 2026-07-23: "instead of a
+             button, can the moon just be right next to earth?"). The Moon is a
+             textured sphere entity parked beside Earth now, wearing its own
+             folder chip — lunar nav is a click on the scene, like every other
+             navigation (space.js initLunarWorld, D-066). -->
+        <!-- The Catalogue footer's buttons, MIRRORED to the globe pane while the
+             chat terminal is open (Troy, 2026-07-23) — the terminal covers the
+             wiki pane's bottom, which is exactly where those buttons live.
+             z-index 4 keeps this under the listing boards (z 5), like the nav
+             chips. Get Involved is the one wiki-bound action: it closes the
+             chat and opens the Catalogue's own band, because its content lives
+             there and nowhere else. -->
+        <!-- #vv-globe-links removed 2026-07-25: the four content links (Get Involved /
+             Research Library / Institutions / In the News) now ride in the chat panel's
+             own header (.chat-header-nav); the app chrome (About / App / Help / Terms)
+             moved to the Catalogue card's title bar (floating-footer.tid). -->
+
+        <!-- Arcade banner. Chrome over the globe pane, NOT a Cesium entity: the
+             globe's entity budget is for records, not for a caption. One markup
+             shape for all six games — they differ only by accent hue and
+             strapline (see ARCADE_BANNER below). Hidden until a game launches. -->
+        <div id="arcade-banner" hidden aria-hidden="true">
+            <div class="arcade-banner-row">
+                <span class="arcade-banner-code"></span>
+                <span class="arcade-banner-sep"></span>
+                <span class="arcade-banner-strap"></span>
+            </div>
+            <div class="arcade-banner-stage"></div>
+            <div class="arcade-banner-rail"><i></i></div>
+        </div>
         <!-- Jobs Panel: in-app replacement for the Cesium globe when the user opens
              the Job Board. Shows on top of the Cesium pane with display:block; the
              pane swap is driven by openJobsPanel/closeJobsPanel below. -->
@@ -3064,7 +3355,70 @@
                 </section>
             </div>
         </div>
+
+        <!-- Record viewer: opens a record's external source IN this pane (D-044)
+             instead of a new tab. Frames the target where the source allows it;
+             falls back to an open-at-source card where X-Frame-Options refuses. -->
+        <div id="record-viewer" hidden>
+            <header class="jobs-panel-header record-viewer-header">
+                <div class="record-viewer-title" aria-live="polite"></div>
+                <a class="record-viewer-dl" hidden target="_blank" rel="noopener noreferrer" aria-label="Download this file" title="Download">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                </a>
+                <button type="button" class="board-close-x record-viewer-close" aria-label="Close, show map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
+            </header>
+            <div class="record-viewer-body">
+                <iframe class="record-viewer-frame" title="Source document" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups allow-forms"></iframe>
+                <div class="record-viewer-loading" hidden><span class="record-viewer-spinner"></span>Loading document…</div>
+                <div class="record-viewer-fallback" hidden>
+                    <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#71757C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                    <p class="record-viewer-fallback-msg">This source doesn’t allow embedding.</p>
+                    <a class="record-viewer-fallback-open" target="_blank" rel="noopener noreferrer">Open at the source ↗</a>
+                </div>
+            </div>
+        </div>
     </div>
+
+    <style>
+        /* Record viewer (D-044) — an 8th overlay in the Cesium pane, same species as
+           the board panels (absolute, fills the pane, above the globe). Amber theme,
+           hardcoded hex (VV-ICD-001). */
+        #record-viewer { position: absolute; inset: 0; z-index: 6; display: flex;
+            flex-direction: column; background: #16181C; }
+        #record-viewer[hidden] { display: none; }
+        .record-viewer-header { display: flex; align-items: center; gap: 8px; }
+        .record-viewer-title { flex: 1 1 auto; min-width: 0; overflow: hidden;
+            text-overflow: ellipsis; white-space: nowrap;
+            font: 600 12px "IBM Plex Mono", monospace; letter-spacing: .04em;
+            text-transform: uppercase; color: #C3C7CD; }
+        .record-viewer-dl { display: inline-flex; align-items: center; justify-content: center;
+            width: 26px; height: 26px; border-radius: 3px; color: rgba(255,176,0,0.87);
+            border: 1px solid #4D5158; background: #212327; text-decoration: none; flex: 0 0 auto; }
+        .record-viewer-dl:hover { border-color: rgba(255,176,0,0.87); background: #2A2C31; }
+        .record-viewer-body { position: relative; flex: 1 1 auto; min-height: 0; background: #0E1013; }
+        .record-viewer-frame { position: absolute; inset: 0; width: 100%; height: 100%;
+            border: 0; background: #fff; }
+        .record-viewer-loading { position: absolute; inset: 0; display: flex; gap: 10px;
+            align-items: center; justify-content: center; background: #0E1013; color: #94989F;
+            font: 500 12px "IBM Plex Mono", monospace; letter-spacing: .06em; text-transform: uppercase; }
+        .record-viewer-loading[hidden] { display: none; }
+        .record-viewer-spinner { width: 16px; height: 16px; border-radius: 50%;
+            border: 2px solid #3B3E43; border-top-color: rgba(255,176,0,0.87);
+            animation: vv-rv-spin .7s linear infinite; }
+        @keyframes vv-rv-spin { to { transform: rotate(360deg); } }
+        .record-viewer-fallback { position: absolute; inset: 0; display: flex;
+            flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+            padding: 24px; text-align: center; background: #16181C; }
+        .record-viewer-fallback[hidden] { display: none; }
+        .record-viewer-fallback-msg { margin: 0; color: #94989F;
+            font: 500 13px "Public Sans", sans-serif; max-width: 340px; }
+        .record-viewer-fallback-open { color: rgba(255,176,0,0.87); text-decoration: none;
+            font: 600 12px "IBM Plex Mono", monospace; letter-spacing: .04em;
+            text-transform: uppercase; border: 1px solid #4D5158; border-radius: 3px;
+            padding: 8px 14px; background: #212327; }
+        .record-viewer-fallback-open:hover { border-color: rgba(255,176,0,0.87); background: #2A2C31; }
+
+    </style>
 
     <!-- Chat FAB Button -->
     <!-- Oracle Navigator: launch onboarding, quick-start menu, action buttons, citations -->
@@ -3084,23 +3438,33 @@
         /* Over the loader the chat panel must be OPAQUE — otherwise the moving scanlines
            behind it bleed through the glass (80% bg) and read as rendering "in front of"
            the chat. Restores the glassy look once the loader is gone. */
-        /* Same slate as the settled .chat-panel — an old navy #0A0F17 here made
-           the chat load blue and then snap to slate when the overlay cleared. */
+        /* BLACK, like the settled strip. This block once carried the old slate
+           rgba(33,35,39,0.98) from the glass era — and since it applies while
+           the loading overlay is up, the terminal LOADED slate and then snapped
+           to black the moment the overlay cleared. That was the exact class of
+           bug its own comment warned about (a navy here once made the chat load
+           blue). The panel is opaque black now, so the anti-bleed job needs no
+           colour of its own (Troy, 2026-07-23: "make it black from the start"). */
         body.oracle-onboarding .chat-panel,
         body:has(#loading-overlay:not(.hidden)) .chat-panel {
-            background-color: rgba(33, 35, 39, 0.98);
+            background-color: #000000;
             -webkit-backdrop-filter: none;
             backdrop-filter: none;
         }
         html.app-dark body.oracle-onboarding .chat-panel,
         html.app-dark body:has(#loading-overlay:not(.hidden)) .chat-panel {
-            background-color: rgba(33, 35, 39, 0.98);
+            background-color: #000000;
         }
 
         /* Start Here quick-start menu */
         /* Two-column quick-start grid — dense; falls back to one column when
            a label can't fit (narrow panel). */
-        .chat-quickstart { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 6px; }
+        /* TWO COLUMNS again (Troy, 2026-07-25). The 2x2 grid was dropped in
+           2026-07-23 because it "broke the top-to-bottom terminal cascade"; with
+           a fourth pill the column ran the welcome past the panel instead, and
+           the cascade still reads correctly because --vv-row follows DOM order,
+           which in a 2-col grid is reading order: left, right, next line. */
+        .chat-quickstart { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin-top: 6px; align-items: stretch; }
         .chat-quickstart-btn {
             display: flex; align-items: center; gap: 6px;
             text-align: left; padding: 5px 8px; border-radius: 3px;
@@ -3113,6 +3477,10 @@
         }
         @media (max-width: 420px) { .chat-quickstart { grid-template-columns: 1fr; } }
         .chat-quickstart-btn:hover { background: rgba(255, 176, 0, 0.10); }
+        /* The note wears the pill but is not one: no pointer, no hover lift, and
+           a dimmer ink so the eye still sorts it after the three real actions. */
+        .chat-quickstart-note { cursor: default; color: #94989F; background: rgba(51, 53, 57, 0.22); }
+        .chat-quickstart-note:hover { background: rgba(51, 53, 57, 0.22); }
         .chat-qs-ico { width: 16px; height: 16px; flex-shrink: 0; color: rgba(255, 176, 0, 0.87); }
 
         /* Navigation action buttons under an assistant message */
@@ -3131,23 +3499,20 @@
     </style>
 
     <button id="chat-fab" class="chat-fab" aria-label="ARCHIVIST assistant">
-        <!-- Vega Vault globe mascot in a chat bubble. The translucent "glass" bubble with the
-             bottom-left tail keeps the chat affordance; the tilted globe (same art as
-             #fc-mascot / the favicon) sits centered inside it. -->
-        <svg class="chat-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="none">
-            <clipPath id="vv-fab-below-top-lat">
-                <path d="M-6 8.5 L3.5 8.5 Q12 7 20.5 8.5 L30 8.5 L30 36 L-6 36 Z" transform="rotate(10 12 12)"/>
-            </clipPath>
+        <!-- The catalog card's mascot, in a chat bubble, at double size. The globe is no
+             longer hand-inlined here: it is <use href="#fc-mascot">, the SAME symbol the
+             catalog card and every loading screen draw, so the launcher cannot drift away
+             from the mark it is supposed to be. The translucent "glass" bubble with the
+             bottom-left tail is kept — that is what still says "chat".
+             96-unit viewBox = the old 48 doubled; the bubble path is the old one under
+             scale(2), and the mascot is placed 72x72 centred on the bubble's centre
+             (48,45), which lands its globe at ~2x the diameter it had before. -->
+        <svg class="chat-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none" stroke="none">
             <!-- Chat-bubble circle with bottom-left tail (translucent "glass" so the map shows through) -->
-            <path fill="rgba(51, 53, 57, 0.60)" stroke="#94989F" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round" d="M24 0.5 A22 22 0 1 1 13.67 41.92 L6.5 45 L7.15 36.65 A22 22 0 0 1 24 0.5 Z"></path>
-            <!-- Tilted globe, centered on the bubble (bubble center 24,22.5) -->
-            <g fill="none" stroke-width="1.5" stroke-linecap="round" transform="translate(7.2 5.7) scale(1.4)">
-                <g transform="rotate(-10 12 12)">
-                    <path d="M3.5 8.5 Q12 7 20.5 8.5 M3.5 15.5 Q12 17 20.5 15.5" stroke="#71757C" transform="rotate(10 12 12)"/>
-                    <circle cx="12" cy="12" r="9" stroke="#94989F"/>
-                    <ellipse cx="12" cy="12" rx="3.5" ry="9" stroke="rgba(255, 176, 0, 0.87)" clip-path="url(#vv-fab-below-top-lat)"/>
-                </g>
+            <g transform="scale(2)">
+                <path fill="rgba(51, 53, 57, 0.60)" stroke="#94989F" stroke-width="0.625" stroke-linejoin="round" stroke-linecap="round" d="M24 0.5 A22 22 0 1 1 13.67 41.92 L6.5 45 L7.15 36.65 A22 22 0 0 1 24 0.5 Z"></path>
             </g>
+            <use href="#fc-mascot" x="12" y="9" width="72" height="72"/>
         </svg>
         <!-- Close icon (shown when open) -->
         <svg class="close-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -3160,25 +3525,39 @@
     <div id="chat-panel" class="chat-panel">
         <div class="chat-header">
             <svg class="chat-header-mascot" viewBox="0 0 48 48" aria-hidden="true"><use href="#fc-mascot"/></svg>
-            <button id="chat-close" class="chat-close" aria-label="Hide chat">Hide</button>
+            <div class="chat-header-nav">
+                <button type="button" class="ff-btn" data-glink="involved">Get Involved</button>
+                <button type="button" class="ff-btn" data-glink="research">Research</button>
+                <button type="button" class="ff-btn" data-glink="institutions">Institutions</button>
+                <button type="button" class="ff-btn" data-glink="news">UAP News</button>
+            </div>
+            <button id="chat-close" class="chat-close" aria-label="Close chat">✕</button>
         </div>
         <div id="chat-messages" class="chat-messages">
             <div class="chat-welcome">
                 <div class="chat-tour" aria-label="Quick tour"></div>
                 <div class="chat-quickstart">
                     <button type="button" class="chat-quickstart-btn" data-quickstart="resources" data-prompt="I'd like to look up a location or incident."><svg class="chat-qs-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>Look up a location or incident</button>
-                    <button type="button" class="chat-quickstart-btn" data-quickstart="data" data-prompt="Which countries have the most UAP records, and from which sources?"><svg class="chat-qs-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>Explore the statistics</button>
                     <button type="button" class="chat-quickstart-btn" data-quickstart="howto" data-prompt="How do I use Vega Vault?"><svg class="chat-qs-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>How do I use this app?</button>
                     <button type="button" class="chat-quickstart-btn" data-quickstart="report" data-prompt="I'd like to report a problem or a correction."><svg class="chat-qs-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Report a problem</button>
+                    <!-- Same pill shape as its three neighbours, but a NOTE: the
+                         chat is already open when you can read it, so a button
+                         that reopens it would do nothing. <span>, not <button> —
+                         it must not take focus or advertise an action. -->
+                    <span class="chat-quickstart-btn chat-quickstart-note"><svg class="chat-qs-ico" viewBox="0 0 48 48" aria-label="mascot" role="img"><use href="#fc-mascot"/></svg>Tap any time to reopen this terminal</span>
                 </div>
-                <p class="chat-welcome-note">Answers are AI-generated and may be imperfect — please verify anything important. See our <a href="#" data-open-modal="terms-modal">Terms &amp; AI disclaimer</a>.</p>
+                <!-- AI disclaimer removed 2026-07-25: it already stands in the
+                     Terms (linked from the title bar), and the welcome is shorter
+                     without a paragraph restating it. -->
             </div>
         </div>
         <div class="chat-input-area">
-            <input type="text" id="chat-input" class="chat-input" placeholder="…" maxlength="1000" autocomplete="off">
+            <span class="chat-prompt" aria-hidden="true">&gt;</span>
+            <input type="text" id="chat-input" class="chat-input" placeholder="|" maxlength="1000" autocomplete="off">
             <button id="chat-send" class="chat-send" aria-label="Send message">
+                <!-- Old return key: the shaft with its left-turn arrowhead, filled. -->
                 <svg viewBox="0 0 24 24">
-                    <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                    <path d="M20 5v6a4 4 0 0 1-4 4H8.8l3.1 3.1-1.4 1.4L5 14l5.5-5.5 1.4 1.4L8.8 13H16a2 2 0 0 0 2-2V5z"/>
                 </svg>
             </button>
         </div>
@@ -3207,7 +3586,6 @@
         }
         .fc-modal.open { display: flex; }
         #terms-modal { width: min(640px, calc(100vw - 28px)); }
-        #credits-modal { width: min(480px, calc(100vw - 28px)); }
         #about-modal { width: min(480px, calc(100vw - 28px)); }
         .fc-modal-header { display: flex; align-items: center; gap: 8px; padding: 14px 16px 8px; flex-shrink: 0; }
         .fc-modal-title { font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 16px; color: #E9EBEE; margin-right: auto; letter-spacing: 0.03em; }
@@ -3239,6 +3617,30 @@
         .fc-modal-body ul { margin: 4px 0 4px 18px; padding: 0; }
         .fc-modal-body li { margin: 2px 0; }
         .fc-modal-body a { color: #99CCFF; }
+        /* Get Involved modal rows — dense terminal-adjacent list */
+        #community-modal { width: min(520px, calc(100vw - 28px)); }
+        .vv-comm-list { display: flex; flex-direction: column; gap: 2px; }
+        /* Group headers for the whole-directory view (2026-07-25) — the sub-group
+           is a quiet rule line over its links, the same register as a card's
+           section headers. */
+        .vv-comm-group + .vv-comm-group { margin-top: 12px; }
+        .vv-comm-group-head {
+            font: 600 10.5px 'IBM Plex Mono', ui-monospace, monospace;
+            letter-spacing: 0.1em; text-transform: uppercase;
+            color: rgba(255, 176, 0, 0.87);
+            border-bottom: 1px solid #3B3E43;
+            padding-bottom: 4px; margin-bottom: 5px;
+        }
+        .vv-comm-row {
+            display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+            gap: 2px 10px; padding: 6px 8px; border: 1px solid #3B3E43; border-radius: 3px;
+            text-decoration: none; transition: border-color .15s ease, background .15s ease;
+        }
+        .vv-comm-row:hover { border-color: rgba(255,176,0,0.5); background: rgba(255,176,0,0.06); }
+        .vv-comm-name { font: 600 12px 'Chakra Petch', sans-serif; color: #E0E9F1; }
+        .vv-comm-meta { font: 10px 'IBM Plex Mono', monospace; color: #94989F; text-align: right; align-self: center; }
+        .vv-comm-note { grid-column: 1 / -1; font: 10.5px 'Chakra Petch', sans-serif; color: #9BA3AD; }
+
         .fc-early-flag {
             color: #E86A5C; font-weight: 800; font-style: normal;
             text-transform: uppercase; letter-spacing: 0.07em;
@@ -3253,6 +3655,174 @@
             margin: 2px 4px 2px 0;
         }
         .fc-pill-link:hover { background: rgba(255, 176, 0, 0.12); }
+        /* ── Arcade stage ────────────────────────────────────────────────────
+           The arcade is NOT a modal. Its chooser is a drop-down sidebar panel
+           inside the wiki, and a selected game takes over the whole wiki pane.
+           #arcade-stage covers the WHOLE pane (inset 0), including the strip the
+           wiki topbar occupies. That used to be inset:32px so the topbar's VAULT
+           pill stayed reachable, which cost a second stacked bar: the wiki
+           topbar, then the game's own .vv-hud underneath it. ONE bar now — the
+           game's HUD IS the control bar, and the parent injects VAULT + the exit
+           X into that same row (#arcade-bar). A game still cannot cover its own
+           exit, because the exit moved into the row rather than the row moving
+           out of the way. */
+        #arcade-stage {
+            position: absolute;
+            inset: 0;
+            z-index: 20;
+            display: none;
+            background: #04070B;
+        }
+        body.vv-arcade-playing #arcade-stage { display: block; }
+        #arcade-frame { display: block; width: 100%; height: 100%; border: 0; background: transparent; }
+
+        /* The parent's half of the single control row. Sits over the game's HUD
+           at the right end; games/_arcade.css reserves the width back out of
+           .vv-hud's padding-right (html.vv-embedded), so the game's own Mute /
+           New / Reset stop short of these instead of landing underneath them.
+           The container is inert — only the buttons take the pointer — so the
+           empty stretch of HUD beside them still belongs to the game. */
+        #arcade-bar {
+            position: absolute;
+            top: 0; right: 0;
+            z-index: 3;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            height: 31px;              /* = .vv-hud min-height + its 1px rule */
+            padding: 0 10px;
+            pointer-events: none;
+        }
+        #arcade-bar > * { pointer-events: auto; }
+
+        /* Exit. Same red-circle grammar as .fc-modal-close, so "this closes the
+           thing you are in" reads identically everywhere in the app. In flow
+           inside #arcade-bar now — it was absolutely positioned top-right, which
+           put it ON TOP of the games' own right-aligned Mute/New buttons.
+           Sized up from 24px/0.62 when the VAULT pill was removed: as one of two
+           exits it could afford to recede, but it is now the ONLY pointer route
+           out of a game and has to be findable at a glance on a phone. */
+        #arcade-exit {
+            position: relative;
+            flex: 0 0 auto;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border-radius: 50%;
+            background: rgba(232, 106, 92, 0.12);
+            border: 1px solid rgba(232, 106, 92, 0.32);
+            color: #E86A5C;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+            transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+            opacity: 0.8;
+        }
+        #arcade-exit:hover { opacity: 1; background: rgba(232, 106, 92, 0.2); border-color: rgba(232, 106, 92, 0.6); }
+        #arcade-exit:focus-visible { opacity: 1; outline: none; border-color: #E86A5C; box-shadow: 0 0 0 2px rgba(232, 106, 92, 0.2); }
+        #arcade-exit svg { width: 13px; height: 13px; }
+
+        /* The globe-pane mirror of the Catalogue footer buttons — bottom of the
+           GLOBE pane, shown only while the chat terminal is open (it covers the
+           real ones). Same .ff-btn recipe the wiki uses, restated here because
+           the wiki's stylesheet cannot reach the shell. */
+        /* Chat-header nav — Get Involved / Research Library / Institutions / In the
+           News, one compact row between the mascot and the close X (2026-07-25;
+           replaces the removed #vv-globe-links globe strip). Font is tight so all
+           four fit the 380px panel on one non-wrapping row. */
+        .chat-header-nav {
+            display: flex; gap: 3px; align-items: center;
+            flex: 0 1 auto; flex-wrap: nowrap; min-width: 0;
+        }
+        .chat-header-nav .ff-btn {
+            display: inline-flex; align-items: center;
+            height: 18px; padding: 0 6px;
+            font: 600 8.5px 'Chakra Petch', sans-serif;
+            letter-spacing: 0.02em; text-transform: uppercase;
+            color: rgba(255, 176, 0, 0.62);
+            background: rgba(10, 13, 18, 0.72);
+            border: 1px solid rgba(255, 176, 0, 0.22);
+            border-radius: 3px; cursor: pointer;
+            line-height: 1; white-space: nowrap;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+        .chat-header-nav .ff-btn:hover {
+            background: rgba(255, 176, 0, 0.18);
+            color: rgba(255, 194, 77, 0.9);
+            border-color: rgba(255, 176, 0, 0.6);
+        }
+
+        /* ── Arcade banner over the globe pane ───────────────────────────────
+           ONE layout for all six games. A per-game hue arrives as the custom
+           property --g and tints exactly two things: the codename and the
+           progress rail. Everything else stays slate/amber, because six bespoke
+           banners would read as six different products and be six things to
+           maintain. Rendered from the same tokens as games/_arcade.css. */
+        #arcade-banner {
+            position: absolute;
+            top: 12px; left: 12px;
+            z-index: 12;                 /* above the canvas, below the chat FAB */
+            min-width: 168px; max-width: 244px;
+            padding: 7px 10px 8px;
+            background: rgba(27, 29, 33, 0.82);
+            border: 1px solid #3B3E43;
+            border-left: 2px solid var(--g, rgba(255, 176, 0, 0.87));
+            border-radius: 3px;
+            backdrop-filter: blur(5px);
+            pointer-events: none;        /* never steals a globe drag */
+            /* Servo motion, and it must be transform+opacity only: animating
+               size over a live WebGL canvas forces layout every frame. */
+            opacity: 0; transform: translateY(-5px);
+            transition: opacity 150ms cubic-bezier(0.2, 0.7, 0.2, 1),
+                        transform 150ms cubic-bezier(0.2, 0.7, 0.2, 1);
+        }
+        #arcade-banner[hidden] { display: none; }
+        #arcade-banner.is-in { opacity: 1; transform: translateY(0); }
+
+        .arcade-banner-row { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+        .arcade-banner-code {
+            font-family: 'IBM Plex Mono', ui-monospace, monospace;
+            font-size: 10px; font-weight: 600; letter-spacing: 0.14em;
+            text-transform: uppercase; white-space: nowrap;
+            color: var(--g, rgba(255, 176, 0, 0.87));
+        }
+        .arcade-banner-sep { flex: 0 0 1px; height: 9px; background: #3B3E43; }
+        .arcade-banner-strap {
+            font-family: 'IBM Plex Mono', ui-monospace, monospace;
+            font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase;
+            color: #94989F; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        /* The one value in the banner, so it gets the display face. */
+        .arcade-banner-stage {
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 13px; font-weight: 600; letter-spacing: 0.03em;
+            color: #E9EBEE; margin-bottom: 6px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .arcade-banner-rail {
+            height: 2px; border-radius: 2px; overflow: hidden;
+            background: rgba(59, 62, 67, 0.9);
+        }
+        .arcade-banner-rail > i {
+            display: block; height: 100%; width: 0;
+            background: var(--g, rgba(255, 176, 0, 0.87));
+            transform-origin: left center;
+            transition: width 150ms cubic-bezier(0.2, 0.7, 0.2, 1);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #arcade-banner, .arcade-banner-rail > i, #arcade-exit { transition: none; }
+        }
+        /* Portrait phones: the pane is short and the banner competes with the
+           board. Shrink it rather than hiding it — it is the only thing telling
+           the player what the globe is doing. */
+        @media (max-width: 560px) {
+            #arcade-banner { top: 8px; left: 8px; min-width: 140px; max-width: 190px; padding: 6px 8px 7px; }
+            .arcade-banner-stage { font-size: 12px; }
+        }
+
         /* Click-to-copy feedback on mailto pills/links — many users have no
            mail client configured, so the click also copies the address. */
         #fc-modal-layer a[href^="mailto:"] { cursor: copy; }
@@ -3314,13 +3884,25 @@
         .fc-getapp-is-mobile .fc-getapp-mobile  { display: block; }
         /* Auth modal */
         .fc-auth-banner {
-            display: flex; align-items: center; gap: 7px;
+            /* flex-start, not center: the banner quotes the record's TITLE, and a
+               title that wraps to three lines must not drag the star glyph to the
+               middle of the block. */
+            display: flex; align-items: flex-start; gap: 7px;
             margin: 2px 0 10px; padding: 8px 12px; border-radius: 3px;
             background: rgba(255, 176, 0, 0.08); border: 1px solid rgba(255, 176, 0, 0.35);
             color: rgba(255, 194, 77, 0.9); font-size: 12.5px; font-weight: 600;
         }
         .fc-auth-banner[hidden] { display: none; }
-        .fc-auth-banner svg { flex-shrink: 0; }
+        .fc-auth-banner svg { flex-shrink: 0; margin-top: 2px; }
+        /* WHY min-width: 0 (Troy, 2026-07-25 — "the case title escaping the
+           container it is in and the modal"). A flex item defaults to
+           min-width: auto, which refuses to shrink below its content's
+           min-content width. Archive titles carry long unbroken runs
+           ("2-5300-2-5399", "1948-1955-TS"), so the span demanded more width
+           than the 440px modal has and simply overflowed it — the text was
+           never given the chance to wrap. min-width: 0 lets it shrink;
+           overflow-wrap handles the runs that are still wider than a line. */
+        #fc-auth-banner-text { min-width: 0; overflow-wrap: anywhere; line-height: 1.4; }
         .fc-auth-input {
             display: block; width: 100%; box-sizing: border-box;
             margin: 0 0 8px; padding: 8px 10px; border-radius: 3px;
@@ -3399,12 +3981,25 @@
                 <button type="button" class="fc-modal-close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
             </div>
             <div class="fc-modal-body">
-                <p>Vega Vault maps the public archives of UAP reporting records - declassified government files, official investigations, and verified research databases - on an interactive 3D globe. Every record cites its source.</p>
-                <p>It is a <strong>non-commercial project for the public good</strong>: making primary-source records accessible to spark curiosity and critical thinking.</p>
-                <p>Vega Vault is <strong>open source</strong>: the code and data pipelines live on <a class="fc-pill-link" href="https://github.com/vegavault" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
-                <p>We're seeking <strong>developers, maintainers, and data curators</strong>. <a class="fc-pill-link" href="mailto:team@vegavault.io">Get in touch</a>.</p>
-                <p>Contact us at <a class="fc-pill-link" href="mailto:team@vegavault.io">team@vegavault.io</a> or through <button type="button" class="fc-pill-link" data-open-chat="inquiry">chat</button>.</p>
-                <div class="fc-modal-footnote">See <a href="#" data-open-modal="credits-modal">Credits</a> and <a href="#" data-open-modal="terms-modal">Terms and Privacy</a><div style="text-align:center;margin-top:6px;">© 2026 VegaVault.io</div></div>
+                <p>Vega Vault is a free and fun Earth-based catalog of declassified UAP records, built to encourage curiosity, learning, and civic engagement. It maps the public archives of UAP reporting on an interactive 3D globe: declassified government files, official investigations, and verified research databases. Every record cites its source.</p>
+                <p>It is a <strong>non-commercial project for the public good</strong>. The records are shown for educational, editorial, and entertainment purposes. Displaying a record does not imply its source endorses Vega Vault.</p>
+                <p>Vega Vault is <strong>open source</strong>: the code and data pipelines live on <a class="fc-pill-link" href="https://github.com/vegavault-io/vegavault" target="_blank" rel="noopener noreferrer">GitHub</a>. We welcome developers, maintainers, and data curators: write <a class="fc-pill-link" href="mailto:team@vegavault.io">team@vegavault.io</a> or use the <button type="button" class="fc-pill-link" data-open-chat="inquiry">chat</button>.</p>
+                <div class="fc-credits-row"><span class="fc-credits-label">Mapping</span><span>
+                    <a class="fc-pill-link" href="https://cesium.com/platform/cesium-ion/" target="_blank" rel="noopener noreferrer">Cesium Ion</a>
+                    <a class="fc-pill-link" href="https://stadiamaps.com" target="_blank" rel="noopener noreferrer">Stadia Maps</a>
+                    <a class="fc-pill-link" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a>
+                </span></div>
+                <div class="fc-credits-row"><span class="fc-credits-label">Platform</span><span>
+                    <a class="fc-pill-link" href="https://tiddlywiki.com" target="_blank" rel="noopener noreferrer">TiddlyWiki</a>
+                    <a class="fc-pill-link" href="https://supabase.com" target="_blank" rel="noopener noreferrer">Supabase</a>
+                    <a class="fc-pill-link" href="https://split.js.org" target="_blank" rel="noopener noreferrer">Split.js</a>
+                </span></div>
+                <div class="fc-credits-row"><span class="fc-credits-label">Content</span><span>Open, public-domain and openly-licensed sources, and public records reproduced under fair use with attribution. Each carries its own license (<a href="#terms-modal" data-open-modal="terms-modal">Terms</a> §9).</span></div>
+                <div class="fc-credits-row"><span class="fc-credits-label">Docs</span><span>
+                    <button type="button" class="fc-pill-link" data-wiki-tiddler="$:/custom/credits/Licenses">Licenses</button>
+                    <button type="button" class="fc-pill-link" data-wiki-tiddler="$:/custom/credits/Disclaimers">Disclaimers</button>
+                </span></div>
+                <div class="fc-modal-footnote">Map tiles by <a href="https://stadiamaps.com" target="_blank" rel="noopener noreferrer">Stadia Maps</a>. Data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors, <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener noreferrer">ODbL</a>.<div style="text-align:center;margin-top:6px;">See <a href="#terms-modal" data-open-modal="terms-modal">Terms and Privacy</a> · © 2026 VegaVault.io</div></div>
             </div>
         </div>
 
@@ -3415,7 +4010,7 @@
                 <button type="button" class="fc-modal-close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
             </div>
             <div class="fc-modal-body">
-                <p style="font-size:11px;color:#71757C;">Last updated June 2026 · Vega Vault is in <span class="fc-early-flag">Early Release</span>. These Terms incorporate by reference the terms and policies of the third-party services listed in Section 7.</p>
+                <p style="font-size:11px;color:#71757C;">Last updated July 2026 · Vega Vault is in <span class="fc-early-flag">Early Release</span>. These Terms incorporate by reference the terms and policies of the third-party services listed in Section 7.</p>
                 <h3>1. Acceptance of Terms</h3>
                 <p>By accessing or using Vega Vault ("Vega Vault", "we", "us"; operated by The Vega Vault Project), you agree to be bound by these Terms of Service and by the Privacy, Cookies &amp; Data Processing practices in Section 8. You also agree to the terms of the third-party services we rely on, listed in Section 7. If you do not agree, do not use Vega Vault.</p>
                 <h3>2. Informational Resource Only — No Professional Advice</h3>
@@ -3438,14 +4033,15 @@
                     <strong>Listings &amp; jobs:</strong> <a href="https://www.usajobs.gov/Help/terms-and-conditions/" target="_blank" rel="noopener noreferrer">USAJOBS</a> (<a href="https://www.usajobs.gov/Help/privacy-policy/" target="_blank" rel="noopener noreferrer">Privacy</a>), <a href="https://www.adzuna.com/terms-and-conditions.html" target="_blank" rel="noopener noreferrer">Adzuna</a>, <a href="https://www.themuse.com/" target="_blank" rel="noopener noreferrer">The Muse</a>, <a href="https://trashnothing.com/terms" target="_blank" rel="noopener noreferrer">trash nothing</a>, <a href="https://www.redditinc.com/policies/user-agreement" target="_blank" rel="noopener noreferrer">Reddit</a>, <a href="https://news.google.com/" target="_blank" rel="noopener noreferrer">Google News</a>.<br>
                     <strong>Fonts:</strong> <a href="https://developers.google.com/fonts/faq" target="_blank" rel="noopener noreferrer">Google Fonts</a>.
                 </p>
-                <p>Public datasets and their license terms are listed under <a href="#" data-open-modal="credits-modal">Credits</a>.</p>
+                <p>Public datasets and their license terms are listed under <a href="#about-modal" data-open-modal="about-modal">About</a>.</p>
                 <h3>8. Privacy, Cookies &amp; Data Processing</h3>
                 <p><strong>What we collect:</strong> if you create an account — your email address, your saved (starred) items, and any issue reports or submissions you make. We may measure anonymous, aggregate usage. We do <strong>not</strong> sell personal data and do not serve third-party advertising.</p>
                 <p><strong>How it's processed:</strong> accounts and saved data are stored with <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">Supabase</a> (our database/auth provider); the app is served by <a href="https://www.netlify.com/privacy/" target="_blank" rel="noopener noreferrer">Netlify</a> and <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare</a>. Sign-in with <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google</a> shares only your email and basic profile per Google's consent screen. AI features send your prompts to the processors named in Section 6.</p>
                 <p><strong>Cookies &amp; local storage:</strong> we use browser local storage for session tokens, UI preferences (layout, dark mode), and cached lists. No third-party advertising cookies.</p>
                 <p><strong>Your choices:</strong> to access or delete your account and data, contact <a href="mailto:team@vegavault.io">team@vegavault.io</a>.</p>
                 <h3>9. Data Source Disclaimers, Rights &amp; Takedown</h3>
-                <p>Content is drawn from open, public-domain and openly-licensed sources, and from public records reproduced under fair use with attribution; each source carries its own license and attribution. These sources do not endorse Vega Vault, and any errors are ours. See <a href="#" data-open-modal="credits-modal">Credits</a> for attributions and license terms.</p>
+                <p>Content is drawn from open, public-domain and openly-licensed sources, and from public records reproduced under fair use with attribution; each source carries its own license and attribution. See <a href="#about-modal" data-open-modal="about-modal">About</a> for attributions and license terms.</p>
+                <p><strong>No endorsement.</strong> Vega Vault reproduces, links, and displays records held by government archives, agencies, and public institutions. Their appearance here does <strong>not</strong> imply that any agency, government, institution, or author endorses Vega Vault, the way we present their material, or any interpretation of it. We present these records for <strong>non-commercial, educational, editorial, and entertainment purposes</strong> — to engage the public in the sciences and civics. Vega Vault is not monetized and carries no advertising. Any errors are ours.</p>
                 <p><strong>Rights &amp; takedown:</strong> Vega Vault reproduces public records and cites and links each record to its source. Rights-holders may request removal or correction of any material at <a href="mailto:team@vegavault.io">team@vegavault.io</a>; we act promptly on valid requests.</p>
                 <h3>10. Disclaimer of Warranties</h3>
                 <p>Vega Vault and all content are provided <strong>"as is" and "as available", without warranties of any kind</strong>, express or implied, including merchantability, fitness for a particular purpose, accuracy, and non-infringement. We do not warrant that Vega Vault will be uninterrupted, error-free, or secure, or that any resource, link, or AI output is accurate or current.</p>
@@ -3458,30 +4054,15 @@
             </div>
         </div>
 
-        <!-- Credits & Attributions -->
-        <div id="credits-modal" class="fc-modal" role="dialog" aria-modal="true" aria-labelledby="credits-modal-title">
+        <!-- Get Involved group (content injected per group from
+             data/uap-communities.json — the pills used to open a cramped
+             in-card dropdown; Troy, 2026-07-24: a modal instead). -->
+        <div id="community-modal" class="fc-modal" role="dialog" aria-modal="true" aria-labelledby="community-modal-title">
             <div class="fc-modal-header">
-                <span class="fc-modal-title" id="credits-modal-title">Credits &amp; Attributions</span>
+                <span class="fc-modal-title" id="community-modal-title">Get Involved</span>
                 <button type="button" class="fc-modal-close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
             </div>
-            <div class="fc-modal-body">
-                <div class="fc-credits-row"><span class="fc-credits-label">Mapping</span><span>
-                    <a class="fc-pill-link" href="https://cesium.com/platform/cesium-ion/" target="_blank" rel="noopener noreferrer">Cesium Ion</a>
-                    <a class="fc-pill-link" href="https://stadiamaps.com" target="_blank" rel="noopener noreferrer">Stadia Maps</a>
-                    <a class="fc-pill-link" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a>
-                </span></div>
-                <div class="fc-credits-row"><span class="fc-credits-label">Platform</span><span>
-                    <a class="fc-pill-link" href="https://tiddlywiki.com" target="_blank" rel="noopener noreferrer">TiddlyWiki</a>
-                    <a class="fc-pill-link" href="https://supabase.com" target="_blank" rel="noopener noreferrer">Supabase</a>
-                    <a class="fc-pill-link" href="https://split.js.org" target="_blank" rel="noopener noreferrer">Split.js</a>
-                </span></div>
-                <div class="fc-credits-row"><span class="fc-credits-label">Content</span><span>Open, public-domain and openly-licensed sources — per-item attributions will appear as content ships.</span></div>
-                <div class="fc-credits-row"><span class="fc-credits-label">Docs</span><span>
-                    <button type="button" class="fc-pill-link" data-wiki-tiddler="$:/custom/credits/Licenses">Licenses</button>
-                    <button type="button" class="fc-pill-link" data-wiki-tiddler="$:/custom/credits/Disclaimers">Disclaimers</button>
-                </span></div>
-                <div class="fc-modal-footnote">Map tiles by <a href="https://stadiamaps.com" target="_blank" rel="noopener noreferrer">Stadia Maps</a>. Data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors, <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener noreferrer">ODbL</a>. Vendor logos and expanded attributions are coming as part of compliance hardening.</div>
-            </div>
+            <div class="fc-modal-body" id="community-modal-body"></div>
         </div>
 
         <!-- Get the App -->
@@ -3544,7 +4125,7 @@
                 <div class="fc-auth-signup" id="fc-auth-signup" hidden>
                     <div class="fc-auth-signup-header">Creating new account…</div>
                     <input type="password" class="fc-auth-input" id="fc-auth-password2" placeholder="Confirm Password" autocomplete="new-password">
-                    <label class="fc-auth-check"><input type="checkbox" id="fc-auth-terms-check"><span>I have read and agree to the <a href="#" data-open-modal="terms-modal">Terms of Service, Privacy &amp; Cookies Policies</a></span></label>
+                    <label class="fc-auth-check"><input type="checkbox" id="fc-auth-terms-check"><span>I have read and agree to the <a href="#terms-modal" data-open-modal="terms-modal">Terms of Service, Privacy &amp; Cookies Policies</a></span></label>
                     <label class="fc-auth-check"><input type="checkbox" id="fc-auth-optin-check"><span>Subscribe to email updates <span style="color:#71757C;">(you can change this later)</span></span></label>
                     <button type="button" class="fc-auth-primary" id="fc-auth-create">Create Account</button>
                 </div>
@@ -3572,6 +4153,7 @@
                 <div id="detail-modal-content"></div>
             </div>
         </div>
+
     </div>
 
     <script>
@@ -3819,10 +4401,506 @@
                 switch (event.data.type) {
                     case 'open-getapp-modal':       openGetApp(); break;
                     case 'open-terms-modal':         window.fcModal.open('terms-modal'); break;
-                    case 'open-credits-modal':       window.fcModal.open('credits-modal'); break;
+                    case 'open-credits-modal':       window.fcModal.open('about-modal'); break;   // Credits folded into About (2026-07-24)
+                    case 'show-community-modal':     vvOpenCommunityModal(event.data.key, event.data.label); break;
                     case 'open-about-modal':         window.fcModal.open('about-modal'); break;
+                    // The chooser is a wiki sidebar panel now, so the shell only
+                    // hears about an actual game launch and its exit.
+                    case 'arcade-launch-game':       window.vvArcade.launch(event.data.slug); break;
+                    case 'arcade-exit':              window.vvArcade.exit(); break;
+                    case 'arcade-progress':          window.vvArcade.progress(event.data); break;
+                    // The poster shelf runs down the same bottom-left corner the
+                    // Oracle launcher occupies. Stand the launcher down while the
+                    // shelf is open rather than letting a 104px disc eat the
+                    // clicks meant for a game card.
+                    case 'arcade-panel-state':
+                        document.body.classList.toggle('vv-arcade-choosing', !!event.data.open);
+                        // The Oracle panel opens at boot over the bottom-left,
+                        // exactly where the poster shelf's lower rows sit — it
+                        // was covering CIPHER and STACKS. Collapse it when the
+                        // shelf comes up so all six posters are reachable. The
+                        // panel keeps its own Hide/relaunch; we only get it out
+                        // of the shelf's way, not out of existence.
+                        if (event.data.open && window.vvCloseChat) {
+                            try { window.vvCloseChat(); } catch (e) {}
+                        }
+                        break;
+                    case 'wiki-interaction':
+                        // The terminal is a strip over the bottom of the wiki pane,
+                        // so it covers whatever card the reader is working in. The
+                        // moment they touch or scroll a card, it yields (Troy,
+                        // 2026-07-25). Reported by the wiki's parent-action-bridge —
+                        // iframe events never reach us directly. Interaction only,
+                        // never card-open: the Catalogue opens itself at boot and
+                        // closing on that would kill the welcome unread.
+                        try {
+                            const cp = document.getElementById('chat-panel');
+                            if (cp && cp.classList.contains('open') && window.vvCloseChat) window.vvCloseChat();
+                        } catch (e) {}
+                        break;
                 }
             });
+        })();
+
+        // ── Arcade controller ────────────────────────────────────────────────
+        // The arcade is NOT a modal. Its CHOOSER is a drop-down sidebar panel
+        // living in the wiki (see $:/custom/SideBar/Arcade); this side only
+        // handles a LAUNCHED GAME, which takes over the whole wiki pane.
+        //
+        // The frame src is set on launch and navigated to about:blank on exit.
+        // A game left loaded keeps its rAF loop and AudioContext alive behind a
+        // hidden panel — still animating, still audible — which is exactly how
+        // the previous arcade (fcATLAS, 2026-01) bled frames. removeAttribute
+        // does NOT unload a document; only a real navigation does.
+        (function () {
+            'use strict';
+
+            var GAMES = {
+                petri:  'Petri',
+                tones:  'Tones',
+                cipher: 'Cipher',
+                decode: 'Decode',
+                stacks: 'Stacks',
+                debris: 'Debris'
+            };
+
+            var stage = document.getElementById('arcade-stage');
+            var frame = document.getElementById('arcade-frame');
+            var bar = document.getElementById('arcade-bar');
+            var btnExit = document.getElementById('arcade-exit');
+            if (!stage || !frame) return;
+
+            var current = null;
+            var arrivalShown = false;   // per run — reset by launch()
+            var runSeed = 0;            // seeds the arrival planet for this run
+            var arcadeCameFromSpace = false;   // launch left an off-world view — exit re-syncs to the card
+
+            // Tell the wiki whether a game is up, so its topbar pill can swap
+            // between ARCADE and VAULT. Fire-and-forget: if the frame is not
+            // ready the pill simply stays in its default state.
+            function tellWiki(playing) {
+                try {
+                    var f = document.getElementById('wikiFrame');
+                    if (f && f.contentWindow) {
+                        f.contentWindow.postMessage({ type: 'arcade-open-state', open: !!playing }, '*');
+                    }
+                } catch (e) { /* frame not ready; pill defaults to closed */ }
+            }
+
+            // ── the game → globe bridge ──────────────────────────────────────
+            // A game posts { type:'arcade-progress', slug, stage, frac, best,
+            // state, event } and the parent decides what the GLOBE does with
+            // it. The game never touches Cesium and never sees a coordinate:
+            // it knows only how far through its own progression it is. That
+            // separation is why a game can be rewritten without any risk to
+            // the archive's globe — and the globe is the product.
+            //
+            // STAGES ARE SHARED: 1-7 are the continents in continents.json
+            // (ordered fewest-countries-first, so early stages complete fast),
+            // and stage 8 is the Moon. Every game that has a progression maps
+            // onto that same ladder, so a player learns it once.
+            var STAGE_HUES = {
+                petri:  '#78C39A',   // culture green — life spreading
+                tones:  '#99CCFF',   // signal blue
+                cipher: 'rgba(255,176,0,0.87)',  // amber: a lock releasing
+                decode: 'rgba(255,176,0,0.87)',
+                stacks: '#C7BFA9',   // putty — shelving, not signal
+                debris: '#E86A5C'    // alert red clearing to nothing
+            };
+
+            var CONTINENT_ORDER = null;   // filled on first use from the data
+            var CONTINENT_NAMES = {};     // code -> display name, filled alongside
+            function continentOrder() {
+                if (CONTINENT_ORDER) return Promise.resolve(CONTINENT_ORDER);
+                return fetch('data/continents.json')
+                    .then(function (r) { return r.json(); })
+                    .then(function (doc) {
+                        CONTINENT_ORDER = Object.keys(doc.continents)
+                            .map(function (k) { return { code: k, order: doc.continents[k].order }; })
+                            .sort(function (a, b) { return a.order - b.order; })
+                            .map(function (x) { return x.code; });
+                        Object.keys(doc.continents).forEach(function (k) {
+                            CONTINENT_NAMES[k] = doc.continents[k].name || k;
+                        });
+                        return CONTINENT_ORDER;
+                    })
+                    .catch(function () { return (CONTINENT_ORDER = []); });
+            }
+
+            // ── the banner ───────────────────────────────────────────────────
+            // Chrome over the globe pane telling the player what is being
+            // unlocked and how far along it is. Deliberately ONE shape for six
+            // games: only the hue and the strapline differ. It has no lifecycle
+            // of its own — launch() shows it, exit() hides it, progress()
+            // updates it — so it cannot outlive the game that owns it.
+            var STRAPLINES = {
+                petri:  'Culture spreading',
+                tones:  'Signal transmitted',
+                cipher: 'Disclosure unlocked',
+                decode: 'Fragments reconstructed',
+                stacks: 'Records recovered',
+                debris: 'Sectors cleared'
+            };
+
+            var banner = (function () {
+                var el = document.getElementById('arcade-banner');
+                if (!el) return { show: function () {}, hide: function () {}, update: function () {} };
+                var elCode  = el.querySelector('.arcade-banner-code');
+                var elStrap = el.querySelector('.arcade-banner-strap');
+                var elStage = el.querySelector('.arcade-banner-stage');
+                var elFill  = el.querySelector('.arcade-banner-rail > i');
+                var raf = 0;
+
+                function show(slug) {
+                    el.style.setProperty('--g', STAGE_HUES[slug] || 'rgba(255,176,0,0.87)');
+                    elCode.textContent  = (GAMES[slug] || slug || '').toUpperCase();
+                    elStrap.textContent = STRAPLINES[slug] || '';
+                    elStage.textContent = 'STANDBY';
+                    elFill.style.width = '0%';
+                    el.hidden = false;
+                    // Two frames before the class: one for the un-hide to take
+                    // effect, one so the transition has a start value to run
+                    // from. A single rAF still batches into the same style
+                    // recalc and the banner would simply appear.
+                    cancelAnimationFrame(raf);
+                    raf = requestAnimationFrame(function () {
+                        raf = requestAnimationFrame(function () { el.classList.add('is-in'); });
+                    });
+                }
+
+                function hide() {
+                    cancelAnimationFrame(raf); raf = 0;
+                    el.classList.remove('is-in');
+                    el.hidden = true;
+                }
+
+                // stage 1-7 are continents; 8 is the Moon (no continent name).
+                function update(stage, frac) {
+                    if (el.hidden) return;
+                    var label;
+                    if (stage >= 8) label = 'LUNAR ARRAY';
+                    else if (stage >= 1) {
+                        var code = (CONTINENT_ORDER || [])[stage - 1];
+                        var name = code ? (CONTINENT_NAMES[code] || code) : '';
+                        label = name ? (stage + ' · ' + name.toUpperCase()) : ('STAGE ' + stage);
+                    } else label = 'STANDBY';
+                    if (elStage.textContent !== label) elStage.textContent = label;
+                    var pct = Math.max(0, Math.min(1, frac)) * 100;
+                    elFill.style.width = pct.toFixed(1) + '%';
+                }
+
+                return { show: show, hide: hide, update: update };
+            })();
+
+            function progress(msg) {
+                if (!msg || msg.slug !== current) return;
+
+                // Persist first and unconditionally — a globe that is still
+                // booting must never cost a player their score.
+                if (window.VVArcadeProgress && typeof msg.best === 'number') {
+                    try { window.VVArcadeProgress.record(msg.slug, msg.best, msg.state || {}); }
+                    catch (e) { /* never load-bearing */ }
+                }
+
+                var hue = STAGE_HUES[msg.slug] || 'rgba(255,176,0,0.87)';
+                var stage = msg.stage | 0;
+                var frac = typeof msg.frac === 'number' ? msg.frac : 0;
+
+                // Chrome first, and NOT behind the globe guard below: the
+                // banner and the arrival scene are pure DOM, so a globe that is
+                // still booting (or unavailable entirely) must not cost the
+                // player the one thing that tells them where they are.
+                continentOrder().then(function () { banner.update(stage, frac); });
+
+                // Stage 8 completed = contact. Once per RUN, not once per post:
+                // a game at 8/1.0 keeps posting, and re-showing a dismissed
+                // scene on the next tick would make it undismissable.
+                if (stage >= 8 && frac >= 1 && !arrivalShown) {
+                    arrivalShown = true;
+                    try {
+                        if (window.VVArcadeScene) {
+                            window.VVArcadeScene.show(msg.slug, runSeed);
+                        }
+                    } catch (e) { /* the scene is a flourish; never load-bearing */ }
+                }
+
+                var G = window.VVArcadeGlobe;
+                if (!G || !G.available()) return;
+
+                // Stage 8 is the Moon — off Earth, so it adds a ring rather
+                // than a country fill. It must NOT short-circuit: reaching the
+                // Moon means Earth is fully disclosed, so every continent has
+                // to be lit first. Returning early here left the last and
+                // largest continent (Africa, 50 countries) permanently dark at
+                // the exact moment the player had finished it.
+                if (stage >= 8) G.orbitRing(3.8e8, { color: hue, tag: 'moon' });
+
+                continentOrder().then(function (order) {
+                    if (!order.length || stage < 1) return;
+                    // Everything already cleared stays lit. Progress on this
+                    // globe is a record of what you have unlocked, so within a
+                    // run it only ever accumulates.
+                    var full = stage >= 8 ? order.length : stage - 1;
+                    for (var i = 0; i < full && i < order.length; i++) {
+                        G.litContinent(order[i], 1, { color: hue });
+                    }
+                    if (stage < 8 && stage - 1 < order.length) {
+                        G.litContinent(order[stage - 1], frac, { color: hue });
+                    }
+
+                    // FLY to whatever is currently being unlocked. Keyed on
+                    // slug+stage so the camera moves once per continent, not
+                    // once per country — flying on every country would be
+                    // unusable. Stage 8 is off Earth, so it is left alone: the
+                    // lunar ring is drawn at 3.8e8 m and diving the camera at
+                    // the Moon would lose the world the player just finished.
+                    if (stage >= 1 && stage < 8 && stage - 1 < order.length) {
+                        G.flyToContinent(order[stage - 1], { key: msg.slug + ':' + stage });
+                    }
+
+                    // Per-game flourishes, driven by flags the GAMES raise on
+                    // the first post of a new stage. The shell owns what they
+                    // look like; the game only says that something happened.
+                    var st = msg.state || {};
+                    var iso = order[Math.min(stage, order.length) - 1];
+                    if (st.beam && iso) {
+                        // TONES: a signal leaving the continent that just came
+                        // online. One beam per stage, not per note.
+                        G.litContinent(iso, 1, { color: hue });
+                        G.beam(iso, { color: hue });
+                    }
+                    if (st.bloom && iso) {
+                        // PETRI: the culture reaching a new landmass.
+                        var c = G.centroid(iso);
+                        if (c) G.mark(c[0], c[1], { glyph: '●', color: hue, ttl: 6000, tag: 'bloom' });
+                    }
+                    if (st.ring) {
+                        // DEBRIS: a cleared orbital sector. Altitude climbs with
+                        // the shell so successive sectors nest visibly.
+                        G.orbitRing(6.0e5 + stage * 9.0e5, { color: hue, tag: 'sector' });
+                    }
+                });
+            }
+
+            // ── fullscreen ───────────────────────────────────────────────────
+            // A game should own the screen. requestFullscreen needs LIVE user
+            // activation, and launch() is reached by postMessage from the wiki's
+            // card click — a hop that does not carry activation with it. So:
+            // try synchronously here (works when the launch came from a click in
+            // THIS document), and if that is refused, arm a one-shot listener so
+            // the player's first real gesture inside the game takes it fullscreen
+            // instead. Either way it fails silently — never throw, never leave
+            // the app half-transitioned.
+            //
+            // weFullscreened gates the exit: if the user was ALREADY fullscreen
+            // before launching, exiting the game must not yank them out of it.
+            var weFullscreened = false;
+            var armed = null;
+
+            function isFs() {
+                return !!(document.fullscreenElement || document.webkitFullscreenElement);
+            }
+
+            // Returns nothing useful synchronously — requestFullscreen resolves a
+            // tick later — so the caller passes onFail and we settle it after a
+            // frame. Never throws.
+            function tryEnterFullscreen(onFail) {
+                if (isFs()) return;                       // already there; not ours to undo
+                try {
+                    if (typeof window.toggleAppFullscreen !== 'function') { if (onFail) onFail(); return; }
+                    window.toggleAppFullscreen();
+                } catch (e) { if (onFail) onFail(); return; }
+                setTimeout(function () {
+                    if (isFs()) { weFullscreened = true; }
+                    else if (onFail) { onFail(); }
+                }, 60);
+            }
+
+            function disarm() {
+                if (!armed) return;
+                armed.forEach(function (t) {
+                    try { t[0].removeEventListener(t[1], t[2], true); } catch (e) {}
+                });
+                armed = null;
+            }
+
+            // Retry on the next genuine gesture, wherever it lands — the parent
+            // document or the same-origin game document.
+            function armFullscreenRetry() {
+                disarm();
+                var targets = [document];
+                try { if (frame.contentDocument) targets.push(frame.contentDocument); } catch (e) {}
+                armed = [];
+                targets.forEach(function (doc) {
+                    ['pointerdown', 'keydown'].forEach(function (type) {
+                        var fn = function () {
+                            if (!current) { disarm(); return; }
+                            var docs = armed;
+                            armed = null;             // stop this from re-arming itself
+                            docs.forEach(function (t) {
+                                try { t[0].removeEventListener(t[1], t[2], true); } catch (e) {}
+                            });
+                            tryEnterFullscreen(null);
+                        };
+                        try { doc.addEventListener(type, fn, true); armed.push([doc, type, fn]); } catch (e) {}
+                    });
+                });
+            }
+
+            // Escape at the OS level leaves fullscreen without telling us. Keep
+            // the flag honest so a later exit() does not try to leave a
+            // fullscreen we are no longer in.
+            ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (t) {
+                document.addEventListener(t, function () {
+                    if (!isFs()) { weFullscreened = false; disarm(); }
+                });
+            });
+
+            function leaveFullscreen() {
+                disarm();
+                if (!weFullscreened || !isFs()) { weFullscreened = false; return; }
+                weFullscreened = false;
+                // Reuse the one fullscreen path. It toggles, and we only reach
+                // here while fullscreen, so it takes the exit branch.
+                try { if (typeof window.toggleAppFullscreen === 'function') window.toggleAppFullscreen(); } catch (e) {}
+            }
+
+            function launch(slug) {
+                if (!GAMES[slug]) return;
+                // FIRST, while any user activation from the launching click is
+                // still live — anything before this spends the gesture.
+                tryEnterFullscreen(armFullscreenRetry);
+                // On a phone in portrait with a board open the wiki pane is 20%
+                // of the viewport: the game would get a ~137px strip. Hand the
+                // pane the whole screen through the existing portrait machinery
+                // (not by poking Split sizes by hand), and give it back on exit.
+                try { if (window.vvArcadePane) window.vvArcadePane.claim(); } catch (e) {}
+                current = slug;
+                arrivalShown = false;
+                // A fresh world per run. Seeded rather than random-at-draw so
+                // the same seed always yields the same planet and name — the
+                // scene is reproducible, which is how everything else here works.
+                runSeed = (Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0;
+                // Collapse the Oracle: it lives at z-index 1100, far above this
+                // stage, so leaving it open would cover the game the user just
+                // asked for. It collapses to its FAB, not away, so it is one
+                // click back.
+                try { if (window.vvCloseChat) window.vvCloseChat(); } catch (e) {}
+                // COME HOME FIRST (Troy, 2026-07-23: "opening a game has to go
+                // back to earth first; right now it got stuck"). A launch from
+                // the lunar view otherwise starts the game over a hidden Earth
+                // with the camera pivoting the Moon — the game board paints
+                // continents on a globe that is not even drawn. INSTANT, not a
+                // 1 s flight: VVArcadeGlobe.begin() runs synchronously next and
+                // snapCamera() would capture a point somewhere along the
+                // flight, which exit() would then dutifully restore — parking
+                // the camera in mid-air at a spot no navigation ever chose.
+                try {
+                    if (window.VVSpace && window.VVSpace.isActive()) {
+                        window.VVSpace.exitSpaceMode();
+                        arcadeCameFromSpace = true;
+                        if (window.viewer) window.viewer.camera.flyHome(0);
+                    }
+                } catch (e) {}
+                // The overlay opens WITH the stage and closes with it, so the
+                // globe can never be left painted by a game that is no longer
+                // on screen.
+                try { if (window.VVArcadeGlobe) window.VVArcadeGlobe.begin(slug); } catch (e) {}
+                banner.show(slug);
+                document.body.classList.add('vv-arcade-playing');
+                frame.setAttribute('title', GAMES[slug]);
+                frame.src = 'games/' + slug + '/index.html';
+                tellWiki(true);
+            }
+
+            function exit() {
+                if (!current) return;
+                current = null;
+                banner.hide();
+                // The scene is chrome over the same pane; a game that exits
+                // must not leave its ending running on the archive's globe.
+                try { if (window.VVArcadeScene) window.VVArcadeScene.hide(); } catch (e) {}
+                document.body.classList.remove('vv-arcade-playing');
+                // Restore the globe BEFORE tearing the frame down: end() is the
+                // one call that must never be skipped, and doing it first means
+                // an exception in the teardown below cannot strand paint on the
+                // archive's globe.
+                try { if (window.VVArcadeGlobe) window.VVArcadeGlobe.end(); } catch (e) {}
+                // A launch from an off-world view came home first, so the
+                // snapshot exit() just restored is Earth — but the ACTIVE CARD
+                // is still the off-world one. Re-run its navigation so the
+                // card's asset is flown to and left (Troy's rule); the stamped
+                // history state names it and flyToGislink is idempotent on
+                // the wiki side (fromHistory suppress).
+                if (arcadeCameFromSpace) {
+                    arcadeCameFromSpace = false;
+                    try {
+                        const st = history.state && history.state.fcFlyto;
+                        if (st && window.flyToGislink) setTimeout(function () { window.flyToGislink(st); }, 80);
+                    } catch (e) {}
+                }
+                // A real navigation, not removeAttribute('src') — see above.
+                // Not src='' either: an empty src re-resolves to this page in
+                // some engines and would nest the whole app inside itself.
+                frame.src = 'about:blank';
+                // Give the pane ratio and the screen back, in that order: the
+                // layout settles while we are still fullscreen, so leaving it
+                // does not land on a half-resized split.
+                try { if (window.vvArcadePane) window.vvArcadePane.release(); } catch (e) {}
+                leaveFullscreen();
+                tellWiki(false);
+                try { document.getElementById('wikiFrame').contentWindow.focus(); } catch (e) {}
+            }
+
+            // Give the game the keyboard immediately, and let Escape inside it
+            // bubble OUT: key events in a child document never reach the parent,
+            // so without this Escape would be dead while playing. The frame is
+            // same-origin, so reaching into contentDocument is legal — still
+            // guarded, because a load error leaves it inaccessible.
+            frame.addEventListener('load', function () {
+                if (!current) return;
+                try {
+                    frame.contentWindow.focus();
+                    frame.contentDocument.addEventListener('keydown', function (e) {
+                        if (e.key === 'Escape') { e.preventDefault(); exit(); }
+                    }, true);
+                    // Tell the game it is embedded, and hand it the MEASURED
+                    // width of our button cluster so its own HUD buttons stop
+                    // short of ours. Measured, not a constant: VAULT is text and
+                    // its width moves with the font. games/_arcade.css gates the
+                    // whole treatment on this class, so a standalone game — which
+                    // never gets it — is untouched.
+                    var root = frame.contentDocument.documentElement;
+                    root.classList.add('vv-embedded');
+                    if (bar) {
+                        var w = Math.ceil(bar.getBoundingClientRect().width);
+                        if (w > 0) root.style.setProperty('--vv-embed-reserve', w + 'px');
+                    }
+                } catch (err) { /* cross-origin or torn down mid-load; harmless */ }
+            });
+
+            // The X is the pointer door out. Escape, the wiki topbar pill, the
+            // arcade-exit message and pane release all reach the same exit().
+            if (btnExit) btnExit.addEventListener('click', exit);
+
+            window.addEventListener('keydown', function (e) {
+                if (e.key !== 'Escape' || !current) return;
+                // The arrival scene owns Escape while it is up. This listener
+                // is registered at parse time and the scene's at defer time, so
+                // this one fires FIRST — the scene cannot win the key by
+                // registering its own capture listener, and Escape would exit
+                // the whole game instead of dismissing the ending. Yield here.
+                try { if (window.VVArcadeScene && window.VVArcadeScene.isOpen()) return; } catch (err) {}
+                e.stopPropagation();
+                exit();
+            }, true);
+
+            window.vvArcade = {
+                launch: launch,
+                exit: exit,
+                progress: progress,
+                isPlaying: function () { return !!current; }
+            };
         })();
     </script>
 
@@ -3836,21 +4914,65 @@
            rotate through the tips (4.2s auto-advance). */
         .chat-tour {
             margin: 0 0 2px;
-            text-align: center;
+            text-align: left;
+        }
+        /* Terminal rows (2026-07-23): icon column + one line per tip. */
+        .chat-tour-row { display: flex; align-items: baseline; gap: 7px;
+            padding: 1px 6px; font-family: 'IBM Plex Mono', ui-monospace, monospace;
+            font-size: 11.5px; line-height: 1.5; color: #C3C7CD; }
+        .chat-tour-row .chat-tour-ico { position: relative; top: 2px; }
+        .chat-tour-line { min-width: 0; }
+        /* THE CASCADE. steps(1,end) so a row POPS in whole — terminal output
+           arrives, it does not fade — one row every 160ms. */
+        @keyframes vvRowIn { from { opacity: 0; } to { opacity: 1; } }
+        .vv-cascade { opacity: 0;
+            animation: vvRowIn 0.05s steps(1, end) forwards;
+            animation-delay: calc(var(--vv-row, 0) * 160ms); }
+        @media (prefers-reduced-motion: reduce) {
+            .vv-cascade { animation: none; opacity: 1; }
         }
         .chat-tour-stage { padding: 2px 6px 0; box-sizing: border-box; }
         .chat-tour-head { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 0 0 4px; }
-        .chat-tour-ico { width: 18px; height: 18px; flex-shrink: 0; color: rgba(255, 176, 0, 0.87); }
-        .chat-tour-ico svg { width: 18px; height: 18px; }
-        /* Descriptor: bold body text, intentionally NOT styled as a heading. */
-        .chat-tour-title {
-            font-family: 'Public Sans', sans-serif; font-weight: 700; font-size: 13px;
-            color: #E9EBEE; margin: 0;
-            /* Never wrap — a 2-line title would grow the head and move the controls.
-               Titles fit one line at every panel width; only ultra-narrow folds ellipsize. */
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-            min-width: 0; max-width: 100%;
+        .chat-tour-ico { width: 14px; height: 14px; flex: 0 0 14px; color: rgba(255, 176, 0, 0.87); }
+        .chat-tour-ico svg { width: 14px; height: 14px; }
+        /* The tutorial's WORKING buttons — the same recipe as the topbar's
+           icon buttons (24px transparent box, amber hover glow), because they
+           ARE those controls, not illustrations of them (Troy, 2026-07-24). */
+        .chat-tour-btn {
+            position: relative; top: 3px;
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 24px; height: 20px; flex: 0 0 24px; padding: 0;
+            background: transparent; border: none; border-radius: 3px;
+            color: #C3C7CD; cursor: pointer; transition: all 0.15s ease;
         }
+        .chat-tour-btn svg { width: 18px; height: 18px; }
+        /* The mascot set INLINE in a sentence ("Tap [mascot] any time…") — same
+           18px as the other rows' control glyphs, so that row reads the same
+           size as the rest (Troy, 2026-07-25). */
+        .chat-tour-inline-ico {
+            width: 18px; height: 18px;
+            vertical-align: -4px; margin: 0 1px;
+            color: rgba(255, 176, 0, 0.87);
+        }
+        /* MOBILE: the whole welcome — tour rows, quick-start buttons and the AI
+           note — must read WITHOUT SCROLLING on first load (Troy, 2026-07-25). It
+           overflowed the 234px panel by ~190px, so type and spacing tighten here
+           and .chat-panel grows to fit (≤480px block below). Placed AFTER the base
+           tour rules on purpose: same specificity, so document order decides.
+           Only the welcome shrinks; a live conversation keeps its normal size. */
+        @media (max-width: 768px) {
+            .chat-welcome { font-size: 11.5px; line-height: 1.3; padding-bottom: 0; }
+            .chat-tour-row { font-size: 10.5px; line-height: 1.28; padding: 0 6px; }
+            .chat-tour-btn { width: 20px; height: 15px; flex: 0 0 20px; top: 3px; }
+            .chat-tour-btn svg { width: 15px; height: 15px; }
+            .chat-tour-inline-ico { width: 15px; height: 15px; vertical-align: -3px; }
+            .chat-quickstart { gap: 3px; margin-top: 4px; }
+            .chat-quickstart-btn { padding: 3px 7px; font-size: 11px; line-height: 1.2; gap: 5px; }
+            .chat-qs-ico { width: 14px; height: 14px; }
+        }
+        .chat-tour-btn:hover { background: rgba(255, 176, 0, 0.10); box-shadow: 0 0 8px rgba(255, 176, 0, 0.25); }
+        /* Descriptor: bold body text, intentionally NOT styled as a heading. */
+        .chat-tour-title { font-weight: 700; font-size: 11.5px; color: #E9EBEE; }
         /* Fixed 2 text rows on EVERY form factor (desktop / portrait / landscape) so the
            ‹ ›/dots controls never shift between slides: short bodies reserve the 2nd row,
            long ones clamp. Slide copy is balanced to ~2 lines so there's no dead space. */
@@ -3892,97 +5014,69 @@
         var host = document.querySelector('.chat-welcome .chat-tour');
         if (!host) return;
 
+        // TWO WORKING BUTTONS, not seven blurbs (Troy, 2026-07-24: "make the
+        // tutorial blurbs just be actual working buttons looking the same as
+        // the ones on the topbar... we only need the location and save
+        // buttons as tutorial"). Each row leads with the REAL control — the
+        // same glyph and coloration as the topbar — and pressing it performs
+        // the action, not a description of it.
         var SLIDES = [
             {
                 // No logo/mascot and no wordmark on the welcome slide — just the
                 // one-line mission + the inline About button (Troy, 2026-07-16).
-                body: 'Cataloged mapping of public domain UAP records.',
-                action: { act: 'about', label: 'About', inline: true }
+                // Same sentence as the About modal, verbatim: one description
+                // everywhere, not a chat-only variant.
+                // No inline About button (Troy, 2026-07-25): ABOUT already sits in
+                // the Catalogue title bar, and dropping it shortens the welcome.
+                body: 'Vega Vault is a free and fun Earth-based catalog of declassified UAP records, built to encourage curiosity, learning, and civic engagement.'
             },
             {
-                icon: '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path fill-rule="evenodd" fill="rgba(255,176,0,0.45)" stroke="rgba(195,199,205,0.92)" stroke-width="2" d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0Z M15 10A3 3 0 1 1 9 10A3 3 0 1 1 15 10Z"/></svg>',
-                title: 'View Your Location',
-                body: 'Tap the location pin to find local reports and community near you.'
+                btn: { act: 'locate', label: 'View your location', icon: '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path fill-rule="evenodd" fill="rgba(255,176,0,0.45)" stroke="rgba(195,199,205,0.92)" stroke-width="2" d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0Z M15 10A3 3 0 1 1 9 10A3 3 0 1 1 15 10Z"/></svg>' },
+                body: 'View your location to find reported incidents local to you.'
             },
             {
-                icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="9" ry="4"/><path d="M12 3v18"/><line x1="4" y1="20" x2="20" y2="4" stroke="rgba(255, 176, 0, 0.87)" stroke-width="2.2"/></svg>',
-                title: 'Show or Hide the Map',
-                body: 'Tap the globe in the top bar to hide the interactive map and focus on your cards.'
-            },
-            {
-                icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3 M21 8V5a2 2 0 0 0-2-2h-3 M3 16v3a2 2 0 0 0 2 2h3 M16 21h3a2 2 0 0 0 2-2v-3"/></svg>',
-                title: 'Full Screen — Best for Mobile',
-                body: 'Tap the expand icon up top to go full screen for more room and fewer distractions.'
-            },
-            {
-                icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>',
-                title: 'Search Anything',
-                body: 'Use the search button to find a city, state, ZIP code, or keyword across the whole Atlas.'
-            },
-            {
-                icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#D9820F" stroke-width="2" stroke-linejoin="round"><path d="M12.983 21.186a1 1 0 0 1-1.966 0 10 10 0 0 0-8.203-8.203 1 1 0 0 1 0-1.966 10 10 0 0 0 8.203-8.203 1 1 0 0 1 1.966 0 10 10 0 0 0 8.203 8.203 1 1 0 0 1 0 1.966 10 10 0 0 0-8.203 8.203" fill="rgba(255, 176, 0, 0.87)"/></svg>',
-                title: 'Save for Later',
-                body: 'Star any card to pin it to your Saved list so you can come back to it anytime.'
-            },
-            {
-                icon: '<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="6.5" width="9" height="5" rx="2.5" fill="#94989F"/><rect x="13" y="6.5" width="9" height="5" rx="2.5" fill="rgba(148,152,159,0.28)"/><rect x="2" y="13" width="13" height="5" rx="2.5" fill="rgba(148,152,159,0.28)"/></svg>',
-                title: 'Tap a Menu Selection',
-                body: 'Tap a card\'s menu pills — Sources, Applied Research, In the News — to open record lists and boards.'
+                btn: { act: 'saved', label: 'Save a record', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#D9820F" stroke-width="2" stroke-linejoin="round"><path d="M12.983 21.186a1 1 0 0 1-1.966 0 10 10 0 0 0-8.203-8.203 1 1 0 0 1 0-1.966 10 10 0 0 0 8.203-8.203 1 1 0 0 1 1.966 0 10 10 0 0 0 8.203 8.203 1 1 0 0 1 0 1.966 10 10 0 0 0-8.203 8.203" fill="rgba(255, 176, 0, 0.87)"/></svg>' },
+                body: 'Save a record to your account for quick retrieval later.'
             }
+            // The "tap the mascot to reopen" note used to be a fourth tour row.
+            // It moved into .chat-quickstart as a pill (Troy, 2026-07-25) — it is
+            // an affordance, not a step of the tour, so it belongs with the other
+            // affordances rather than under the two working buttons.
         ];
 
-        host.innerHTML =
-            '<div class="chat-tour-stage"></div>' +
-            '<div class="chat-tour-controls">' +
-            '<button type="button" class="chat-tour-prev" aria-label="Previous tip">&lsaquo;</button>' +
-            '<div class="chat-tour-dots"></div>' +
-            '<button type="button" class="chat-tour-next" aria-label="Next tip">&rsaquo;</button>' +
-            '</div>';
-        var stage   = host.querySelector('.chat-tour-stage');
-        var dotsEl  = host.querySelector('.chat-tour-dots');
-        var prevBtn = host.querySelector('.chat-tour-prev');
-        var nextBtn = host.querySelector('.chat-tour-next');
-        var idx = 0, timer = null;
-
-        function clearAuto() { if (timer) { clearTimeout(timer); timer = null; } }
-        // The welcome slide (slide 1) holds 3× longer than the tips.
-        function scheduleAuto() { clearAuto(); timer = setTimeout(function () { go(idx + 1); }, idx === 0 ? 12600 : 4200); }
-        function render() {
-            var s = SLIDES[idx];
+        // TERMINAL CASCADE (Troy, 2026-07-23): every row prints in sequence,
+        // like output arriving on an old terminal. Rows carry --vv-row and
+        // the .vv-cascade rule turns that into an animation-delay. The
+        // quick-start buttons and the AI note join the queue after the tips.
+        host.innerHTML = SLIDES.map(function (s, i) {
             var actionHtml = s.action ? '<button type="button" class="chat-tour-action' + (s.action.inline ? ' chat-tour-action-inline' : '') + '" data-act="' + s.action.act + '">' + s.action.label + '</button>' : '';
-            // Icon (when the slide has one) inline with a bold (non-header)
-            // descriptor; sentence beneath in normal weight. Inline actions
-            // ride in the sentence row instead of a block button below it.
-            var headHtml = (s.icon || s.title)
-                ? '<div class="chat-tour-head">' + (s.icon ? '<span class="chat-tour-ico">' + s.icon + '</span>' : '') + (s.title ? '<div class="chat-tour-title">' + s.title + '</div>' : '') + '</div>'
-                : '';
-            stage.innerHTML = headHtml +
-                '<div class="chat-tour-body">' + s.body + (s.action && s.action.inline ? ' ' + actionHtml : '') + '</div>' +
-                (s.action && !s.action.inline ? actionHtml : '');
-            dotsEl.innerHTML = SLIDES.map(function (_, i) { return '<span class="chat-tour-dot' + (i === idx ? ' is-active' : '') + '"></span>'; }).join('');
-            var act = stage.querySelector('.chat-tour-action');
-            if (act) act.addEventListener('click', function () {
-                var a = act.getAttribute('data-act');
-                if (a === 'fullscreen' && typeof window.toggleAppFullscreen === 'function') {
-                    window.toggleAppFullscreen();
-                } else if (a === 'about' && window.fcModal) {
-                    window.fcModal.open('about-modal');
-                }
-            });
-        }
-        function go(n) {
-            // Stop once the welcome (and this slideshow) is gone from the DOM.
-            if (!host.isConnected) { clearAuto(); return; }
-            idx = (n + SLIDES.length) % SLIDES.length;  // wrap — it's a slideshow
-            render();
-            scheduleAuto();
-        }
-        prevBtn.addEventListener('click', function () { go(idx - 1); });
-        nextBtn.addEventListener('click', function () { go(idx + 1); });
-        host.addEventListener('pointerenter', clearAuto);
-        host.addEventListener('pointerleave', scheduleAuto);
-        render();
-        scheduleAuto();
+            var btnHtml = s.btn ? '<button type="button" class="chat-tour-btn" data-act="' + s.btn.act + '" title="' + s.btn.label + '" aria-label="' + s.btn.label + '">' + s.btn.icon + '</button>' : '';
+            return '<div class="chat-tour-row vv-cascade" style="--vv-row:' + i + '">' +
+                (btnHtml || '<span class="chat-tour-ico">' + (s.icon || '') + '</span>') +
+                '<span class="chat-tour-line">' +
+                s.body + (s.action && s.action.inline ? ' ' + actionHtml : '') +
+                '</span>' +
+                '</div>';
+        }).join('');
+        host.addEventListener('click', function (ev) {
+            var act = ev.target.closest ? ev.target.closest('.chat-tour-action, .chat-tour-btn') : null;
+            if (!act) return;
+            var a = act.getAttribute('data-act');
+            if (a === 'about' && window.fcModal) {
+                window.fcModal.open('about-modal');
+            } else if (a === 'locate') {
+                // The REAL topbar action: the wiki pin posts the same message.
+                try { window.postMessage({ type: 'vv-geolocate-fresh' }, window.location.origin); } catch (e) {}
+            } else if (a === 'saved') {
+                if (typeof window.openStarredPanel === 'function') window.openStarredPanel();
+            }
+        });
+        // The buttons and the note take the rows after the tips.
+        var later = document.querySelectorAll('.chat-welcome .chat-quickstart-btn, .chat-welcome .chat-welcome-note');
+        Array.prototype.forEach.call(later, function (el, i) {
+            el.classList.add('vv-cascade');
+            el.style.setProperty('--vv-row', String(SLIDES.length + i));
+        });
     })();
     </script>
 
@@ -4043,6 +5137,15 @@
     <!-- Offworld camera behaviors: orbit lines, Moon fly-to, deep-space look (VVSpace). -->
     <script defer src="space.js"></script>
     <script defer src="marine.js"></script>
+    <!-- Arcade ⇄ globe. arcade-globe.js reaches the region layer through the
+         EXISTING vvBindPaintChannel state object, so it must load after
+         vegavault.js (defer preserves document order). Every call is a guarded
+         no-op until the viewer and the region layer exist, so a slow boot
+         degrades to "the globe simply does not light" rather than throwing.
+         arcade-progress.js is local-first and independent of both. -->
+    <script defer src="arcade-globe.js"></script>
+    <script defer src="arcade-scene.js"></script>
+    <script defer src="arcade-progress.js"></script>
 
     <!-- Shared Wiki Communication Utilities -->
     <script>
@@ -4069,6 +5172,86 @@
             if (e.target && e.target.closest && e.target.closest('#chat-fab, #chat-panel')) return;
             sendToWiki('close-dropdowns');
         }, true);
+
+        // The globe-pane mirror of the Catalogue footer buttons: visible only
+        // while the chat terminal is open (it covers the real ones). Rides the
+        // same signal broadcastChatState uses — a MutationObserver on
+        // #chat-panel's class — because the chat-open-state postMessage goes to
+        // the WIKI frame only.
+        // Chat-header nav (Get Involved / Research Library / Institutions / In the
+        // News) — the four content links now ride in the chat panel's own header,
+        // between the mascot and the close X (2026-07-25). The removed #vv-globe-links
+        // strip carried them before; the app-chrome links (About/App/Help/Terms) moved
+        // to the Catalogue title bar (floating-footer.tid), which posts its own
+        // open-*-modal messages — so those cases are gone from here.
+        (function wireChatHeaderNav() {
+            const nav = document.querySelector('.chat-header-nav');
+            if (!nav) return;
+            nav.addEventListener('click', function (e) {
+                const btn = e.target.closest('.ff-btn');
+                if (!btn) return;
+                const act = btn.getAttribute('data-glink');
+                const post = (type, extra) => window.postMessage(Object.assign({ type: type }, extra || {}), window.location.origin);
+                switch (act) {
+                    case 'research': post('show-research-panel', { scope: 'national', stateAbbr: '', stateName: '', orgs: null }); break;
+                    case 'news':     post('show-news-panel', { scope: 'national', stateAbbr: '', stateName: '' }); break;
+                    case 'involved':
+                        // Opens the directory itself (Troy, 2026-07-25). It used to
+                        // ask the wiki to expand the Catalogue's Get Involved band —
+                        // but that band went with the footer, so the button did
+                        // nothing. The shell's own modal holds the same list: every
+                        // group as a header over its links.
+                        if (window.vvOpenCommunityModal) window.vvOpenCommunityModal(null, 'Get Involved');
+                        break;
+                    case 'institutions': if (window.flyToGislink) window.flyToGislink('INST-INDEX'); break;
+                }
+            });
+        })();
+
+        // Get Involved groups render in a MODAL (Troy, 2026-07-24) — a dense
+        // link list from the same data the wiki pills count. Fetched once.
+        let vvCommunitiesCache = null;
+        async function vvOpenCommunityModal(key, label) {
+            const body = document.getElementById('community-modal-body');
+            const title = document.getElementById('community-modal-title');
+            if (!body || !window.fcModal) return;
+            if (title) title.textContent = label || 'Get Involved';
+            body.innerHTML = '<p style="color:#94989F;">Loading…</p>';
+            window.fcModal.open('community-modal');
+            try {
+                if (!vvCommunitiesCache) {
+                    vvCommunitiesCache = await (await fetch('data/uap-communities.json')).json();
+                }
+                const all = vvCommunitiesCache.entries || [];
+                const esc = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+                const rowHtml = e =>
+                    '<a class="vv-comm-row" href="' + esc(e.url) + '" target="_blank" rel="noopener noreferrer">' +
+                    '<span class="vv-comm-name">' + esc(e.name) + '</span>' +
+                    (e.served || e.hq ? '<span class="vv-comm-meta">' + esc(e.served || e.hq) + '</span>' : '') +
+                    (e.note ? '<span class="vv-comm-note">' + esc(e.note) + '</span>' : '') +
+                    '</a>';
+                // NO KEY = the whole directory (Troy, 2026-07-25). The Catalogue's
+                // footer band used to be the group picker; with the footer retired
+                // the terminal's GET INVOLVED opens every group at once, each
+                // sub-group a header over its links — links only, no map markers.
+                if (!key) {
+                    const groups = (vvCommunitiesCache.groups || []).filter(g => all.some(e => e.group === g.key));
+                    if (!groups.length) { body.innerHTML = '<p style="color:#94989F;">Nothing listed yet.</p>'; return; }
+                    body.innerHTML = groups.map(g =>
+                        '<div class="vv-comm-group">' +
+                        '<div class="vv-comm-group-head">' + esc(g.label) + '</div>' +
+                        '<div class="vv-comm-list">' + all.filter(e => e.group === g.key).map(rowHtml).join('') + '</div>' +
+                        '</div>').join('');
+                    return;
+                }
+                const rows = all.filter(e => e.group === key);
+                if (!rows.length) { body.innerHTML = '<p style="color:#94989F;">Nothing listed yet.</p>'; return; }
+                body.innerHTML = '<div class="vv-comm-list">' + rows.map(rowHtml).join('') + '</div>';
+            } catch (err) {
+                body.innerHTML = '<p style="color:#94989F;">Could not load the list. Please try again.</p>';
+            }
+        }
+        window.vvOpenCommunityModal = vvOpenCommunityModal;
 
         // Toggle whole-page (F11-style) fullscreen. Exposed as a global so the
         // same-origin wiki iframe can call it SYNCHRONOUSLY from its button's
@@ -4149,7 +5332,11 @@
             // the product - it gets 60% of the width (2026-07-16; was 67/33
             // wiki-first). Board-close restores go through JOBS_LANDSCAPE_DEFAULT,
             // which aliases this constant.
-            const LANDSCAPE_SPLIT_DEFAULT = [40, 60];
+            // [wiki, cesium] — element order, so sizes[0] is the wiki pane.
+            // The wiki leads at 60%: the records ARE the product, and a game
+            // launched from the arcade takes over this pane, so it needs to be
+            // the larger of the two. Was [40, 60] (globe-led) until 2026-07-19.
+            const LANDSCAPE_SPLIT_DEFAULT = [60, 40];
             function portraitNow() { return window.matchMedia('(orientation: portrait)').matches; }
             function isMobilePortrait() { return isMobile && portraitNow(); }
 
@@ -4179,9 +5366,9 @@
                 // Mobile-portrait sizes. Split's INITIAL `sizes` option uses the
                 // normal element order [wiki, cesium], so cesium = sizes[1].
                 // (setSizes() later uses the reversed [cesium, wiki] order — see
-                // boardOpenSizes.) gis = map 30% top / wiki 70%; board = map 80%
-                // / wiki 20%. The gutter stays draggable.
-                const portraitSizes = portraitRevealMode === 'board' ? [20, 80] : [70, 30];
+                // boardOpenSizes.) gis = map 40% top / wiki 60%; board = map 80% /
+                // wiki 20%. The gutter stays draggable.
+                const portraitSizes = portraitRevealMode === 'board' ? [20, 80] : [60, 40];
 
                 const splitOptions = {
                     sizes: useVertical ? portraitSizes : LANDSCAPE_SPLIT_DEFAULT,
@@ -4313,6 +5500,43 @@
 
             // Expose toggle function globally
             window.toggleMapVisibility = toggleMap;
+
+            // ── the arcade's claim on this pane ──────────────────────────────
+            // launch() used to ignore the portrait state entirely. On a phone in
+            // portrait with a board open the split is [20, 80] wiki-last, so the
+            // wiki pane — which is where a game runs — was ~137px tall and the
+            // game unplayable.
+            //
+            // The globe STAYS OPEN (Troy, 2026-07-20 — "leave the map open"). An
+            // earlier pass collapsed the map to give the game the full height;
+            // that closed the globe, which is the opposite of what the arcade
+            // should feel like. Instead the arcade forces the 'gis' split
+            // (wiki/game 70%, globe 30%) — and because launch also takes the app
+            // fullscreen (document.documentElement, the Cesium fullscreen
+            // element), 70% of a taller viewport is real playing height with the
+            // globe still on screen. updateLayout() applies the split.
+            //
+            // Landscape and desktop are untouched: the wiki pane there is already
+            // full-height and only its WIDTH is shared.
+            let arcadePrevPortraitMode = null;
+            window.vvArcadePane = {
+                claim: function () {
+                    if (!isMobilePortrait()) return;
+                    if (portraitRevealMode === 'gis') return;   // already game-friendly
+                    arcadePrevPortraitMode = portraitRevealMode;
+                    portraitRevealMode = 'gis';                 // 70% game / 30% globe — map stays open
+                    updateLayout(true);
+                },
+                release: function () {
+                    if (arcadePrevPortraitMode === null) return;
+                    const restore = arcadePrevPortraitMode;
+                    arcadePrevPortraitMode = null;
+                    // Rotated to landscape mid-game: the mode is meaningless
+                    // there, so restore the variable but leave the layout alone.
+                    portraitRevealMode = restore;
+                    if (isMobilePortrait()) updateLayout(true);
+                }
+            };
 
             // Listen for orientation changes
             window.matchMedia('(orientation: portrait)').addEventListener('change', updateLayout);
@@ -7385,7 +8609,7 @@
             let starredPanelOpen = false;
 
             const STARRED_SECTIONS = [
-                ['wiki',        'Atlas Cards'],
+                ['wiki',        'Saved Cards'],
                 ['jobs',        'Jobs'],
                 ['news',        'News'],
                 ['listings',    'Material Assistance'],
@@ -7396,7 +8620,7 @@
             function starredMetaLine(item) {
                 const m = item.meta || {};
                 const bits = [];
-                if (item.scope === 'wiki') bits.push('Atlas card');
+                if (item.scope === 'wiki') bits.push('Saved card');
                 if (m.org) bits.push(m.org);
                 if (m.source) bits.push(m.source);
                 if (m.publication) bits.push(m.publication);
@@ -7566,6 +8790,133 @@
             const starredLoginBtn = document.querySelector('#starred-panel .starred-login-btn');
             if (starredLoginBtn) starredLoginBtn.addEventListener('click', function () {
                 if (window.fcAuthModal) window.fcAuthModal.open({});
+            });
+
+            // ---- Record viewer (D-044) — open a record's external source IN the
+            // Cesium pane instead of a new tab. Frames the target where the source
+            // allows it; where X-Frame-Options refuses (measured: war.gov/Akamai,
+            // aeronautica.difesa.it) we do NOT embed — we show an open-at-source card.
+            // The pane grows to 70% (record-viewport mode); a red X restores the map.
+            let recordViewerOpen = false;
+            let viewerBlobUrl = null; // revoked on close / re-open
+            // Only sources that RESOLVE IN-APP reach openRecordViewer (frameKind asset|page):
+            // CORS public-domain scans (fetch->blob) and DVIDS /embed/ (framed). Everything
+            // else is 'external' — the wiki lets the tile's native target=_blank open a new
+            // tab (D-044 amend, Troy 2026-07-21) and the parent only shows an "Opening at…"
+            // toast; the pane never resizes for those. This list is the last-resort guard
+            // for a 'page' that still refuses (should be rare now).
+            const VIEWER_NOFRAME = ['war.gov', 'aeronautica.difesa.it', 'catalog.archives.gov', 's3.amazonaws.com'];
+            function viewerOpenSizes() {
+                // Mirrors boardOpenSizes()'s order; record-viewport mode = 70% map pane
+                // (desktop width / mobile height), 30% wiki.
+                return isMobilePortrait() ? [70, 30] : [30, 70];
+            }
+            function openRecordViewer(opts) {
+                opts = opts || {};
+                const url = String(opts.url || '');
+                if (!/^https?:\/\//i.test(url)) { if (url) window.open(url, '_blank', 'noopener'); return; }
+                const panel  = document.getElementById('record-viewer');
+                const cesium = document.getElementById('cesiumContainer');
+                if (!panel || !cesium) { window.open(url, '_blank', 'noopener'); return; }
+                // The pane is shared — close any open board first.
+                try {
+                    if (typeof jobsPanelOpen        !== 'undefined' && jobsPanelOpen)        closeJobsPanel();
+                    if (typeof listingsPanelOpen    !== 'undefined' && listingsPanelOpen)    closeListingsPanel();
+                    if (typeof newsPanelOpen        !== 'undefined' && newsPanelOpen)        closeNewsPanel();
+                    if (typeof getInvolvedPanelOpen !== 'undefined' && getInvolvedPanelOpen) closeGetInvolvedPanel();
+                    if (typeof researchPanelOpen    !== 'undefined' && researchPanelOpen)    closeResearchPanel();
+                    if (typeof starredPanelOpen     !== 'undefined' && starredPanelOpen)     closeStarredPanel();
+                } catch (e) {}
+
+                const frame    = panel.querySelector('.record-viewer-frame');
+                const fallback = panel.querySelector('.record-viewer-fallback');
+                const loading  = panel.querySelector('.record-viewer-loading');
+                const titleEl  = panel.querySelector('.record-viewer-title');
+                const dl       = panel.querySelector('.record-viewer-dl');
+                const openLink = panel.querySelector('.record-viewer-fallback-open');
+                if (titleEl) titleEl.textContent = opts.title || 'Source document';
+                if (openLink) openLink.href = url;
+                if (dl) { if (opts.download) { dl.href = opts.download; dl.hidden = false; } else { dl.hidden = true; } }
+
+                if (viewerBlobUrl) { try { URL.revokeObjectURL(viewerBlobUrl); } catch (e) {} viewerBlobUrl = null; }
+                const embed = String(opts.frameUrl || url);
+                const kind  = opts.frameKind || 'page';
+                function showFrame(src, trusted) {
+                    fallback.hidden = true; loading.hidden = true; frame.hidden = false;
+                    // A blob we fetched (our own PDF) is trusted, same-origin content — drop
+                    // the sandbox so the browser's native PDF viewer's Open/Save/Print work
+                    // (a sandboxed blob PDF shows an "Open" that does nothing). External PAGES
+                    // keep the strict sandbox.
+                    if (trusted) frame.removeAttribute('sandbox');
+                    else frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-forms');
+                    frame.src = src;
+                }
+                // Expand the pane to 70% and show the frame — ONLY once we have in-app content.
+                function expandViewer() {
+                    panel.hidden = false;
+                    cesium.style.display = 'none';
+                    recordViewerOpen = true;
+                    document.body.classList.add('record-viewer-open');
+                    sendToWiki('map-state-change', { visible: false, isPortrait, isMobile });
+                    sendToWiki('board-open-change', { open: true });
+                    if (splitInstance && splitInstance.setSizes) { try { splitInstance.setSizes(viewerOpenSizes()); } catch (e) {} }
+                    if (window.viewer && window.viewer.resize) requestAnimationFrame(function () { window.viewer.resize(); });
+                }
+                // A doc that can't resolve in-app opens in a NEW TAB — the pane never expands
+                // (Troy 2026-07-21). The parent can't reliably window.open (no user gesture after
+                // the async fetch / postMessage), so the toast is clickable as the reliable opener.
+                function goExternal() {
+                    try { window.open(url, '_blank', 'noopener'); } catch (e) {}
+                }
+                const token = (openRecordViewer._t = (openRecordViewer._t || 0) + 1); // ignore stale fetches
+                if (kind === 'asset') {
+                    // PUBLIC-DOMAIN direct file (scan/PDF) on a CORS host: fetch the bytes and render
+                    // from a blob URL (D-044) — bypasses Content-Disposition: attachment (NARA S3)
+                    // AND X-Frame-Options; a blob PDF gets the browser's native viewer, no library.
+                    // Only KNOWN-CORS hosts are tagged 'asset', so this succeeds; on a rare failure
+                    // it opens the source in a new tab rather than expanding to a fallback card.
+                    fetch(embed, { credentials: 'omit', referrerPolicy: 'no-referrer' })
+                        .then(function (r) { if (!r.ok) throw 0; return r.blob(); })
+                        .then(function (b) { if (token !== openRecordViewer._t) return; viewerBlobUrl = URL.createObjectURL(b); showFrame(viewerBlobUrl, true); expandViewer(); })
+                        .catch(function () { if (token === openRecordViewer._t) goExternal(); });
+                } else {
+                    // A page (e.g. a DVIDS /video/embed/): frame it unless the host refuses framing.
+                    let host = ''; try { host = new URL(embed).hostname.replace(/^www\./, ''); } catch (e) {}
+                    const canFrame = !VIEWER_NOFRAME.some(function (h) { return host === h || host.indexOf('.' + h) >= 0; });
+                    if (canFrame) { showFrame(embed); expandViewer(); } else { goExternal(); }
+                }
+            }
+            function closeRecordViewer() {
+                const panel  = document.getElementById('record-viewer');
+                const cesium = document.getElementById('cesiumContainer');
+                if (!panel || !cesium) return;
+                const frame = panel.querySelector('.record-viewer-frame');
+                if (frame) frame.removeAttribute('src'); // stop the embedded page
+                if (viewerBlobUrl) { try { URL.revokeObjectURL(viewerBlobUrl); } catch (e) {} viewerBlobUrl = null; }
+                panel.hidden = true;
+                recordViewerOpen = false;
+                document.body.classList.remove('record-viewer-open');
+                cesium.style.display = '';
+                sendToWiki('map-state-change', { visible: true, isPortrait, isMobile });
+                sendToWiki('board-open-change', { open: false });
+                if (isMobilePortrait()) {
+                    portraitRevealMode = portraitPrevMode || 'hidden';
+                    updateLayout(true);
+                } else {
+                    const portrait = window.matchMedia('(orientation: portrait)').matches;
+                    const sizes = portrait ? JOBS_PORTRAIT_DEFAULT : JOBS_LANDSCAPE_DEFAULT;
+                    if (splitInstance && splitInstance.setSizes) { try { splitInstance.setSizes(sizes); } catch (e) {} }
+                }
+                if (window.viewer && window.viewer.resize) requestAnimationFrame(function () { window.viewer.resize(); });
+            }
+            const rvClose = document.querySelector('.record-viewer-close');
+            if (rvClose) rvClose.addEventListener('click', closeRecordViewer);
+
+
+            window.addEventListener('message', function (event) {
+                if (!event.data) return;
+                if (event.data.type === 'open-record-viewer') { openRecordViewer(event.data); return; }
+                if (event.data.type === 'record-external') { return; }  // tab opens natively in the wiki tile
             });
 
             // Live re-render while the panel is open (unstars, drains, other-device loads).
@@ -8818,6 +10169,10 @@
                 chatFab.classList.remove('open');
                 markOnboarded();
             }
+            // The arcade collapses the Oracle when a game takes over the wiki
+            // pane — the panel sits at z-index 1100, well above the game stage,
+            // and would otherwise cover the thing the user just launched.
+            window.vvCloseChat = closeChat;
 
             // Worded "thinking" status that rotates while a reply is pending. Responses
             // aren't streamed, so this is a timed cosmetic cycle (not real backend phases).
@@ -8876,7 +10231,7 @@
                     if (/^(https?:\/\/|www\.)/i.test(inner)) {
                         return ext(/^www\./i.test(inner) ? 'https://' + inner : inner, inner);
                     }
-                    return `<a href="#" class="tiddler-link" data-title="${escAttr(inner)}">${inner}</a>`;
+                    return `<a href="#" role="button" class="tiddler-link" data-title="${escAttr(inner)}">${inner}</a>`;
                 });
 
                 // 3. Bare full URLs (not already inside an attribute/anchor)
@@ -8905,7 +10260,35 @@
                 safeContent = safeContent.replace(/\n{2,}/g, '\n');
                 safeContent = safeContent.replace(/\n/g, '<br>');
 
+                // Record ids the agent names (GEI-0810, CAN-00704, BB-00001 …) become
+                // links that OPEN the record — last, so it never rewrites inside an
+                // anchor or a tag this function already built (Troy, 2026-07-25).
+                safeContent = linkifyRecordIds(safeContent);
+
                 return safeContent;
+            }
+
+            // Turn bare record ids in an assistant reply into clickable links.
+            // Walks the string tag-by-tag and only rewrites TEXT that is not already
+            // inside an <a>, so a markdown link or a [[card]] link is left alone.
+            // Prefixes are the real gislink families in git/data/uap-*.json (plus
+            // INST for institutions); digit widths are loose to survive re-mints.
+            const VV_RECORD_ID_RE = /\b(?:BB|CAN|CL|GEI|ITA|UK|WGV|INST)-\d{3,6}\b/g;
+            function linkifyRecordIds(html) {
+                const parts = String(html).split(/(<[^>]*>)/);
+                let inAnchor = 0;
+                for (let i = 0; i < parts.length; i++) {
+                    const p = parts[i];
+                    if (p.charAt(0) === '<') {
+                        if (/^<a\b/i.test(p)) inAnchor++;
+                        else if (/^<\/a\s*>/i.test(p)) inAnchor = Math.max(0, inAnchor - 1);
+                        continue;
+                    }
+                    if (inAnchor || !p) continue;
+                    parts[i] = p.replace(VV_RECORD_ID_RE, (id) =>
+                        `<a href="#" role="button" class="vv-record-link" data-gislink="${id}" title="Open ${id}">${id}</a>`);
+                }
+                return parts.join('');
             }
 
             // Append message to chat
@@ -8931,6 +10314,10 @@
                             handleTiddlerClick(title);
                         });
                     });
+
+                    // (Record-id links are handled by the DELEGATED listener on
+                    // chatMessages — binding them here would be lost the moment a
+                    // streaming reply rewrote this element's innerHTML.)
                 } else {
                     // User messages are plain text (escaped)
                     msgEl.textContent = content;
@@ -9041,14 +10428,18 @@
             // call, so the user gets an immediate, oriented answer instead of waiting on the
             // edge function's multi-step tool loop. Follow-ups they type still go to the live AI
             // (sendMessage).
+            // Kept current with the LIVE app (Troy, 2026-07-24): seven public
+            // sources, the nation pill grid, three off-world folders — no
+            // country picker, no Off-world picker, no domain lists, and never
+            // the word "atlas".
             const CANNED_TEXT = {
-                resources: "Every record card carries the primary-source facts — date, location, agency, conclusion — with a deep link back to the original release (war.gov/PURSUE or the USAF Project Blue Book files). Region cards add grouped pills: **Sources** for the record lists, **Applied Research** for institutions and the literature Library, and **In the News** for current coverage.\n\nNot sure where to start? Tell me a country or place and I'll take you right there.",
-                data: "Every region card — world, country, and subregion — has a dashboard of its records: counts by source (war.gov/PURSUE, Blue Book unknowns), by domain (air, sea, space, lunar), and by decade. Each figure comes straight from the archive database, and every record cites its original release.\n\nOpen a region's card to see its dashboard, or ask me something like \"How many records does Tennessee have from the 1950s?\" and I'll pull the numbers.",
-                howto: "Here's how to get around Vega Vault:\n- **Explore the globe.** Click anywhere on the globe to open that region's card - or use the Catalog card's country picker.\n- **Browse the records.** Open a region card's **Sources** pill for its record lists; picking one flies the globe to it.\n- **Off-world records.** The Catalog card's **Off-world** picker lists the orbital and lunar records - orbital draws the mission orbit, lunar flies to the Moon.\n- **Check the data.** Every region card has a dashboard of record counts by source, domain, and decade.\n- **Follow the sources.** Each record links back to its original government release.\nYou can also just ask me anything - about a record, a region, or the archives themselves."
+                resources: "Every record card carries the primary-source facts - date, location, agency, conclusion - with a deep link back to the record at its holding archive: war.gov/PURSUE, the USAF Project Blue Book files, GEIPAN (France), Library and Archives Canada, Italy's Aeronautica Militare, the UK National Archives, and Chile's SEFAA.\n\nNot sure where to start? Tell me a country or place and I'll take you right there.",
+                data: "Every region card - world, country, and subregion - has a dashboard of its records: counts by source and by decade, straight from the archive database. Every record cites its original release.\n\nOpen a region's card to see its dashboard, or ask me something like \"How many records does France have from the 1970s?\" and I'll pull the numbers.",
+                howto: "Here's how to get around Vega Vault:\n- **Explore the globe.** Tap a nation's folder on the globe - or its pill on the Catalog card - to open that nation's card and fan out its records.\n- **Browse the records.** Open a region card's **Sources** pill for its record lists; picking one flies the globe to it.\n- **Off-world records.** The Moon rides the upper right of the globe with its own folders: **Moon Records** on the surface, **Lunar Orbit** on its ring, and **Earth Orbit** on the satellite track.\n- **Follow the sources.** Each record links back to the archive that holds it.\nYou can also just ask me anything - about a record, a region, or the archives themselves."
             };
 
             // Welcome-button keys that have an instant canned handler (else fall back to seedMessage).
-            const QUICKSTART_CANNED = { resources: 1, data: 1, howto: 1, report: 1 };
+            const QUICKSTART_CANNED = { resources: 1, howto: 1, report: 1 };
 
             // Render the instant canned reply for a welcome quick-start button (no network).
             function handleQuickstart(key, prompt) {
@@ -9212,6 +10603,16 @@
                 focusChatInputUnlessMobile();
             });
 
+            // Close the chat from the wiki (the Catalogue title-bar mascot
+            // swaps to an X while the chat is open — parent-action-bridge.tid
+            // posts this). ADDITIVE, deliberately: three separate launchers
+            // (that mascot, the wiki wordmark, the shell topbar logo) all rely
+            // on 'open-chat' staying open-only, so it must not become a toggle.
+            window.addEventListener('message', function (event) {
+                if (!event.data || event.data.type !== 'close-chat') return;
+                closeChat();
+            });
+
             // Send message to chat agent
             async function sendMessage() {
                 const message = chatInput.value.trim();
@@ -9231,7 +10632,7 @@
                 let outgoing = message;
                 if (editContext && editContext.title) {
                     outgoing = message +
-                        '\n\n[Atlas edit context - the user is suggesting a correction or addition for Vega Vault card titled "' +
+                        '\n\n[Card context - the user is suggesting a correction or addition for Vega Vault card titled "' +
                         editContext.title + '"' +
                         (editContext.gislink ? ' (gislink ' + editContext.gislink + ')' : '') +
                         '. Treat this as feedback for that specific card and file it with submit_issue, recording this card title in the context.]';
@@ -9381,29 +10782,49 @@
                 applyFabPos(left, top);
             }
 
-            // Anchor the panel next to the FAB (desktop). On mobile, defer to the CSS bottom-sheet.
+            // Desktop: pin the strip edge-to-edge across the LIVE wiki pane
+            // (Troy, 2026-07-22 — "a solid black terminal strip from edge to
+            // edge across the wiki panel"). It used to anchor to the chat FAB,
+            // which is display:none, so every open resolved to a 380px card at
+            // left:16/top:10. On mobile, defer to the CSS bottom-sheet.
             function positionPanel() {
                 // Defer to CSS on ALL mobile (matches the shell's computeIsMobile()): a phone
                 // in landscape is wider than 768px, so a width-only check would wrongly run the
-                // desktop FAB-anchoring branch and fight the landscape full-screen-sheet CSS.
+                // desktop branch and fight the landscape full-screen-sheet CSS.
                 if (window.matchMedia('(pointer: coarse)').matches ||
                     window.matchMedia('(max-width: 768px)').matches) {
-                    chatPanel.style.left = chatPanel.style.right = chatPanel.style.top = chatPanel.style.bottom = '';
+                    // Mobile: the SCREEN's bottom edge, full width (Troy,
+                    // 2026-07-23: "always open from the bottom edge of the
+                    // screen, on mobile too, and stay down there"). The
+                    // keyboard-open sheet rules still win via !important when
+                    // typing, and they are bottom-anchored too.
+                    chatPanel.style.left = '0px';
+                    chatPanel.style.width = Math.round(window.innerWidth) + 'px';
+                    chatPanel.style.right = 'auto';
+                    chatPanel.style.top = 'auto';
+                    chatPanel.style.bottom = '0px';
                     return;
                 }
-                const r = chatFab.getBoundingClientRect();
-                const vw = window.innerWidth, vh = window.innerHeight, gap = 10;
-                if ((r.left + r.width / 2) < vw / 2) {
-                    chatPanel.style.left = Math.max(FAB_MARGIN, r.left) + 'px'; chatPanel.style.right = 'auto';
-                } else {
-                    chatPanel.style.right = Math.max(FAB_MARGIN, vw - r.right) + 'px'; chatPanel.style.left = 'auto';
-                }
-                if ((r.top + r.height / 2) > vh / 2) {
-                    chatPanel.style.bottom = (vh - r.top + gap) + 'px'; chatPanel.style.top = 'auto';
-                } else {
-                    chatPanel.style.top = (r.bottom + gap) + 'px'; chatPanel.style.bottom = 'auto';
-                }
+                // The wiki pane is a Split.js pane — read its rect LIVE, never
+                // cache it: the user can drag the gutter at any time.
+                const pane = document.getElementById('split-wiki');
+                const r = pane ? pane.getBoundingClientRect() : { left: 0, width: window.innerWidth };
+                chatPanel.style.left = Math.round(r.left) + 'px';
+                chatPanel.style.width = Math.round(r.width) + 'px';
+                chatPanel.style.right = 'auto';
+                chatPanel.style.top = 'auto';
+                chatPanel.style.bottom = '0px';
             }
+            // A Split.js gutter drag resizes the wiki pane WITHOUT a window
+            // resize event — track the pane itself so the open strip follows.
+            try {
+                const paneEl = document.getElementById('split-wiki');
+                if (paneEl && window.ResizeObserver) {
+                    new ResizeObserver(function () {
+                        if (chatPanel.classList.contains('open')) positionPanel();
+                    }).observe(paneEl);
+                }
+            } catch (e) { /* strip re-pins on next open */ }
 
             let dragState = null;
             let suppressClick = false;
@@ -9458,6 +10879,7 @@
                 chatHeader.addEventListener('pointerdown', (e) => {
                     if (e.button != null && e.button !== 0) return;
                     if (e.target.closest('#chat-close')) return;                  // let Hide click through
+                    if (e.target.closest('.chat-header-nav')) return;             // let nav buttons click through
                     if (window.matchMedia('(max-width: 768px)').matches) return;  // mobile = bottom sheet
                     const fr = chatFab.getBoundingClientRect();
                     hdrDrag = { startX: e.clientX, startY: e.clientY, fabLeft: fr.left, fabTop: fr.top, moved: false };
@@ -9547,6 +10969,19 @@
             // the composedPath guard ever regresses. Buttons with a canned key reply instantly
             // (no network); anything else falls back to seeding the prompt to the live AI.
             chatMessages.addEventListener('click', (e) => {
+                // Record ids the agent named — DELEGATED, not bound per link
+                // (Troy, 2026-07-25). A streaming reply rewrites the message's
+                // innerHTML after appendMessage ran, which threw away per-link
+                // handlers: the links rendered but clicking them did nothing.
+                // Delegation survives every re-render.
+                const rec = e.target.closest('.vv-record-link');
+                if (rec) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const id = rec.dataset.gislink;
+                    if (id && window.flyToGislink) window.flyToGislink(id);
+                    return;
+                }
                 const btn = e.target.closest('.chat-quickstart-btn');
                 if (!btn) return;
                 e.stopPropagation();
@@ -9735,7 +11170,11 @@
                         spin(btn); queue('toggle-sidebar', { open: true });
                         break;
                     case 'home':                                    // graceful + replay
-                        spin(btn); queue('navigate-to-tiddler', { title: 'United States' });
+                        // 'Catalogue', not 'United States' — that tiddler is
+                        // fcATLAS's home and does not exist here, so the old
+                        // target warned and did NOTHING. GEO-WORLD flies too.
+                        spin(btn); queue('navigate-to-tiddler', { title: 'Catalogue' });
+                        try { window.location.hash = 'flyto-record:GEO-WORLD'; } catch (e) {}
                         break;
                     case 'search':                                  // graceful + replay
                         spin(btn); queue('open-search', {});

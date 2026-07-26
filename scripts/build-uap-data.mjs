@@ -13,6 +13,8 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { enrich } from './lib/geo-enrich.mjs';
+import { owBucket } from './lib/ow-bucket.mjs';
+import { oceanBucket } from './lib/ocean-bucket.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ZEX = join(ROOT, 'dataSets', 'sources', 'uap-disclosure-archive');
@@ -37,6 +39,30 @@ const geocache = JSON.parse(readFileSync(join(ZEX, 'raw', 'sightings', 'geocache
 const vfp = JSON.parse(readFileSync(join(VFP, 'data', 'records.json'), 'utf8'));
 const supplement = existsSync(SUPPLEMENT_PATH) ? JSON.parse(readFileSync(SUPPLEMENT_PATH, 'utf8')) : {};
 const vfpByTitle = new Map(vfp.map(r => [norm(r.title), r]));
+
+// Tier-1 accurate thumbnails (D-036): DVIDS poster frame per video/audio asset.
+// war.gov's own thumbnails are Akamai-blocked (D-006) but the SAME record's DVIDS
+// video hotlinks a CloudFront poster with ACAO:* — resolved once by
+// scripts/fetch-dvids-media.mjs into scripts/cache/dvids/<id>.json. PD (§105), a
+// URL string only (no bytes committed). Missing cache → no thumb → placeholder.
+const DVIDS_CACHE = join(ROOT, 'scripts', 'cache', 'dvids');
+function dvidsPoster(id) {
+  const f = join(DVIDS_CACHE, `${id}.json`);
+  if (!existsSync(f)) return null;
+  try { const c = JSON.parse(readFileSync(f, 'utf8')); return c.found ? c.poster : null; }
+  catch { return null; }
+}
+
+// Tier-1 accurate thumbnail for war.gov DOCUMENT/IMAGE records (D-006 closed
+// 2026-07-21): the record's own war.gov modal_image, self-hosted at
+// git/thumbnails/wargov/<gislink>.webp (headed-fetched past Akamai, resized
+// <=50 KB by scripts/fetch-wargov-thumbs.mjs). Same-origin committed path — no
+// hotlink (Akamai won't serve a browser-less client). PD (§105). Missing file ->
+// no thumb -> placeholder.
+const WARGOV_THUMBS = join(ROOT, 'git', 'thumbnails', 'wargov');
+function wargovThumb(gislink) {
+  return existsSync(join(WARGOV_THUMBS, `${gislink}.webp`)) ? `thumbnails/wargov/${gislink}.webp` : null;
+}
 
 // ---------- manual overrides (win over everything) ----------
 // CSV: source-record-id,lat,lng,geo-precision,uap-domain,note
@@ -137,13 +163,24 @@ for (const r of zex) {
     : (r.type === 'IMG' || isPhotoTitle) ? 'image' : 'document';
   const media = [];
   if (r.pdf_image_link) media.push({ type: (recordType === 'video' || recordType === 'audio') ? 'document' : recordType, url: r.pdf_image_link });
-  if (r.dvids_video_id && String(r.dvids_video_id).length > 2) media.push({ type: recordType === 'audio' ? 'audio' : 'video', url: `https://www.dvidshub.net/video/${r.dvids_video_id}` });
+  if (r.dvids_video_id && String(r.dvids_video_id).length > 2) {
+    const poster = dvidsPoster(String(r.dvids_video_id));
+    const m = { type: recordType === 'audio' ? 'audio' : 'video', url: `https://www.dvidshub.net/video/${r.dvids_video_id}` };
+    if (poster) m.thumb = poster; // Tier-1 accurate poster (hotlinked, PD)
+    media.push(m);
+  }
   const vfpMatch = vfpByTitle.get(norm(r.title));
   if (!media.length && vfpMatch && vfpMatch.pdf_link) media.push({ type: recordType, url: vfpMatch.pdf_link });
   const sourceUrl = (media[0] && media[0].url) || 'https://www.war.gov/ufo/';
   // war.gov-hosted thumbnail image. Only war.gov ships per-record images; every
   // other source falls back to a format icon in the normalized dashboard.
   const thumbnail = (r.modal_image || '').trim() || null;
+  // Attach the self-hosted war.gov thumbnail to the primary (doc/image) media
+  // entry when it has no thumb yet (video/audio already carry a DVIDS poster).
+  if (media[0] && !media[0].thumb) {
+    const wt = wargovThumb(gislink);
+    if (wt) media[0].thumb = wt;
+  }
 
   records[gislink] = {
     gislink,
@@ -161,9 +198,22 @@ for (const r of zex) {
     // Country assignment: offworld gets none; region-precision pins (CENTCOM,
     // 'Middle East' centroids) are too vague for PIP — name-map only, so
     // CENTCOM→null but 'Western United States'→US. City/country precision PIPs.
+    // Off-world records get a regionCode (their display bucket) but NEVER an
+    // isoCountry — an iso_country would fold them into a country's totals and
+    // list them in that country's reports table. The bucket makes them a real
+    // region the standard card can query, instead of a classification the wiki
+    // had to redo at display time.
+    // Sea records take the same shape one level down: international water has no
+    // owning country, so enrich() returns null/null and they fell out of every
+    // region card. oceanBucket gives them the OC ("Oceanic") display bucket —
+    // still isoCountry null, since no nation claims open water (2026-07-25).
     ...(domain === 'space' || domain === 'lunar'
-      ? { isoCountry: null, regionCode: null }
-      : (({ isoCountry, regionCode }) => ({ isoCountry, regionCode }))(
+      ? { isoCountry: null, regionCode: owBucket({ domain, sourceRecordId: r.id }) }
+      : (({ isoCountry, regionCode }) => (
+          !isoCountry && !regionCode && domain === 'sea'
+            ? { isoCountry: null, regionCode: oceanBucket({ domain, isoCountry }) }
+            : { isoCountry, regionCode }
+        ))(
           enrich({
             lat: geo.precision === 'region' ? null : geo.lat,
             lng: geo.precision === 'region' ? null : geo.lng,
@@ -204,6 +254,11 @@ for (const rec of Object.values(records)) {
       decade: rec.eventDate ? `${rec.eventDate.slice(0, 3)}0s` : null,
       jittered,
       isoCountry: rec.isoCountry, regionCode: rec.regionCode,
+      // The pin's own claim, verbatim ("CENTCOM", "Middle East", a city…).
+      // The shell needs it at click time: AOR records have no regionCode to
+      // solo, and the camera frames a named-command VIEW box matched against
+      // exactly this string (vvAorViewRect).
+      locationName: rec.locationName || null,
     },
     geometry: { type: 'Point', coordinates: [+lng.toFixed(5), +lat.toFixed(5)] },
   });

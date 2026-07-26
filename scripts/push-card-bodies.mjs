@@ -73,19 +73,32 @@ console.log(`[card-bodies] vault index: ${vaultByUrl.size} source urls across 16
   console.log(`[card-bodies] war-gov: ${full} full vault texts + ${blurb} AARO-assessment fallbacks (${none} empty)`);
 }
 
-// ---- uk-tna: OGL catalogue description, verbatim ---------------------------
+// ---- uk-tna: page transcriptions (pack), OGL catalogue description fallback -
+// uk-bodies.json is built by scripts/build-uk-bodies.mjs — full-file
+// transcriptions of the TNA page images, published as TEXT under TNA's own
+// terms ("written content from a Crown copyright public record may be
+// published by transcription, without charge"). Both tracks are OGL text, so
+// both push as source-text-ogl; the pack fills progressively, and records it
+// has not reached yet keep their catalogue description.
 {
   const d = JSON.parse(readFileSync(join(DATA, 'uap-uk.json'), 'utf8'));
-  let n = 0;
+  const p = join(ROOT, 'dataSets', 'uap', 'card-bodies', 'uk-bodies.json');
+  const pack = existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : null;
+  let full = 0, desc = 0;
   for (const rec of Object.values(d.records)) {
     // marquee cases carry our own gloss in summary — that is project text, not
-    // OGL source text; only catalogue descriptions are Track-1 for the UK.
-    const desc = rec.recordType === 'file' ? (rec.summary || rec.title || null) : null;
-    if (!desc) continue;
-    rows.push({ gislink: rec.gislink, body_long: desc, body_long_source: 'source-text-ogl', body_long_as_of: AS_OF });
-    n++;
+    // OGL source text; only file records are Track-1 for the UK.
+    if (rec.recordType !== 'file') continue;
+    const entry = pack?.bodies?.[String(rec.sourceRecordId)];
+    const body = entry ? entry.body : (rec.summary || rec.title || null);
+    if (!body) continue;
+    entry ? full++ : desc++;
+    rows.push({
+      gislink: rec.gislink, body_long: body, body_long_source: 'source-text-ogl',
+      body_long_as_of: entry ? pack._meta.generated : AS_OF,
+    });
   }
-  console.log(`[card-bodies] uk-tna: ${n} OGL catalogue descriptions`);
+  console.log(`[card-bodies] uk-tna: ${full} page transcriptions + ${desc} catalogue-description fallbacks (OGL)`);
 }
 
 // ---- Track 1: Blue Book record-card transcriptions --------------------------

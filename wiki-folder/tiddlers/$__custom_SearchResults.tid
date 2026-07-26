@@ -19,10 +19,17 @@ type: text/vnd.tiddlywiki
 </$list>
 
 <$list filter="[<locStatus>!match[loading]]" variable="ignore">
+
+<!-- THE VAULT ITSELF comes first: every record whose title, place or summary
+     CONTAINS the term (filled by $:/custom/search-records-handler). The tiddler
+     search below it only ever saw cards already materialized this session, so on
+     its own a search for "triangle" found nothing. -->
+<div class="vv-search-records" data-q=<<userInput>>></div>
+
 <$let resultCount={{{ [!is[system]search:title,text,county-name,state-name,court-name<userInput>count[]] }}}>
 <div class="tc-search-results-compact">
 <$list filter="[<locStatus>match[notfound]]" variable="ignore"><span class="tc-search-results-note">Couldn't find that location &mdash; showing keyword matches:</span></$list>
-<span class="tc-search-results-label">Results:&nbsp;<$text text=<<resultCount>>/></span>
+<span class="tc-search-results-label">Cards:&nbsp;<$text text=<<resultCount>>/></span>
 <span class="tc-search-results-list"><$list filter="[!is[system]search:title,text,county-name,state-name,court-name<userInput>sort[title]limit[100]]" emptyMessage="No results found."><span class="tc-search-result-pill"><$link/></span></$list></span>
 </div>
 </$let>

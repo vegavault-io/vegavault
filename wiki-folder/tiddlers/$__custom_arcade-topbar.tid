@@ -1,0 +1,125 @@
+title: $:/custom/arcade-topbar
+tags: $:/tags/RawMarkup
+type: text/vnd.tiddlywiki
+
+<script>
+(function () {
+    'use strict';
+
+    // Two jobs, both for the topbar Arcade pill:
+    //
+    //   1. Drive the marquee lamp's COLOUR. The blink itself is CSS
+    //      (@keyframes vvArcadeLed, opacity only); the hue is set from here so
+    //      the order differs every pass. A fixed keyframe cycle reads as a
+    //      loop after about ten seconds of looking at it — a shuffled bag does
+    //      not, which is the whole point of a marquee.
+    //   2. Mirror the parent shell's arcade open/closed state into
+    //      $:/state/arcade-open, which is what flips the pill between ARCADE
+    //      and VAULT in $:/custom/topbar-sidebar-buttons.
+
+    // The app's five accent hues — the same set the TONES pads use for their
+    // note identities. Confining the lamp to these is what keeps a colour-
+    // changing light inside VV-ICD-001 instead of becoming decoration.
+    var HUES = [
+        { dot: 'rgba(255,176,0,0.9)', glow: 'rgba(255,176,0,0.60)'   },  // amber
+        { dot: '#78C39A',             glow: 'rgba(120,195,154,0.60)' },  // ok green
+        { dot: '#99CCFF',             glow: 'rgba(153,204,255,0.60)' },  // info blue
+        { dot: '#CC99CC',             glow: 'rgba(204,153,204,0.60)' },  // classified
+        { dot: '#9C9CFF',             glow: 'rgba(156,156,255,0.60)' }   // layer 2
+    ];
+
+    var BLINK_MS = 1300;   // must match the CSS animation-duration
+    var bag = [];
+    var last = -1;
+    var timer = null;
+
+    // Shuffled bag rather than Math.random() per tick: a bag guarantees all
+    // five hues appear before any repeats, so the lamp never sits on one
+    // colour by chance, while the ORDER still changes every pass.
+    function refill() {
+        var next = HUES.map(function (h, i) { return i; });
+        for (var i = next.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var t = next[i]; next[i] = next[j]; next[j] = t;
+        }
+        // Don't let a pass start on the hue the previous pass ended with,
+        // or the "all five before a repeat" guarantee is visibly broken.
+        if (next[0] === last && next.length > 1) {
+            next.push(next.shift());
+        }
+        bag = next;
+    }
+
+    function paint() {
+        if (!bag.length) refill();
+        var idx = bag.shift();
+        last = idx;
+        var h = HUES[idx];
+
+        // One lamp, centred on the button — it serves the word and the glyph,
+        // ARCADE and VAULT alike. querySelectorAll, not querySelector: the
+        // pill is re-rendered on every state flip, so a stale single reference
+        // would paint a detached node.
+        var dots = document.querySelectorAll('.tc-arcade-led-dot');
+        for (var i = 0; i < dots.length; i++) {
+            dots[i].style.background = h.dot;
+            // Geometry must track the CSS dot size (5px, doubled 2026-07-19).
+            // The inline style wins over the stylesheet, so a halo left at the
+            // old 3px would quietly undo the resize on the first paint.
+            dots[i].style.boxShadow = '0 0 6px 1px ' + h.glow;
+        }
+    }
+
+    function startLamp() {
+        if (timer) return;
+        // Honour the user's motion preference: a colour-cycling blink is
+        // exactly what prefers-reduced-motion exists to suppress. CSS already
+        // freezes the opacity; here we simply never change the hue.
+        try {
+            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        } catch (e) { /* matchMedia unavailable; run normally */ }
+
+        paint();
+        // Land the swap on the blink's dim trough. The CSS transition is 220ms
+        // and the dim phase is longer than that, so the colour has fully
+        // changed before the lamp brightens again.
+        timer = setInterval(paint, BLINK_MS);
+    }
+
+    // Don't burn a timer while the tab is in the background.
+    document.addEventListener('visibilitychange', function () {
+        if (document.hidden) {
+            if (timer) { clearInterval(timer); timer = null; }
+        } else {
+            startLamp();
+        }
+    });
+
+    // ── arcade open/closed state, broadcast by the parent shell ─────────────
+    function setState(open) {
+        if (typeof $tw === 'undefined' || !$tw.wiki) return;
+        $tw.wiki.addTiddler(new $tw.Tiddler({
+            title: '$:/state/arcade-open',
+            text: open ? 'yes' : 'no'
+        }));
+        // The pill is re-rendered by the state change, so the lamp element is
+        // a NEW node — repaint it immediately rather than waiting a full tick,
+        // otherwise it flashes back to the CSS default amber on every toggle.
+        if (!open) setTimeout(paint, 0);
+    }
+
+    window.addEventListener('message', function (e) {
+        if (!e || !e.data || e.data.type !== 'arcade-open-state') return;
+        setState(!!e.data.open);
+    });
+
+    function init() {
+        if (typeof $tw === 'undefined' || !$tw.wiki) return setTimeout(init, 100);
+        setState(false);
+        startLamp();
+    }
+
+    if (document.readyState === 'complete') init();
+    else window.addEventListener('load', init);
+})();
+</script>

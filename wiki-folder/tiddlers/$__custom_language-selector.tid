@@ -9,12 +9,17 @@ type: text/vnd.tiddlywiki
     // preference (window.vvSetLang, defined in the parent-message-handler),
     // which flips every open card's Source-text panel between English (default)
     // and its original language. Only the languages we actually hold content
-    // for are offered: EN (default), plus FR (GEIPAN + French Canadian docs)
-    // and IT (Aeronautica Militare). Persisted in localStorage('vv-lang').
+    // for are offered: EN (default), plus FR (GEIPAN + French Canadian docs),
+    // IT (Aeronautica Militare) and ES (Chile SEFAA). Persisted in
+    // localStorage('vv-lang').
+    // ES was missing here from D-034 until 2026-07-20: Chile shipped after D-032
+    // wrote this list, so all 252 Spanish originals were unreachable from the
+    // topbar. The per-card control never had the bug — it reads body_long_lang.
     var LANGS = [
         { code: 'en', label: 'EN', name: 'English' },
         { code: 'fr', label: 'FR', name: 'Français' },
-        { code: 'it', label: 'IT', name: 'Italiano' }
+        { code: 'it', label: 'IT', name: 'Italiano' },
+        { code: 'es', label: 'ES', name: 'Español' }
     ];
     function getLang() {
         try { return (window.vvGetLang && window.vvGetLang()) || localStorage.getItem('vv-lang') || 'en'; }
