@@ -3168,3 +3168,42 @@ drag. The pass clears its own previous `min-height` before measuring — otherwi
 height it was given and can never shrink back when the tiles reflow into more columns.
 
 ---
+
+## D-084 — The public mirror is refreshed by classifying the delta, not by re-applying the old exclusion list
+
+**Status:** accepted · 2026-07-26 · owner-directed refresh; the classification is this session's compliance work
+
+**Context.** Troy asked for the public repo to be mirrored. It turned out to be a snapshot of `main` @
+0e7e593 (2026-07-18), eight days and 1,740 files behind the deploy source. That drift is what let an
+outside reviewer assess the project from stale documents (D-078).
+
+D-070 says to refresh by "re-archiving `main`, pruning the same paths, and pushing". Following that
+literally would have published 1,740 files, and five of the categories in them **did not exist** when
+the exclusion list was written. A five-way audit of the delta found:
+
+| Bucket | Verdict |
+|---|---|
+| `git/thumbnails/teasers/` (1,098) | **Exclude.** 846 post-1975 Canada LAC (Crown copyright) + 252 Chile SEFAA. Bucket C rests on "displayed one record at a time"; a git repo is bulk delivery by construction. |
+| `git/thumbnails/wargov/`, `ph/`, root SVGs (178) | Publish. §105 public domain and our own synthetic artwork. |
+| `dataSets/uap/summaries/` + committed packs | Publish. VegaVault-authored English, already shipping in `git/data/uap-*.json`. |
+| `scripts/cache/dvids/` (85) | Publish. Not an API payload: four fields per file, all bare URL strings. Survived two adversarial challenges. |
+| `dataSets/sources/*` | Exclude, except `italy-am/curated-cases.json` and `pdf-manifest.json`. |
+| `scripts/fetch-uk-images.mjs` + its migration | Withhold while the TNA licence enquiry is open. |
+
+**Decision.** Refreshing the mirror means computing the delta against the published tree and classifying
+every bucket in it on its own terms. **Absence from the exclusion list is not clearance**; the list is
+dated to the tree it was written against. COMPLIANCE §6 now prunes by named path, records that fact
+about itself, and carries a standing rule that nothing automating an authenticated third-party session
+is ever published or committed.
+
+**Consequences.**
+- The audit is not optional overhead. It found a rights-reserved category (`teasers/`) that a literal
+  reading of D-070 would have published irreversibly.
+- Excluding `teasers/` costs nothing operationally: GitHub is not the deploy source, so the app is
+  unaffected and only a clone's tiles are missing, and a clone cannot run without credentials anyway.
+- The audit also found three statements in COMPLIANCE that had become false (the no-re-hosting rule,
+  the UK TNA row, the card-body-packs line). Corrected in the same pass. A compliance document that
+  describes something the code no longer does is worse than no document.
+- `git/thumbnails/teasers/` and the UK page-image code remain the owner's call to publish later.
+
+---

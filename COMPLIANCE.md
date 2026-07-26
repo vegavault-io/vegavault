@@ -41,9 +41,12 @@ rights-unstated public record → C. Copyleft licences (CC BY-SA and similar) ar
 
 Standing rules:
 
-- Source PDFs, images, and video are not re-hosted. Thumbnails: public-domain sources hotlink the
-  source's own host; rights-reserved records held locally get a degraded derivative teaser of 50 KB or
-  less; everything else gets a placeholder (D-043).
+- Source PDFs, images, and video are not re-hosted, with two recorded exceptions: the 252 shipped Chile
+  SEFAA case PDFs (public Supabase bucket, D-045, a documented risk-tolerance call taken because roughly
+  69% of SEFAA's own links 404), and the UK TNA page images, which sit in a private bucket behind
+  short-lived per-reader signed URLs while a licence enquiry is open (§9). Thumbnails: public-domain
+  sources hotlink the source's own host; rights-reserved records held locally get a degraded derivative
+  teaser of 50 KB or less; everything else gets a placeholder (D-043).
 - Bulk archives, rights-reserved body text, and secrets stay out of the public repository (§6).
 - Record scope: unexplained and insufficient-data dispositions only; sources with no disposition
   classification are carried in full (D-018).
@@ -70,7 +73,7 @@ every card, via the source pill tooltip unless noted (D-022):
 | GEIPAN / CNES | C | CNES notice verbatim: « ce document est extrait du site Internet GEIPAN. Informations protégées - Tous droits réservés © CNES (année) »; deep link every card; C+D classes only (editorial scope, D-018) |
 | Canada LAC | A (records ≤1975, Crown term expired) / C (later) | LAC courtesy credit; bucket carried per record in `license` |
 | Italy AM | C | Deep link each case's own PDF |
-| UK TNA | B (OGL v3.0, metadata only) | Attribution sentence: "Contains public sector information licensed under the Open Government Licence v3.0"; page images are never fetched or re-hosted |
+| UK TNA | B (OGL v3.0; catalogue metadata and transcribed written content) | Attribution sentence carried per body: "Contains public sector information licensed under the Open Government Licence v3.0". Page images are excluded from OGL by TNA's Discovery carve-out and are never republished: the 3 held images sit watermarked in a private bucket behind per-reader signed URLs while a licence enquiry is open (§9) |
 | Chile SEFAA | C | Deep link each case PDF; "Relato" class only (D-034) |
 | Institutions (145) | Wikipedia CC BY-SA 4.0, pending re-source to AARO HRR Vol I (public domain) | Until re-sourced: attribute Wikipedia and carry ShareAlike, or rewrite. Copyleft is a licence obligation, not a takedown case |
 | Nominatim geocoding | ODbL | "Geocoding © OpenStreetMap contributors" in card provenance and credits |
@@ -96,11 +99,33 @@ every card, via the source pill tooltip unless noted (D-022):
 - Private repo: GitLab (`teluric/vegavault`), full history, the deploy source.
 - Public repo: [github.com/vegavault-io/vegavault](https://github.com/vegavault-io/vegavault), a squashed
   snapshot of `main` with no commit history, refreshed manually at each promotion (D-070).
-- Excluded from the public tree: the GEIPAN export spreadsheet, `dataSets/sources/italy-am/text/`,
-  `scripts/cache/google-places/`, `scripts/cache/wikipedia-summaries/`, `dataSets/sources/hatch/`,
+- Excluded from the public tree, by path:
+  `dataSets/sources/geipan/` (the `export_cas_*.xlsx` snapshots carry the © CNES `Détails` and
+  `Témoignage associé` narrative columns for the whole catalogue, including the A/B classes D-018
+  drops), `dataSets/sources/italy-am/text/`, `dataSets/sources/hatch/` (the dropped Larry Hatch
+  compilation, which also embeds third-party personal email addresses), `scripts/cache/google-places/`,
+  `scripts/cache/wikipedia-summaries/`, `git/thumbnails/teasers/` (1,098 degraded derivatives of
+  bucket-C records: 846 post-1975 Canada LAC under Crown copyright, 252 Chile SEFAA rights-unstated),
   `docs/PERMISSION_EMAILS.md`. Never push the private history or these paths to GitHub.
+- In scope despite sitting inside an excluded directory: `dataSets/sources/italy-am/curated-cases.json`
+  and `pdf-manifest.json` (facts plus VegaVault's own English summaries and public URLs; the same
+  summaries already ship in `git/data/uap-italy.json`). Prune by path, not by parent directory.
+  `git/thumbnails/wargov/`, `git/thumbnails/ph/` and the root placeholder SVGs publish: US Government
+  public domain and our own synthetic artwork.
+- **The exclusion list is dated to the tree it was written against.** Before each refresh, diff the
+  paths added since the last published snapshot and classify every new bucket on its own terms.
+  Absence from this list is not clearance. (The 2026-07-26 refresh found five categories created after
+  the list was written, one of which was rights-reserved.)
+- No script that automates an authenticated session against a third party's service, and no file that
+  hardcodes a path to a browser profile, cookie jar, or credential store, is ever published or
+  committed, whether or not git currently tracks it.
+- Card-body packs: rights-reserved source text (GEIPAN/CNES, Italy AM, Chile SEFAA, post-1975 Canada,
+  and the translation pack) is DB-only and gitignored. Public-domain packs (Blue Book, Canada 1975 and
+  earlier), OGL transcriptions (UK TNA, attribution footer per body) and VegaVault-authored packs are
+  committed. Record summaries under `dataSets/uap/summaries/` are VegaVault-authored English
+  distillations, not source text, and are committed for every source; the identical text already ships
+  publicly in `git/data/uap-*.json`.
 - Code licence: MIT ([LICENSE](LICENSE), with a scope note excluding data). Data carries per-source terms (§4).
-- Rights-reserved card-body packs are DB-only and gitignored; public-domain packs are committed.
 - New Supabase tables need explicit REVOKE for anon and authenticated; RLS alone leaves default grants.
 
 ## 7. In-app attribution checklist
@@ -129,6 +154,8 @@ Tracked in [docs/CHANGELOG.md](docs/CHANGELOG.md) under Open.
 |---|---|---|
 | ~~`uap_records` is bulk-readable with the public anon key, including body-text columns of rights-reserved sources~~ | ~~High~~ FIXED 2026-07-24 (D-072) | `body_long`/`body_long_en` revoked from anon/authenticated (column grant); bodies served only through the single-record `get_record_body` RPC; client seam switched. Verified live: anon `?select=body_long` and the same via `visible_uap_records` both 401; card facts 200; RPC 200. Per-record delivery is now enforced, not just claimed. |
 | Cesium ion token not domain-restricted | Medium | Owner action in the ion dashboard |
+| UK TNA page images held while the licence enquiry is unanswered | Medium | 3 images of UK-0117 in the private `uk-tna` bucket, watermarked, served only through short-lived signed URLs. TNA's copyright page excludes "images downloaded from our Discovery service" from its permissions. Resolve the enquiry or delete the objects. `scripts/fetch-uk-images.mjs` and `supabase/migrations/2026-07-21-001-uk-page-images.sql` are withheld from the public tree until it resolves. |
+| chat-agent is unauthenticated (`verify_jwt` off, CORS `*`) and rate-limited only by a per-isolate in-memory IP map | Medium | Fronts a paid model API; its own comment calls the limit "a speed bump for abuse, not a ledger". The endpoint and its source are already public. Move to a durable counter. |
 | Institution blurbs derive from Wikipedia CC BY-SA without carried attribution | Medium | Finish the AARO HRR re-source, or attribute plus ShareAlike |
 | GitHub account is a user account, not an org | Low | Convert before the OSC application (Settings → Organizations → Transform) |
 | GEIPAN EU sui-generis database right | Accepted | Residual exposure documented in D-030; managed by §3 |

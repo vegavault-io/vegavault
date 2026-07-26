@@ -5,6 +5,32 @@ Newest first. Format: `## YYYY-MM-DD — headline`, then what changed, then anyt
 
 ---
 
+## 2026-07-26 — The public mirror is eight days current again; a dev-cycle doc; three false compliance lines corrected
+
+- **The public GitHub repo was a 2026-07-18 snapshot**, 1,740 files behind `main`. That is the drift that
+  produced the wrong external review (D-078). Refreshed to 2026-07-26.
+- **A five-way rights audit of the delta ran before anything was pushed** (D-084), because five of the
+  categories in it postdate the exclusion list. It found `git/thumbnails/teasers/` (1,098 degraded
+  derivatives of post-1975 Canada LAC and Chile SEFAA records) which a literal "prune the same paths"
+  refresh would have published permanently. Excluded, with the owner's call still open on it.
+- **Three statements in COMPLIANCE.md had become false** and were corrected: "Source PDFs, images, and
+  video are not re-hosted" (Chile PDFs are, D-045; UK page images are, privately), the UK TNA row
+  ("page images are never fetched or re-hosted" while `fetch-uk-images.mjs` mirrors them to a private
+  bucket), and the card-body-packs line. Two known-gap rows added: the open TNA licence enquiry, and
+  chat-agent's unauthenticated, in-memory-rate-limited endpoint.
+- **[docs/DEV_CYCLE.md](DEV_CYCLE.md) is new**: the loop from request to verified production, the
+  false-failure catalogue, the judgement rules, and the mirror procedure. Written for the next session
+  and for contributors.
+- **Process error worth recording**: the first mirror push was built from `git archive main` while the
+  COMPLIANCE edits and DEV_CYCLE.md were still uncommitted, so its commit message described doc changes
+  that were not in the commit. The pruning itself was correct and nothing sensitive leaked. Build the
+  snapshot from `main` **after** committing and promoting, not alongside.
+
+### Open
+
+- `git/thumbnails/teasers/` (1,098 files) and the UK page-image code are withheld from the public repo
+  pending the owner's decision. See D-084.
+
 ## 2026-07-25 — DVIDS off the cards and out of the chat; the Case border finally paints; arcade, chat welcome and region grids reworked
 
 **The archive names agencies, not hosts (D-080).** Owner: *"make sure dvids does not show anywhere;
